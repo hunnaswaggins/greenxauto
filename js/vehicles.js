@@ -1,7 +1,7 @@
 /* Supplied GreenX vehicle templates. All use a shared 1600px reference frame. */
 window.GX_VEHICLES=(()=>{
  const labels={"sedan": "Sedan (4-door)", "sedan-two-door": "Sedan (2-door)", "suv": "SUV", "truck": "Pickup truck", "minivan": "Minivan", "cargo-van": "Cargo van", "wagon": "Wagon", "convertible": "Convertible"};
- const sources=Object.fromEntries(Object.keys(labels).map(type=>[type,Object.fromEntries(['left','right','rear','top'].map(v=>[v,`vehicles/${type}/${v}.png`]))]));
+ const sources=Object.fromEntries(Object.keys(labels).map(type=>[type,Object.fromEntries(['left','right','front','rear','top'].map(v=>[v,`vehicles/${type}/${v}.png`]))]));
  const images=new Map(),painted=new Map();
  function draw(ctx,type,view,paint,onload,onerror){
   const src=sources[type]?.[view];if(!src)return false;
