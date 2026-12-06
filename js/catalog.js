@@ -1,52 +1,64 @@
-/* Catalog seed; all digital mockups are free. estimatedValue is a provisional physical item estimate. */
+/* Catalog seed: examples and category definitions. Digital previews are always free. Legacy combo entries are retained only for restoring old builds. */
 window.GX_CATALOG = [
   {
     "id": "simple-window",
     "collection": "Simple",
     "category": "Window",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/simple/window/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 12
+    "estimatedValue": 12,
+    "categoryDescription": "Window graphics and silhouette concepts.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Window category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "simple-emojis",
     "collection": "Simple",
     "category": "Emojis",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/simple/emojis/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 8
+    "estimatedValue": 8,
+    "categoryDescription": "Expressive icons and playful graphics.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Emojis category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "simple-names",
     "collection": "Simple",
     "category": "Names",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/simple/names/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 15
+    "estimatedValue": 15,
+    "categoryDescription": "Personal names, handles and lettering.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Names category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "simple-custom",
     "collection": "Simple",
     "category": "Custom",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/simple/custom/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 20
+    "estimatedValue": 20,
+    "categoryDescription": "A space for your own decal ideas.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Custom category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "simple-combos",
@@ -58,67 +70,85 @@ window.GX_CATALOG = [
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 30
+    "estimatedValue": 30,
+    "categoryDescription": "Coordinated sets of simple decals.",
+    "placeholder": true,
+    "legacy": true
   },
   {
     "id": "advanced-fake-engines",
     "collection": "Advanced",
     "category": "Fake Engines",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/advanced/fake-engines/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "top",
-    "estimatedValue": 150
+    "estimatedValue": 150,
+    "categoryDescription": "Engine-bay window illusion decals and mechanical concepts.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Fake Engines category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "advanced-big-logos",
     "collection": "Advanced",
     "category": "Big Logos",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/advanced/big-logos/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 45
+    "estimatedValue": 45,
+    "categoryDescription": "Large-format original or authorized logo graphics.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Big Logos category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "advanced-stripes",
     "collection": "Advanced",
     "category": "Stripes",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/advanced/stripes/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 65
+    "estimatedValue": 65,
+    "categoryDescription": "Sport-inspired stripe layouts.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Stripes category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "advanced-flames",
     "collection": "Advanced",
     "category": "Flames",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/advanced/flames/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 55
+    "estimatedValue": 55,
+    "categoryDescription": "Flame graphics in different styles.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Flames category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "advanced-slashes",
     "collection": "Advanced",
     "category": "Slashes",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/advanced/slashes/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 35
+    "estimatedValue": 35,
+    "categoryDescription": "Sharp, aggressive graphic accents.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Slashes category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "advanced-combos",
@@ -130,31 +160,40 @@ window.GX_CATALOG = [
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 110
+    "estimatedValue": 110,
+    "categoryDescription": "Matching large-format graphic sets.",
+    "placeholder": true,
+    "legacy": true
   },
   {
     "id": "business-name",
     "collection": "Business",
     "category": "Name / #",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/business/name/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 45
+    "estimatedValue": 45,
+    "categoryDescription": "Business names and contact-number lettering.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Name / # category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "business-qr-codes",
     "collection": "Business",
     "category": "QR Codes",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/business/qr-codes/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 30
+    "estimatedValue": 30,
+    "categoryDescription": "QR-code decal concepts for business vehicles.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the QR Codes category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale. This Basic QR graphic is decorative and cannot be scanned."
   },
   {
     "id": "business-combos",
@@ -166,31 +205,40 @@ window.GX_CATALOG = [
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 75
+    "estimatedValue": 75,
+    "categoryDescription": "Coordinated business identification packages.",
+    "placeholder": true,
+    "legacy": true
   },
   {
     "id": "racing-trim",
     "collection": "Racing",
     "category": "Trim",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/racing/trim/example.svg",
     "tintable": true,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 35
+    "estimatedValue": 35,
+    "categoryDescription": "Accent graphics for trim and body lines.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Trim category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "racing-racing",
     "collection": "Racing",
     "category": "Racing #",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/racing/racing/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 25
+    "estimatedValue": 25,
+    "categoryDescription": "Race-number decals and number panel concepts.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Racing # category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "racing-combos",
@@ -202,31 +250,40 @@ window.GX_CATALOG = [
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 65
+    "estimatedValue": 65,
+    "categoryDescription": "Matching racing-inspired decal sets.",
+    "placeholder": true,
+    "legacy": true
   },
   {
     "id": "specials-eyes",
     "collection": "Specials",
     "category": "Eyes",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/specials/eyes/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 35
+    "estimatedValue": 35,
+    "categoryDescription": "Character-inspired eye graphics.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Eyes category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "specials-mouths",
     "collection": "Specials",
     "category": "Mouths",
-    "name": "Example",
+    "name": "Basic",
     "price": 0,
     "asset": "decals/specials/mouths/example.svg",
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 35
+    "estimatedValue": 35,
+    "categoryDescription": "Expressive mouth graphics.",
+    "placeholder": true,
+    "description": "A simple illustrative example of the Mouths category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
   },
   {
     "id": "specials-combos",
@@ -238,6 +295,9 @@ window.GX_CATALOG = [
     "tintable": false,
     "demo": true,
     "preferredView": "left",
-    "estimatedValue": 60
+    "estimatedValue": 60,
+    "categoryDescription": "Coordinated character graphic sets.",
+    "placeholder": true,
+    "legacy": true
   }
 ];
