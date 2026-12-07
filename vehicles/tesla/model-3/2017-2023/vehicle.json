@@ -1,0 +1,18 @@
+{
+  "id": "tesla/model-3/2017-2023",
+  "make": "Tesla",
+  "model": "Model 3",
+  "generation": "2017\u20132023",
+  "yearStart": 2017,
+  "yearEnd": 2023,
+  "body": "sedan",
+  "lengthIn": 184.8,
+  "widthIn": 72.8,
+  "spanPx": {
+    "left": 813.375,
+    "right": 813.375,
+    "front": 319.5,
+    "rear": 319.5,
+    "top": 813.375
+  }
+}

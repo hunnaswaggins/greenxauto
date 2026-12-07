@@ -5,6 +5,12 @@ window.GX_VEHICLES=(()=>{
  // Representative dimensions in inches, not exact make/model fitment.
  // spanPx is measured from the nontransparent vehicle silhouette in the 900px render frame.
  const calibration={"sedan":{"lengthIn":195,"widthIn":73,"spanPx":{"left":812.25,"right":812.25,"front":349.875,"rear":349.875,"top":812.25}},"sedan-two-door":{"lengthIn":180,"widthIn":72,"spanPx":{"left":774.0,"right":774.0,"front":345.375,"rear":345.375,"top":774.0}},"suv":{"lengthIn":185,"widthIn":74,"spanPx":{"left":819.0,"right":819.0,"front":366.75,"rear":366.75,"top":819.0}},"truck":{"lengthIn":232,"widthIn":80,"spanPx":{"left":879.75,"right":879.75,"front":373.5,"rear":373.5,"top":879.75}},"minivan":{"lengthIn":204,"widthIn":79,"spanPx":{"left":855.0,"right":855.0,"front":375.75,"rear":375.75,"top":855.0}},"cargo-van":{"lengthIn":236,"widthIn":81,"spanPx":{"left":834.75,"right":834.75,"front":383.625,"rear":383.625,"top":834.75}},"wagon":{"lengthIn":191,"widthIn":74,"spanPx":{"left":811.125,"right":811.125,"front":352.125,"rear":352.125,"top":811.125}},"convertible":{"lengthIn":172,"widthIn":72,"spanPx":{"left":684.0,"right":684.0,"front":335.25,"rear":335.25,"top":684.0}}};
+ // Dedicated models use their own assets and calibrated reference dimensions.
+ for(const t of (window.GX_VEHICLE_DATA?.templates||[])){
+  labels[t.id]=`${t.make} ${t.model} (${t.generation})`;
+  sources[t.id]=Object.fromEntries(['left','right','front','rear','top'].map(v=>[v,`${t.path}/${v}.png`]));
+  calibration[t.id]={lengthIn:t.lengthIn,widthIn:t.widthIn,spanPx:t.spanPx};
+ }
  function scaleFor(type,view){const c=calibration[type],span=c?.spanPx[view];if(!span)return null;const axis=(view==='front'||view==='rear')?'widthIn':'lengthIn';return {inchesPerPixel:c[axis]/span,referenceIn:c[axis],referenceAxis:axis==='widthIn'?'width':'length'};}
  const images=new Map(),painted=new Map();
  const maskSource=(type,view)=>sources[type]?.[view]?.replace(/\.png$/,'-mask.png');

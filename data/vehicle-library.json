@@ -1,0 +1,3122 @@
+[
+  {
+    "make": "Acura",
+    "model": "CL",
+    "body": "sedan-two-door",
+    "id": "acura/cl"
+  },
+  {
+    "make": "Acura",
+    "model": "ILX",
+    "body": "sedan",
+    "id": "acura/ilx"
+  },
+  {
+    "make": "Acura",
+    "model": "Integra",
+    "body": "sedan",
+    "id": "acura/integra"
+  },
+  {
+    "make": "Acura",
+    "model": "MDX",
+    "body": "suv",
+    "id": "acura/mdx"
+  },
+  {
+    "make": "Acura",
+    "model": "NSX",
+    "body": "sedan-two-door",
+    "id": "acura/nsx"
+  },
+  {
+    "make": "Acura",
+    "model": "RDX",
+    "body": "suv",
+    "id": "acura/rdx"
+  },
+  {
+    "make": "Acura",
+    "model": "RSX",
+    "body": "sedan-two-door",
+    "id": "acura/rsx"
+  },
+  {
+    "make": "Acura",
+    "model": "TL",
+    "body": "sedan",
+    "id": "acura/tl"
+  },
+  {
+    "make": "Acura",
+    "model": "TLX",
+    "body": "sedan",
+    "id": "acura/tlx"
+  },
+  {
+    "make": "Acura",
+    "model": "TSX",
+    "body": "sedan",
+    "id": "acura/tsx"
+  },
+  {
+    "make": "Acura",
+    "model": "ZDX",
+    "body": "suv",
+    "id": "acura/zdx"
+  },
+  {
+    "make": "Alfa Romeo",
+    "model": "Giulia",
+    "body": "sedan",
+    "id": "alfa-romeo/giulia"
+  },
+  {
+    "make": "Alfa Romeo",
+    "model": "Stelvio",
+    "body": "suv",
+    "id": "alfa-romeo/stelvio"
+  },
+  {
+    "make": "Aston Martin",
+    "model": "DB11",
+    "body": "sedan-two-door",
+    "id": "aston-martin/db11"
+  },
+  {
+    "make": "Aston Martin",
+    "model": "DB9",
+    "body": "sedan-two-door",
+    "id": "aston-martin/db9"
+  },
+  {
+    "make": "Audi",
+    "model": "A3",
+    "body": "sedan",
+    "id": "audi/a3"
+  },
+  {
+    "make": "Audi",
+    "model": "A4",
+    "body": "sedan",
+    "id": "audi/a4"
+  },
+  {
+    "make": "Audi",
+    "model": "A4 allroad",
+    "body": "wagon",
+    "id": "audi/a4-allroad"
+  },
+  {
+    "make": "Audi",
+    "model": "A5 Cabriolet",
+    "body": "convertible",
+    "id": "audi/a5-cabriolet"
+  },
+  {
+    "make": "Audi",
+    "model": "A5 Coupe",
+    "body": "sedan-two-door",
+    "id": "audi/a5-coupe"
+  },
+  {
+    "make": "Audi",
+    "model": "A6",
+    "body": "sedan",
+    "id": "audi/a6"
+  },
+  {
+    "make": "Audi",
+    "model": "A6 allroad",
+    "body": "wagon",
+    "id": "audi/a6-allroad"
+  },
+  {
+    "make": "Audi",
+    "model": "A7",
+    "body": "sedan",
+    "id": "audi/a7"
+  },
+  {
+    "make": "Audi",
+    "model": "A8",
+    "body": "sedan",
+    "id": "audi/a8"
+  },
+  {
+    "make": "Audi",
+    "model": "e-tron GT",
+    "body": "sedan",
+    "id": "audi/e-tron-gt"
+  },
+  {
+    "make": "Audi",
+    "model": "Q3",
+    "body": "suv",
+    "id": "audi/q3"
+  },
+  {
+    "make": "Audi",
+    "model": "Q4 e-tron",
+    "body": "suv",
+    "id": "audi/q4-e-tron"
+  },
+  {
+    "make": "Audi",
+    "model": "Q5",
+    "body": "suv",
+    "id": "audi/q5"
+  },
+  {
+    "make": "Audi",
+    "model": "Q7",
+    "body": "suv",
+    "id": "audi/q7"
+  },
+  {
+    "make": "Audi",
+    "model": "Q8",
+    "body": "suv",
+    "id": "audi/q8"
+  },
+  {
+    "make": "Audi",
+    "model": "R8",
+    "body": "sedan-two-door",
+    "id": "audi/r8"
+  },
+  {
+    "make": "Audi",
+    "model": "RS 3",
+    "body": "sedan",
+    "id": "audi/rs-3"
+  },
+  {
+    "make": "Audi",
+    "model": "RS 5 Coupe",
+    "body": "sedan-two-door",
+    "id": "audi/rs-5-coupe"
+  },
+  {
+    "make": "Audi",
+    "model": "RS 6 Avant",
+    "body": "wagon",
+    "id": "audi/rs-6-avant"
+  },
+  {
+    "make": "Audi",
+    "model": "RS 7",
+    "body": "sedan",
+    "id": "audi/rs-7"
+  },
+  {
+    "make": "Audi",
+    "model": "S3",
+    "body": "sedan",
+    "id": "audi/s3"
+  },
+  {
+    "make": "Audi",
+    "model": "S4",
+    "body": "sedan",
+    "id": "audi/s4"
+  },
+  {
+    "make": "Audi",
+    "model": "S5 Coupe",
+    "body": "sedan-two-door",
+    "id": "audi/s5-coupe"
+  },
+  {
+    "make": "Audi",
+    "model": "S6",
+    "body": "sedan",
+    "id": "audi/s6"
+  },
+  {
+    "make": "Audi",
+    "model": "S7",
+    "body": "sedan",
+    "id": "audi/s7"
+  },
+  {
+    "make": "Audi",
+    "model": "SQ5",
+    "body": "suv",
+    "id": "audi/sq5"
+  },
+  {
+    "make": "Audi",
+    "model": "SQ7",
+    "body": "suv",
+    "id": "audi/sq7"
+  },
+  {
+    "make": "Audi",
+    "model": "SQ8",
+    "body": "suv",
+    "id": "audi/sq8"
+  },
+  {
+    "make": "Audi",
+    "model": "TT",
+    "body": "sedan-two-door",
+    "id": "audi/tt"
+  },
+  {
+    "make": "Audi",
+    "model": "TT Roadster",
+    "body": "convertible",
+    "id": "audi/tt-roadster"
+  },
+  {
+    "make": "Bentley",
+    "model": "Flying Spur",
+    "body": "sedan",
+    "id": "bentley/flying-spur"
+  },
+  {
+    "make": "Bentley",
+    "model": "Mulsanne",
+    "body": "sedan",
+    "id": "bentley/mulsanne"
+  },
+  {
+    "make": "BMW",
+    "model": "1 Series Coupe",
+    "body": "sedan-two-door",
+    "id": "bmw/1-series-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "2 Series Coupe",
+    "body": "sedan-two-door",
+    "id": "bmw/2-series-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "2 Series Gran Coupe",
+    "body": "sedan",
+    "id": "bmw/2-series-gran-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "3 Series",
+    "body": "sedan",
+    "id": "bmw/3-series"
+  },
+  {
+    "make": "BMW",
+    "model": "3 Series Touring",
+    "body": "wagon",
+    "id": "bmw/3-series-touring"
+  },
+  {
+    "make": "BMW",
+    "model": "4 Series Convertible",
+    "body": "convertible",
+    "id": "bmw/4-series-convertible"
+  },
+  {
+    "make": "BMW",
+    "model": "4 Series Coupe",
+    "body": "sedan-two-door",
+    "id": "bmw/4-series-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "4 Series Gran Coupe",
+    "body": "sedan",
+    "id": "bmw/4-series-gran-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "5 Series",
+    "body": "sedan",
+    "id": "bmw/5-series"
+  },
+  {
+    "make": "BMW",
+    "model": "5 Series Touring",
+    "body": "wagon",
+    "id": "bmw/5-series-touring"
+  },
+  {
+    "make": "BMW",
+    "model": "6 Series Coupe",
+    "body": "sedan-two-door",
+    "id": "bmw/6-series-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "6 Series Gran Coupe",
+    "body": "sedan",
+    "id": "bmw/6-series-gran-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "7 Series",
+    "body": "sedan",
+    "id": "bmw/7-series"
+  },
+  {
+    "make": "BMW",
+    "model": "8 Series Coupe",
+    "body": "sedan-two-door",
+    "id": "bmw/8-series-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "8 Series Gran Coupe",
+    "body": "sedan",
+    "id": "bmw/8-series-gran-coupe"
+  },
+  {
+    "make": "BMW",
+    "model": "i4",
+    "body": "sedan",
+    "id": "bmw/i4"
+  },
+  {
+    "make": "BMW",
+    "model": "i5",
+    "body": "sedan",
+    "id": "bmw/i5"
+  },
+  {
+    "make": "BMW",
+    "model": "i7",
+    "body": "sedan",
+    "id": "bmw/i7"
+  },
+  {
+    "make": "BMW",
+    "model": "iX",
+    "body": "suv",
+    "id": "bmw/ix"
+  },
+  {
+    "make": "BMW",
+    "model": "M2",
+    "body": "sedan-two-door",
+    "id": "bmw/m2"
+  },
+  {
+    "make": "BMW",
+    "model": "M3",
+    "body": "sedan",
+    "id": "bmw/m3"
+  },
+  {
+    "make": "BMW",
+    "model": "M4",
+    "body": "sedan-two-door",
+    "id": "bmw/m4"
+  },
+  {
+    "make": "BMW",
+    "model": "M5",
+    "body": "sedan",
+    "id": "bmw/m5"
+  },
+  {
+    "make": "BMW",
+    "model": "X1",
+    "body": "suv",
+    "id": "bmw/x1"
+  },
+  {
+    "make": "BMW",
+    "model": "X2",
+    "body": "suv",
+    "id": "bmw/x2"
+  },
+  {
+    "make": "BMW",
+    "model": "X3",
+    "body": "suv",
+    "id": "bmw/x3"
+  },
+  {
+    "make": "BMW",
+    "model": "X4",
+    "body": "suv",
+    "id": "bmw/x4"
+  },
+  {
+    "make": "BMW",
+    "model": "X5",
+    "body": "suv",
+    "id": "bmw/x5"
+  },
+  {
+    "make": "BMW",
+    "model": "X6",
+    "body": "suv",
+    "id": "bmw/x6"
+  },
+  {
+    "make": "BMW",
+    "model": "X7",
+    "body": "suv",
+    "id": "bmw/x7"
+  },
+  {
+    "make": "BMW",
+    "model": "XM",
+    "body": "suv",
+    "id": "bmw/xm"
+  },
+  {
+    "make": "BMW",
+    "model": "Z3",
+    "body": "convertible",
+    "id": "bmw/z3"
+  },
+  {
+    "make": "BMW",
+    "model": "Z4",
+    "body": "convertible",
+    "id": "bmw/z4"
+  },
+  {
+    "make": "Buick",
+    "model": "Cascada",
+    "body": "convertible",
+    "id": "buick/cascada"
+  },
+  {
+    "make": "Buick",
+    "model": "Century",
+    "body": "sedan",
+    "id": "buick/century"
+  },
+  {
+    "make": "Buick",
+    "model": "Enclave",
+    "body": "suv",
+    "id": "buick/enclave"
+  },
+  {
+    "make": "Buick",
+    "model": "Encore",
+    "body": "suv",
+    "id": "buick/encore"
+  },
+  {
+    "make": "Buick",
+    "model": "Encore GX",
+    "body": "suv",
+    "id": "buick/encore-gx"
+  },
+  {
+    "make": "Buick",
+    "model": "Envision",
+    "body": "suv",
+    "id": "buick/envision"
+  },
+  {
+    "make": "Buick",
+    "model": "Envista",
+    "body": "suv",
+    "id": "buick/envista"
+  },
+  {
+    "make": "Buick",
+    "model": "LaCrosse",
+    "body": "sedan",
+    "id": "buick/lacrosse"
+  },
+  {
+    "make": "Buick",
+    "model": "LeSabre",
+    "body": "sedan",
+    "id": "buick/lesabre"
+  },
+  {
+    "make": "Buick",
+    "model": "Lucerne",
+    "body": "sedan",
+    "id": "buick/lucerne"
+  },
+  {
+    "make": "Buick",
+    "model": "Regal",
+    "body": "sedan",
+    "id": "buick/regal"
+  },
+  {
+    "make": "Buick",
+    "model": "Riviera",
+    "body": "sedan-two-door",
+    "id": "buick/riviera"
+  },
+  {
+    "make": "Cadillac",
+    "model": "ATS",
+    "body": "sedan",
+    "id": "cadillac/ats"
+  },
+  {
+    "make": "Cadillac",
+    "model": "ATS Coupe",
+    "body": "sedan-two-door",
+    "id": "cadillac/ats-coupe"
+  },
+  {
+    "make": "Cadillac",
+    "model": "CT4",
+    "body": "sedan",
+    "id": "cadillac/ct4"
+  },
+  {
+    "make": "Cadillac",
+    "model": "CT5",
+    "body": "sedan",
+    "id": "cadillac/ct5"
+  },
+  {
+    "make": "Cadillac",
+    "model": "CT6",
+    "body": "sedan",
+    "id": "cadillac/ct6"
+  },
+  {
+    "make": "Cadillac",
+    "model": "CTS",
+    "body": "sedan",
+    "id": "cadillac/cts"
+  },
+  {
+    "make": "Cadillac",
+    "model": "CTS Coupe",
+    "body": "sedan-two-door",
+    "id": "cadillac/cts-coupe"
+  },
+  {
+    "make": "Cadillac",
+    "model": "DeVille",
+    "body": "sedan",
+    "id": "cadillac/deville"
+  },
+  {
+    "make": "Cadillac",
+    "model": "DTS",
+    "body": "sedan",
+    "id": "cadillac/dts"
+  },
+  {
+    "make": "Cadillac",
+    "model": "Escalade",
+    "body": "suv",
+    "id": "cadillac/escalade"
+  },
+  {
+    "make": "Cadillac",
+    "model": "Escalade ESV",
+    "body": "suv",
+    "id": "cadillac/escalade-esv"
+  },
+  {
+    "make": "Cadillac",
+    "model": "Escalade IQ",
+    "body": "suv",
+    "id": "cadillac/escalade-iq"
+  },
+  {
+    "make": "Cadillac",
+    "model": "SRX",
+    "body": "suv",
+    "id": "cadillac/srx"
+  },
+  {
+    "make": "Cadillac",
+    "model": "XLR",
+    "body": "convertible",
+    "id": "cadillac/xlr"
+  },
+  {
+    "make": "Cadillac",
+    "model": "XT4",
+    "body": "suv",
+    "id": "cadillac/xt4"
+  },
+  {
+    "make": "Cadillac",
+    "model": "XT5",
+    "body": "suv",
+    "id": "cadillac/xt5"
+  },
+  {
+    "make": "Cadillac",
+    "model": "XT6",
+    "body": "suv",
+    "id": "cadillac/xt6"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Astro",
+    "body": "minivan",
+    "id": "chevrolet/astro"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Astro Cargo",
+    "body": "cargo-van",
+    "id": "chevrolet/astro-cargo"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Aveo",
+    "body": "sedan",
+    "id": "chevrolet/aveo"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Blazer",
+    "body": "suv",
+    "id": "chevrolet/blazer"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Blazer EV",
+    "body": "suv",
+    "id": "chevrolet/blazer-ev"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Bolt EUV",
+    "body": "suv",
+    "id": "chevrolet/bolt-euv"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Bolt EV",
+    "body": "sedan",
+    "id": "chevrolet/bolt-ev"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Camaro",
+    "body": "sedan-two-door",
+    "id": "chevrolet/camaro"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Camaro Convertible",
+    "body": "convertible",
+    "id": "chevrolet/camaro-convertible"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Cavalier",
+    "body": "sedan",
+    "id": "chevrolet/cavalier"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Cobalt",
+    "body": "sedan",
+    "id": "chevrolet/cobalt"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Cobalt Coupe",
+    "body": "sedan-two-door",
+    "id": "chevrolet/cobalt-coupe"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Colorado",
+    "body": "truck",
+    "id": "chevrolet/colorado"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Corvette",
+    "body": "sedan-two-door",
+    "id": "chevrolet/corvette"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Corvette Convertible",
+    "body": "convertible",
+    "id": "chevrolet/corvette-convertible"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Cruze",
+    "body": "sedan",
+    "id": "chevrolet/cruze"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Equinox",
+    "body": "suv",
+    "id": "chevrolet/equinox"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Equinox EV",
+    "body": "suv",
+    "id": "chevrolet/equinox-ev"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Express",
+    "body": "cargo-van",
+    "id": "chevrolet/express"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Impala",
+    "body": "sedan",
+    "id": "chevrolet/impala"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Malibu",
+    "body": "sedan",
+    "id": "chevrolet/malibu"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "S-10",
+    "body": "truck",
+    "id": "chevrolet/s-10"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Silverado 1500",
+    "body": "truck",
+    "id": "chevrolet/silverado-1500"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Silverado 2500HD",
+    "body": "truck",
+    "id": "chevrolet/silverado-2500hd"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Silverado 3500HD",
+    "body": "truck",
+    "id": "chevrolet/silverado-3500hd"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Silverado EV",
+    "body": "truck",
+    "id": "chevrolet/silverado-ev"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Sonic",
+    "body": "sedan",
+    "id": "chevrolet/sonic"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Spark",
+    "body": "sedan",
+    "id": "chevrolet/spark"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Suburban",
+    "body": "suv",
+    "id": "chevrolet/suburban"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Tahoe",
+    "body": "suv",
+    "id": "chevrolet/tahoe"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Trailblazer",
+    "body": "suv",
+    "id": "chevrolet/trailblazer"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Traverse",
+    "body": "suv",
+    "id": "chevrolet/traverse"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Trax",
+    "body": "suv",
+    "id": "chevrolet/trax"
+  },
+  {
+    "make": "Chevrolet",
+    "model": "Uplander",
+    "body": "minivan",
+    "id": "chevrolet/uplander"
+  },
+  {
+    "make": "Chrysler",
+    "model": "200",
+    "body": "sedan",
+    "id": "chrysler/200"
+  },
+  {
+    "make": "Chrysler",
+    "model": "200 Convertible",
+    "body": "convertible",
+    "id": "chrysler/200-convertible"
+  },
+  {
+    "make": "Chrysler",
+    "model": "300",
+    "body": "sedan",
+    "id": "chrysler/300"
+  },
+  {
+    "make": "Chrysler",
+    "model": "Concorde",
+    "body": "sedan",
+    "id": "chrysler/concorde"
+  },
+  {
+    "make": "Chrysler",
+    "model": "Crossfire",
+    "body": "sedan-two-door",
+    "id": "chrysler/crossfire"
+  },
+  {
+    "make": "Chrysler",
+    "model": "LHS",
+    "body": "sedan",
+    "id": "chrysler/lhs"
+  },
+  {
+    "make": "Chrysler",
+    "model": "Pacifica",
+    "body": "minivan",
+    "id": "chrysler/pacifica"
+  },
+  {
+    "make": "Chrysler",
+    "model": "Sebring",
+    "body": "sedan",
+    "id": "chrysler/sebring"
+  },
+  {
+    "make": "Chrysler",
+    "model": "Sebring Convertible",
+    "body": "convertible",
+    "id": "chrysler/sebring-convertible"
+  },
+  {
+    "make": "Chrysler",
+    "model": "Voyager",
+    "body": "minivan",
+    "id": "chrysler/voyager"
+  },
+  {
+    "make": "Dodge",
+    "model": "Avenger",
+    "body": "sedan",
+    "id": "dodge/avenger"
+  },
+  {
+    "make": "Dodge",
+    "model": "Caravan",
+    "body": "minivan",
+    "id": "dodge/caravan"
+  },
+  {
+    "make": "Dodge",
+    "model": "Challenger",
+    "body": "sedan-two-door",
+    "id": "dodge/challenger"
+  },
+  {
+    "make": "Dodge",
+    "model": "Charger",
+    "body": "sedan",
+    "id": "dodge/charger"
+  },
+  {
+    "make": "Dodge",
+    "model": "Charger Daytona Coupe",
+    "body": "sedan-two-door",
+    "id": "dodge/charger-daytona-coupe"
+  },
+  {
+    "make": "Dodge",
+    "model": "Dakota",
+    "body": "truck",
+    "id": "dodge/dakota"
+  },
+  {
+    "make": "Dodge",
+    "model": "Dart",
+    "body": "sedan",
+    "id": "dodge/dart"
+  },
+  {
+    "make": "Dodge",
+    "model": "Durango",
+    "body": "suv",
+    "id": "dodge/durango"
+  },
+  {
+    "make": "Dodge",
+    "model": "Grand Caravan",
+    "body": "minivan",
+    "id": "dodge/grand-caravan"
+  },
+  {
+    "make": "Dodge",
+    "model": "Intrepid",
+    "body": "sedan",
+    "id": "dodge/intrepid"
+  },
+  {
+    "make": "Dodge",
+    "model": "Journey",
+    "body": "suv",
+    "id": "dodge/journey"
+  },
+  {
+    "make": "Dodge",
+    "model": "Magnum",
+    "body": "wagon",
+    "id": "dodge/magnum"
+  },
+  {
+    "make": "Dodge",
+    "model": "Neon",
+    "body": "sedan",
+    "id": "dodge/neon"
+  },
+  {
+    "make": "Dodge",
+    "model": "Nitro",
+    "body": "suv",
+    "id": "dodge/nitro"
+  },
+  {
+    "make": "Dodge",
+    "model": "Ram 1500",
+    "body": "truck",
+    "id": "dodge/ram-1500"
+  },
+  {
+    "make": "Dodge",
+    "model": "Ram 2500",
+    "body": "truck",
+    "id": "dodge/ram-2500"
+  },
+  {
+    "make": "Dodge",
+    "model": "Ram 3500",
+    "body": "truck",
+    "id": "dodge/ram-3500"
+  },
+  {
+    "make": "Dodge",
+    "model": "Ram Van",
+    "body": "cargo-van",
+    "id": "dodge/ram-van"
+  },
+  {
+    "make": "Dodge",
+    "model": "Sprinter",
+    "body": "cargo-van",
+    "id": "dodge/sprinter"
+  },
+  {
+    "make": "Dodge",
+    "model": "Stealth",
+    "body": "sedan-two-door",
+    "id": "dodge/stealth"
+  },
+  {
+    "make": "Dodge",
+    "model": "Viper",
+    "body": "sedan-two-door",
+    "id": "dodge/viper"
+  },
+  {
+    "make": "Dodge",
+    "model": "Viper Roadster",
+    "body": "convertible",
+    "id": "dodge/viper-roadster"
+  },
+  {
+    "make": "Ferrari",
+    "model": "458 Italia",
+    "body": "sedan-two-door",
+    "id": "ferrari/458-italia"
+  },
+  {
+    "make": "Ferrari",
+    "model": "488 GTB",
+    "body": "sedan-two-door",
+    "id": "ferrari/488-gtb"
+  },
+  {
+    "make": "Ferrari",
+    "model": "F8 Tributo",
+    "body": "sedan-two-door",
+    "id": "ferrari/f8-tributo"
+  },
+  {
+    "make": "Fiat",
+    "model": "500",
+    "body": "sedan-two-door",
+    "id": "fiat/500"
+  },
+  {
+    "make": "Fiat",
+    "model": "500X",
+    "body": "suv",
+    "id": "fiat/500x"
+  },
+  {
+    "make": "Fisker",
+    "model": "Karma",
+    "body": "sedan",
+    "id": "fisker/karma"
+  },
+  {
+    "make": "Fisker",
+    "model": "Ocean",
+    "body": "suv",
+    "id": "fisker/ocean"
+  },
+  {
+    "make": "Ford",
+    "model": "Bronco",
+    "body": "suv",
+    "id": "ford/bronco"
+  },
+  {
+    "make": "Ford",
+    "model": "Bronco Sport",
+    "body": "suv",
+    "id": "ford/bronco-sport"
+  },
+  {
+    "make": "Ford",
+    "model": "Contour",
+    "body": "sedan",
+    "id": "ford/contour"
+  },
+  {
+    "make": "Ford",
+    "model": "Crown Victoria",
+    "body": "sedan",
+    "id": "ford/crown-victoria"
+  },
+  {
+    "make": "Ford",
+    "model": "E-Series",
+    "body": "cargo-van",
+    "id": "ford/e-series"
+  },
+  {
+    "make": "Ford",
+    "model": "E-Transit",
+    "body": "cargo-van",
+    "id": "ford/e-transit"
+  },
+  {
+    "make": "Ford",
+    "model": "EcoSport",
+    "body": "suv",
+    "id": "ford/ecosport"
+  },
+  {
+    "make": "Ford",
+    "model": "Edge",
+    "body": "suv",
+    "id": "ford/edge"
+  },
+  {
+    "make": "Ford",
+    "model": "Escape",
+    "body": "suv",
+    "id": "ford/escape"
+  },
+  {
+    "make": "Ford",
+    "model": "Expedition",
+    "body": "suv",
+    "id": "ford/expedition"
+  },
+  {
+    "make": "Ford",
+    "model": "Expedition MAX",
+    "body": "suv",
+    "id": "ford/expedition-max"
+  },
+  {
+    "make": "Ford",
+    "model": "Explorer",
+    "body": "suv",
+    "id": "ford/explorer"
+  },
+  {
+    "make": "Ford",
+    "model": "F-150",
+    "body": "truck",
+    "id": "ford/f-150"
+  },
+  {
+    "make": "Ford",
+    "model": "F-150 Lightning",
+    "body": "truck",
+    "id": "ford/f-150-lightning"
+  },
+  {
+    "make": "Ford",
+    "model": "F-250",
+    "body": "truck",
+    "id": "ford/f-250"
+  },
+  {
+    "make": "Ford",
+    "model": "F-350",
+    "body": "truck",
+    "id": "ford/f-350"
+  },
+  {
+    "make": "Ford",
+    "model": "F-450",
+    "body": "truck",
+    "id": "ford/f-450"
+  },
+  {
+    "make": "Ford",
+    "model": "Fiesta",
+    "body": "sedan",
+    "id": "ford/fiesta"
+  },
+  {
+    "make": "Ford",
+    "model": "Focus",
+    "body": "sedan",
+    "id": "ford/focus"
+  },
+  {
+    "make": "Ford",
+    "model": "Freestar",
+    "body": "minivan",
+    "id": "ford/freestar"
+  },
+  {
+    "make": "Ford",
+    "model": "Fusion",
+    "body": "sedan",
+    "id": "ford/fusion"
+  },
+  {
+    "make": "Ford",
+    "model": "GT",
+    "body": "sedan-two-door",
+    "id": "ford/gt"
+  },
+  {
+    "make": "Ford",
+    "model": "Maverick",
+    "body": "truck",
+    "id": "ford/maverick"
+  },
+  {
+    "make": "Ford",
+    "model": "Mustang",
+    "body": "sedan-two-door",
+    "id": "ford/mustang"
+  },
+  {
+    "make": "Ford",
+    "model": "Mustang Convertible",
+    "body": "convertible",
+    "id": "ford/mustang-convertible"
+  },
+  {
+    "make": "Ford",
+    "model": "Mustang Mach-E",
+    "body": "suv",
+    "id": "ford/mustang-mach-e"
+  },
+  {
+    "make": "Ford",
+    "model": "Probe",
+    "body": "sedan-two-door",
+    "id": "ford/probe"
+  },
+  {
+    "make": "Ford",
+    "model": "Ranger",
+    "body": "truck",
+    "id": "ford/ranger"
+  },
+  {
+    "make": "Ford",
+    "model": "Taurus",
+    "body": "sedan",
+    "id": "ford/taurus"
+  },
+  {
+    "make": "Ford",
+    "model": "Thunderbird",
+    "body": "sedan-two-door",
+    "id": "ford/thunderbird"
+  },
+  {
+    "make": "Ford",
+    "model": "Thunderbird Convertible",
+    "body": "convertible",
+    "id": "ford/thunderbird-convertible"
+  },
+  {
+    "make": "Ford",
+    "model": "Transit",
+    "body": "cargo-van",
+    "id": "ford/transit"
+  },
+  {
+    "make": "Ford",
+    "model": "Transit Connect Cargo",
+    "body": "cargo-van",
+    "id": "ford/transit-connect-cargo"
+  },
+  {
+    "make": "Ford",
+    "model": "Transit Connect Passenger",
+    "body": "minivan",
+    "id": "ford/transit-connect-passenger"
+  },
+  {
+    "make": "Ford",
+    "model": "Windstar",
+    "body": "minivan",
+    "id": "ford/windstar"
+  },
+  {
+    "make": "Genesis",
+    "model": "Electrified GV70",
+    "body": "suv",
+    "id": "genesis/electrified-gv70"
+  },
+  {
+    "make": "Genesis",
+    "model": "G70",
+    "body": "sedan",
+    "id": "genesis/g70"
+  },
+  {
+    "make": "Genesis",
+    "model": "G80",
+    "body": "sedan",
+    "id": "genesis/g80"
+  },
+  {
+    "make": "Genesis",
+    "model": "G90",
+    "body": "sedan",
+    "id": "genesis/g90"
+  },
+  {
+    "make": "Genesis",
+    "model": "GV60",
+    "body": "suv",
+    "id": "genesis/gv60"
+  },
+  {
+    "make": "Genesis",
+    "model": "GV70",
+    "body": "suv",
+    "id": "genesis/gv70"
+  },
+  {
+    "make": "Genesis",
+    "model": "GV80",
+    "body": "suv",
+    "id": "genesis/gv80"
+  },
+  {
+    "make": "GMC",
+    "model": "Acadia",
+    "body": "suv",
+    "id": "gmc/acadia"
+  },
+  {
+    "make": "GMC",
+    "model": "Canyon",
+    "body": "truck",
+    "id": "gmc/canyon"
+  },
+  {
+    "make": "GMC",
+    "model": "Envoy",
+    "body": "suv",
+    "id": "gmc/envoy"
+  },
+  {
+    "make": "GMC",
+    "model": "Hummer EV Pickup",
+    "body": "truck",
+    "id": "gmc/hummer-ev-pickup"
+  },
+  {
+    "make": "GMC",
+    "model": "Hummer EV SUV",
+    "body": "suv",
+    "id": "gmc/hummer-ev-suv"
+  },
+  {
+    "make": "GMC",
+    "model": "Safari",
+    "body": "minivan",
+    "id": "gmc/safari"
+  },
+  {
+    "make": "GMC",
+    "model": "Safari Cargo",
+    "body": "cargo-van",
+    "id": "gmc/safari-cargo"
+  },
+  {
+    "make": "GMC",
+    "model": "Savana",
+    "body": "cargo-van",
+    "id": "gmc/savana"
+  },
+  {
+    "make": "GMC",
+    "model": "Sierra 1500",
+    "body": "truck",
+    "id": "gmc/sierra-1500"
+  },
+  {
+    "make": "GMC",
+    "model": "Sierra 2500HD",
+    "body": "truck",
+    "id": "gmc/sierra-2500hd"
+  },
+  {
+    "make": "GMC",
+    "model": "Sierra 3500HD",
+    "body": "truck",
+    "id": "gmc/sierra-3500hd"
+  },
+  {
+    "make": "GMC",
+    "model": "Sierra EV",
+    "body": "truck",
+    "id": "gmc/sierra-ev"
+  },
+  {
+    "make": "GMC",
+    "model": "Terrain",
+    "body": "suv",
+    "id": "gmc/terrain"
+  },
+  {
+    "make": "GMC",
+    "model": "Yukon",
+    "body": "suv",
+    "id": "gmc/yukon"
+  },
+  {
+    "make": "GMC",
+    "model": "Yukon XL",
+    "body": "suv",
+    "id": "gmc/yukon-xl"
+  },
+  {
+    "make": "Honda",
+    "model": "Accord",
+    "body": "sedan",
+    "id": "honda/accord"
+  },
+  {
+    "make": "Honda",
+    "model": "Accord Coupe",
+    "body": "sedan-two-door",
+    "id": "honda/accord-coupe"
+  },
+  {
+    "make": "Honda",
+    "model": "Accord Crosstour",
+    "body": "wagon",
+    "id": "honda/accord-crosstour"
+  },
+  {
+    "make": "Honda",
+    "model": "Civic",
+    "body": "sedan",
+    "id": "honda/civic"
+  },
+  {
+    "make": "Honda",
+    "model": "Civic Coupe",
+    "body": "sedan-two-door",
+    "id": "honda/civic-coupe"
+  },
+  {
+    "make": "Honda",
+    "model": "Clarity",
+    "body": "sedan",
+    "id": "honda/clarity"
+  },
+  {
+    "make": "Honda",
+    "model": "CR-V",
+    "body": "suv",
+    "id": "honda/cr-v"
+  },
+  {
+    "make": "Honda",
+    "model": "CRX",
+    "body": "sedan-two-door",
+    "id": "honda/crx"
+  },
+  {
+    "make": "Honda",
+    "model": "del Sol",
+    "body": "convertible",
+    "id": "honda/del-sol"
+  },
+  {
+    "make": "Honda",
+    "model": "Fit",
+    "body": "sedan",
+    "id": "honda/fit"
+  },
+  {
+    "make": "Honda",
+    "model": "HR-V",
+    "body": "suv",
+    "id": "honda/hr-v"
+  },
+  {
+    "make": "Honda",
+    "model": "Insight",
+    "body": "sedan",
+    "id": "honda/insight"
+  },
+  {
+    "make": "Honda",
+    "model": "Odyssey",
+    "body": "minivan",
+    "id": "honda/odyssey"
+  },
+  {
+    "make": "Honda",
+    "model": "Passport",
+    "body": "suv",
+    "id": "honda/passport"
+  },
+  {
+    "make": "Honda",
+    "model": "Pilot",
+    "body": "suv",
+    "id": "honda/pilot"
+  },
+  {
+    "make": "Honda",
+    "model": "Prelude",
+    "body": "sedan-two-door",
+    "id": "honda/prelude"
+  },
+  {
+    "make": "Honda",
+    "model": "Ridgeline",
+    "body": "truck",
+    "id": "honda/ridgeline"
+  },
+  {
+    "make": "Honda",
+    "model": "S2000",
+    "body": "convertible",
+    "id": "honda/s2000"
+  },
+  {
+    "make": "Hummer",
+    "model": "H1",
+    "body": "suv",
+    "id": "hummer/h1"
+  },
+  {
+    "make": "Hummer",
+    "model": "H2",
+    "body": "suv",
+    "id": "hummer/h2"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Accent",
+    "body": "sedan",
+    "id": "hyundai/accent"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Azera",
+    "body": "sedan",
+    "id": "hyundai/azera"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Elantra",
+    "body": "sedan",
+    "id": "hyundai/elantra"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Entourage",
+    "body": "minivan",
+    "id": "hyundai/entourage"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Equus",
+    "body": "sedan",
+    "id": "hyundai/equus"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Genesis",
+    "body": "sedan",
+    "id": "hyundai/genesis"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Genesis Coupe",
+    "body": "sedan-two-door",
+    "id": "hyundai/genesis-coupe"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Ioniq 5",
+    "body": "suv",
+    "id": "hyundai/ioniq-5"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Ioniq 6",
+    "body": "sedan",
+    "id": "hyundai/ioniq-6"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Ioniq 9",
+    "body": "suv",
+    "id": "hyundai/ioniq-9"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Kona",
+    "body": "suv",
+    "id": "hyundai/kona"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Kona Electric",
+    "body": "suv",
+    "id": "hyundai/kona-electric"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Palisade",
+    "body": "suv",
+    "id": "hyundai/palisade"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Santa Cruz",
+    "body": "truck",
+    "id": "hyundai/santa-cruz"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Santa Fe",
+    "body": "suv",
+    "id": "hyundai/santa-fe"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Santa Fe Sport",
+    "body": "suv",
+    "id": "hyundai/santa-fe-sport"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Sonata",
+    "body": "sedan",
+    "id": "hyundai/sonata"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Tiburon",
+    "body": "sedan-two-door",
+    "id": "hyundai/tiburon"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Tucson",
+    "body": "suv",
+    "id": "hyundai/tucson"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Veloster",
+    "body": "sedan",
+    "id": "hyundai/veloster"
+  },
+  {
+    "make": "Hyundai",
+    "model": "Venue",
+    "body": "suv",
+    "id": "hyundai/venue"
+  },
+  {
+    "make": "Infiniti",
+    "model": "EX35",
+    "body": "suv",
+    "id": "infiniti/ex35"
+  },
+  {
+    "make": "Infiniti",
+    "model": "FX35",
+    "body": "suv",
+    "id": "infiniti/fx35"
+  },
+  {
+    "make": "Infiniti",
+    "model": "FX45",
+    "body": "suv",
+    "id": "infiniti/fx45"
+  },
+  {
+    "make": "Infiniti",
+    "model": "G35 Coupe",
+    "body": "sedan-two-door",
+    "id": "infiniti/g35-coupe"
+  },
+  {
+    "make": "Infiniti",
+    "model": "G35 Sedan",
+    "body": "sedan",
+    "id": "infiniti/g35-sedan"
+  },
+  {
+    "make": "Infiniti",
+    "model": "G37 Convertible",
+    "body": "convertible",
+    "id": "infiniti/g37-convertible"
+  },
+  {
+    "make": "Infiniti",
+    "model": "G37 Sedan",
+    "body": "sedan",
+    "id": "infiniti/g37-sedan"
+  },
+  {
+    "make": "Infiniti",
+    "model": "I30",
+    "body": "sedan",
+    "id": "infiniti/i30"
+  },
+  {
+    "make": "Infiniti",
+    "model": "M35",
+    "body": "sedan",
+    "id": "infiniti/m35"
+  },
+  {
+    "make": "Infiniti",
+    "model": "M45",
+    "body": "sedan",
+    "id": "infiniti/m45"
+  },
+  {
+    "make": "Infiniti",
+    "model": "Q50",
+    "body": "sedan",
+    "id": "infiniti/q50"
+  },
+  {
+    "make": "Infiniti",
+    "model": "Q60",
+    "body": "sedan-two-door",
+    "id": "infiniti/q60"
+  },
+  {
+    "make": "Infiniti",
+    "model": "Q60 Convertible",
+    "body": "convertible",
+    "id": "infiniti/q60-convertible"
+  },
+  {
+    "make": "Infiniti",
+    "model": "Q70",
+    "body": "sedan",
+    "id": "infiniti/q70"
+  },
+  {
+    "make": "Infiniti",
+    "model": "QX30",
+    "body": "suv",
+    "id": "infiniti/qx30"
+  },
+  {
+    "make": "Infiniti",
+    "model": "QX50",
+    "body": "suv",
+    "id": "infiniti/qx50"
+  },
+  {
+    "make": "Infiniti",
+    "model": "QX55",
+    "body": "suv",
+    "id": "infiniti/qx55"
+  },
+  {
+    "make": "Infiniti",
+    "model": "QX60",
+    "body": "suv",
+    "id": "infiniti/qx60"
+  },
+  {
+    "make": "Infiniti",
+    "model": "QX70",
+    "body": "suv",
+    "id": "infiniti/qx70"
+  },
+  {
+    "make": "Infiniti",
+    "model": "QX80",
+    "body": "suv",
+    "id": "infiniti/qx80"
+  },
+  {
+    "make": "Jaguar",
+    "model": "XE",
+    "body": "sedan",
+    "id": "jaguar/xe"
+  },
+  {
+    "make": "Jaguar",
+    "model": "XF",
+    "body": "sedan",
+    "id": "jaguar/xf"
+  },
+  {
+    "make": "Jeep",
+    "model": "Cherokee",
+    "body": "suv",
+    "id": "jeep/cherokee"
+  },
+  {
+    "make": "Jeep",
+    "model": "Comanche",
+    "body": "truck",
+    "id": "jeep/comanche"
+  },
+  {
+    "make": "Jeep",
+    "model": "Compass",
+    "body": "suv",
+    "id": "jeep/compass"
+  },
+  {
+    "make": "Jeep",
+    "model": "Gladiator",
+    "body": "truck",
+    "id": "jeep/gladiator"
+  },
+  {
+    "make": "Jeep",
+    "model": "Grand Cherokee",
+    "body": "suv",
+    "id": "jeep/grand-cherokee"
+  },
+  {
+    "make": "Jeep",
+    "model": "Grand Cherokee L",
+    "body": "suv",
+    "id": "jeep/grand-cherokee-l"
+  },
+  {
+    "make": "Jeep",
+    "model": "Liberty",
+    "body": "suv",
+    "id": "jeep/liberty"
+  },
+  {
+    "make": "Jeep",
+    "model": "Patriot",
+    "body": "suv",
+    "id": "jeep/patriot"
+  },
+  {
+    "make": "Jeep",
+    "model": "Renegade",
+    "body": "suv",
+    "id": "jeep/renegade"
+  },
+  {
+    "make": "Jeep",
+    "model": "Wagoneer S",
+    "body": "suv",
+    "id": "jeep/wagoneer-s"
+  },
+  {
+    "make": "Jeep",
+    "model": "Wrangler",
+    "body": "suv",
+    "id": "jeep/wrangler"
+  },
+  {
+    "make": "Jeep",
+    "model": "Wrangler Unlimited",
+    "body": "suv",
+    "id": "jeep/wrangler-unlimited"
+  },
+  {
+    "make": "Kia",
+    "model": "Carnival",
+    "body": "minivan",
+    "id": "kia/carnival"
+  },
+  {
+    "make": "Kia",
+    "model": "EV6",
+    "body": "suv",
+    "id": "kia/ev6"
+  },
+  {
+    "make": "Kia",
+    "model": "EV9",
+    "body": "suv",
+    "id": "kia/ev9"
+  },
+  {
+    "make": "Kia",
+    "model": "Forte",
+    "body": "sedan",
+    "id": "kia/forte"
+  },
+  {
+    "make": "Kia",
+    "model": "Forte Koup",
+    "body": "sedan-two-door",
+    "id": "kia/forte-koup"
+  },
+  {
+    "make": "Kia",
+    "model": "K4",
+    "body": "sedan",
+    "id": "kia/k4"
+  },
+  {
+    "make": "Kia",
+    "model": "K5",
+    "body": "sedan",
+    "id": "kia/k5"
+  },
+  {
+    "make": "Kia",
+    "model": "Sedona",
+    "body": "minivan",
+    "id": "kia/sedona"
+  },
+  {
+    "make": "Kia",
+    "model": "Sportage",
+    "body": "suv",
+    "id": "kia/sportage"
+  },
+  {
+    "make": "Kia",
+    "model": "Stinger",
+    "body": "sedan",
+    "id": "kia/stinger"
+  },
+  {
+    "make": "Lamborghini",
+    "model": "Aventador",
+    "body": "sedan-two-door",
+    "id": "lamborghini/aventador"
+  },
+  {
+    "make": "Lamborghini",
+    "model": "Huracan",
+    "body": "sedan-two-door",
+    "id": "lamborghini/huracan"
+  },
+  {
+    "make": "Lamborghini",
+    "model": "Urus",
+    "body": "suv",
+    "id": "lamborghini/urus"
+  },
+  {
+    "make": "Land Rover",
+    "model": "Defender",
+    "body": "suv",
+    "id": "land-rover/defender"
+  },
+  {
+    "make": "Land Rover",
+    "model": "Defender 110",
+    "body": "suv",
+    "id": "land-rover/defender-110"
+  },
+  {
+    "make": "Land Rover",
+    "model": "Defender 90",
+    "body": "suv",
+    "id": "land-rover/defender-90"
+  },
+  {
+    "make": "Lexus",
+    "model": "ES",
+    "body": "sedan",
+    "id": "lexus/es"
+  },
+  {
+    "make": "Lexus",
+    "model": "GS",
+    "body": "sedan",
+    "id": "lexus/gs"
+  },
+  {
+    "make": "Lexus",
+    "model": "IS",
+    "body": "sedan",
+    "id": "lexus/is"
+  },
+  {
+    "make": "Lexus",
+    "model": "IS Convertible",
+    "body": "convertible",
+    "id": "lexus/is-convertible"
+  },
+  {
+    "make": "Lexus",
+    "model": "LC",
+    "body": "sedan-two-door",
+    "id": "lexus/lc"
+  },
+  {
+    "make": "Lexus",
+    "model": "LC Convertible",
+    "body": "convertible",
+    "id": "lexus/lc-convertible"
+  },
+  {
+    "make": "Lexus",
+    "model": "LFA",
+    "body": "sedan-two-door",
+    "id": "lexus/lfa"
+  },
+  {
+    "make": "Lexus",
+    "model": "NX",
+    "body": "suv",
+    "id": "lexus/nx"
+  },
+  {
+    "make": "Lexus",
+    "model": "RC",
+    "body": "sedan-two-door",
+    "id": "lexus/rc"
+  },
+  {
+    "make": "Lexus",
+    "model": "RZ",
+    "body": "suv",
+    "id": "lexus/rz"
+  },
+  {
+    "make": "Lexus",
+    "model": "UX",
+    "body": "suv",
+    "id": "lexus/ux"
+  },
+  {
+    "make": "Lincoln",
+    "model": "Continental",
+    "body": "sedan",
+    "id": "lincoln/continental"
+  },
+  {
+    "make": "Lincoln",
+    "model": "MKZ",
+    "body": "sedan",
+    "id": "lincoln/mkz"
+  },
+  {
+    "make": "Lucid",
+    "model": "Air",
+    "body": "sedan",
+    "id": "lucid/air"
+  },
+  {
+    "make": "Lucid",
+    "model": "Gravity",
+    "body": "suv",
+    "id": "lucid/gravity"
+  },
+  {
+    "make": "Maserati",
+    "model": "Ghibli",
+    "body": "sedan",
+    "id": "maserati/ghibli"
+  },
+  {
+    "make": "Maserati",
+    "model": "Levante",
+    "body": "suv",
+    "id": "maserati/levante"
+  },
+  {
+    "make": "Mazda",
+    "model": "B-Series",
+    "body": "truck",
+    "id": "mazda/b-series"
+  },
+  {
+    "make": "Mazda",
+    "model": "CX-3",
+    "body": "suv",
+    "id": "mazda/cx-3"
+  },
+  {
+    "make": "Mazda",
+    "model": "CX-50",
+    "body": "suv",
+    "id": "mazda/cx-50"
+  },
+  {
+    "make": "Mazda",
+    "model": "CX-90",
+    "body": "suv",
+    "id": "mazda/cx-90"
+  },
+  {
+    "make": "Mazda",
+    "model": "Mazda2",
+    "body": "sedan",
+    "id": "mazda/mazda2"
+  },
+  {
+    "make": "Mazda",
+    "model": "Mazda3",
+    "body": "sedan",
+    "id": "mazda/mazda3"
+  },
+  {
+    "make": "Mazda",
+    "model": "Mazda5",
+    "body": "minivan",
+    "id": "mazda/mazda5"
+  },
+  {
+    "make": "Mazda",
+    "model": "Mazda6",
+    "body": "sedan",
+    "id": "mazda/mazda6"
+  },
+  {
+    "make": "Mazda",
+    "model": "MPV",
+    "body": "minivan",
+    "id": "mazda/mpv"
+  },
+  {
+    "make": "Mazda",
+    "model": "MX-3",
+    "body": "sedan-two-door",
+    "id": "mazda/mx-3"
+  },
+  {
+    "make": "Mazda",
+    "model": "MX-5 Miata",
+    "body": "convertible",
+    "id": "mazda/mx-5-miata"
+  },
+  {
+    "make": "Mazda",
+    "model": "RX-7",
+    "body": "sedan-two-door",
+    "id": "mazda/rx-7"
+  },
+  {
+    "make": "Mazda",
+    "model": "RX-8",
+    "body": "sedan-two-door",
+    "id": "mazda/rx-8"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "A-Class",
+    "body": "sedan",
+    "id": "mercedes-benz/a-class"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "AMG GT Coupe",
+    "body": "sedan-two-door",
+    "id": "mercedes-benz/amg-gt-coupe"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "CL-Class",
+    "body": "sedan-two-door",
+    "id": "mercedes-benz/cl-class"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "CLK",
+    "body": "sedan-two-door",
+    "id": "mercedes-benz/clk"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "E-Class All-Terrain",
+    "body": "wagon",
+    "id": "mercedes-benz/e-class-all-terrain"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "E-Class Wagon",
+    "body": "wagon",
+    "id": "mercedes-benz/e-class-wagon"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "EQE Sedan",
+    "body": "sedan",
+    "id": "mercedes-benz/eqe-sedan"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "EQS Sedan",
+    "body": "sedan",
+    "id": "mercedes-benz/eqs-sedan"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "G-Class",
+    "body": "suv",
+    "id": "mercedes-benz/g-class"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "GLA",
+    "body": "suv",
+    "id": "mercedes-benz/gla"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "GLB",
+    "body": "suv",
+    "id": "mercedes-benz/glb"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "Metris Cargo",
+    "body": "cargo-van",
+    "id": "mercedes-benz/metris-cargo"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "Metris Passenger",
+    "body": "minivan",
+    "id": "mercedes-benz/metris-passenger"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "SL",
+    "body": "convertible",
+    "id": "mercedes-benz/sl"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "SLC",
+    "body": "convertible",
+    "id": "mercedes-benz/slc"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "SLK",
+    "body": "convertible",
+    "id": "mercedes-benz/slk"
+  },
+  {
+    "make": "Mercedes-Benz",
+    "model": "Sprinter",
+    "body": "cargo-van",
+    "id": "mercedes-benz/sprinter"
+  },
+  {
+    "make": "Mercury",
+    "model": "Grand Marquis",
+    "body": "sedan",
+    "id": "mercury/grand-marquis"
+  },
+  {
+    "make": "Mercury",
+    "model": "Milan",
+    "body": "sedan",
+    "id": "mercury/milan"
+  },
+  {
+    "make": "Mini",
+    "model": "Cooper Hardtop 2 Door",
+    "body": "sedan-two-door",
+    "id": "mini/cooper-hardtop-2-door"
+  },
+  {
+    "make": "Mini",
+    "model": "Cooper Hardtop 4 Door",
+    "body": "sedan",
+    "id": "mini/cooper-hardtop-4-door"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "3000GT",
+    "body": "sedan-two-door",
+    "id": "mitsubishi/3000gt"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Eclipse",
+    "body": "sedan-two-door",
+    "id": "mitsubishi/eclipse"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Eclipse Spyder",
+    "body": "convertible",
+    "id": "mitsubishi/eclipse-spyder"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Lancer",
+    "body": "sedan",
+    "id": "mitsubishi/lancer"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Lancer Evolution",
+    "body": "sedan",
+    "id": "mitsubishi/lancer-evolution"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Mighty Max",
+    "body": "truck",
+    "id": "mitsubishi/mighty-max"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Mirage",
+    "body": "sedan",
+    "id": "mitsubishi/mirage"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Outlander",
+    "body": "suv",
+    "id": "mitsubishi/outlander"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Outlander PHEV",
+    "body": "suv",
+    "id": "mitsubishi/outlander-phev"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Outlander Sport",
+    "body": "suv",
+    "id": "mitsubishi/outlander-sport"
+  },
+  {
+    "make": "Mitsubishi",
+    "model": "Raider",
+    "body": "truck",
+    "id": "mitsubishi/raider"
+  },
+  {
+    "make": "Nissan",
+    "model": "240SX",
+    "body": "sedan-two-door",
+    "id": "nissan/240sx"
+  },
+  {
+    "make": "Nissan",
+    "model": "300ZX",
+    "body": "sedan-two-door",
+    "id": "nissan/300zx"
+  },
+  {
+    "make": "Nissan",
+    "model": "350Z",
+    "body": "sedan-two-door",
+    "id": "nissan/350z"
+  },
+  {
+    "make": "Nissan",
+    "model": "350Z Roadster",
+    "body": "convertible",
+    "id": "nissan/350z-roadster"
+  },
+  {
+    "make": "Nissan",
+    "model": "370Z",
+    "body": "sedan-two-door",
+    "id": "nissan/370z"
+  },
+  {
+    "make": "Nissan",
+    "model": "370Z Roadster",
+    "body": "convertible",
+    "id": "nissan/370z-roadster"
+  },
+  {
+    "make": "Nissan",
+    "model": "Altima",
+    "body": "sedan",
+    "id": "nissan/altima"
+  },
+  {
+    "make": "Nissan",
+    "model": "Ariya",
+    "body": "suv",
+    "id": "nissan/ariya"
+  },
+  {
+    "make": "Nissan",
+    "model": "Frontier",
+    "body": "truck",
+    "id": "nissan/frontier"
+  },
+  {
+    "make": "Nissan",
+    "model": "GT-R",
+    "body": "sedan-two-door",
+    "id": "nissan/gt-r"
+  },
+  {
+    "make": "Nissan",
+    "model": "Leaf",
+    "body": "sedan",
+    "id": "nissan/leaf"
+  },
+  {
+    "make": "Nissan",
+    "model": "NV1500",
+    "body": "cargo-van",
+    "id": "nissan/nv1500"
+  },
+  {
+    "make": "Nissan",
+    "model": "NV2500",
+    "body": "cargo-van",
+    "id": "nissan/nv2500"
+  },
+  {
+    "make": "Nissan",
+    "model": "NV3500",
+    "body": "cargo-van",
+    "id": "nissan/nv3500"
+  },
+  {
+    "make": "Nissan",
+    "model": "Quest",
+    "body": "minivan",
+    "id": "nissan/quest"
+  },
+  {
+    "make": "Nissan",
+    "model": "Rogue",
+    "body": "suv",
+    "id": "nissan/rogue"
+  },
+  {
+    "make": "Nissan",
+    "model": "Sentra",
+    "body": "sedan",
+    "id": "nissan/sentra"
+  },
+  {
+    "make": "Nissan",
+    "model": "Titan",
+    "body": "truck",
+    "id": "nissan/titan"
+  },
+  {
+    "make": "Nissan",
+    "model": "Titan XD",
+    "body": "truck",
+    "id": "nissan/titan-xd"
+  },
+  {
+    "make": "Nissan",
+    "model": "Xterra",
+    "body": "suv",
+    "id": "nissan/xterra"
+  },
+  {
+    "make": "Nissan",
+    "model": "Z",
+    "body": "sedan-two-door",
+    "id": "nissan/z"
+  },
+  {
+    "make": "Oldsmobile",
+    "model": "Alero",
+    "body": "sedan",
+    "id": "oldsmobile/alero"
+  },
+  {
+    "make": "Oldsmobile",
+    "model": "Aurora",
+    "body": "sedan",
+    "id": "oldsmobile/aurora"
+  },
+  {
+    "make": "Polestar",
+    "model": "Polestar 2",
+    "body": "sedan",
+    "id": "polestar/polestar-2"
+  },
+  {
+    "make": "Polestar",
+    "model": "Polestar 3",
+    "body": "suv",
+    "id": "polestar/polestar-3"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Aztek",
+    "body": "suv",
+    "id": "pontiac/aztek"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Firebird",
+    "body": "sedan-two-door",
+    "id": "pontiac/firebird"
+  },
+  {
+    "make": "Pontiac",
+    "model": "G6",
+    "body": "sedan",
+    "id": "pontiac/g6"
+  },
+  {
+    "make": "Pontiac",
+    "model": "G6 Convertible",
+    "body": "convertible",
+    "id": "pontiac/g6-convertible"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Grand Am",
+    "body": "sedan",
+    "id": "pontiac/grand-am"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Grand Prix",
+    "body": "sedan",
+    "id": "pontiac/grand-prix"
+  },
+  {
+    "make": "Pontiac",
+    "model": "GTO",
+    "body": "sedan-two-door",
+    "id": "pontiac/gto"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Montana",
+    "body": "minivan",
+    "id": "pontiac/montana"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Solstice",
+    "body": "convertible",
+    "id": "pontiac/solstice"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Torrent",
+    "body": "suv",
+    "id": "pontiac/torrent"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Trans Am",
+    "body": "sedan-two-door",
+    "id": "pontiac/trans-am"
+  },
+  {
+    "make": "Pontiac",
+    "model": "Trans Sport",
+    "body": "minivan",
+    "id": "pontiac/trans-sport"
+  },
+  {
+    "make": "Porsche",
+    "model": "718 Boxster",
+    "body": "convertible",
+    "id": "porsche/718-boxster"
+  },
+  {
+    "make": "Porsche",
+    "model": "718 Cayman",
+    "body": "sedan-two-door",
+    "id": "porsche/718-cayman"
+  },
+  {
+    "make": "Porsche",
+    "model": "911",
+    "body": "sedan-two-door",
+    "id": "porsche/911"
+  },
+  {
+    "make": "Porsche",
+    "model": "911 Cabriolet",
+    "body": "convertible",
+    "id": "porsche/911-cabriolet"
+  },
+  {
+    "make": "Porsche",
+    "model": "Boxster",
+    "body": "convertible",
+    "id": "porsche/boxster"
+  },
+  {
+    "make": "Porsche",
+    "model": "Cayenne",
+    "body": "suv",
+    "id": "porsche/cayenne"
+  },
+  {
+    "make": "Porsche",
+    "model": "Cayman",
+    "body": "sedan-two-door",
+    "id": "porsche/cayman"
+  },
+  {
+    "make": "Porsche",
+    "model": "Macan",
+    "body": "suv",
+    "id": "porsche/macan"
+  },
+  {
+    "make": "Porsche",
+    "model": "Macan Electric",
+    "body": "suv",
+    "id": "porsche/macan-electric"
+  },
+  {
+    "make": "Porsche",
+    "model": "Panamera",
+    "body": "sedan",
+    "id": "porsche/panamera"
+  },
+  {
+    "make": "Porsche",
+    "model": "Taycan",
+    "body": "sedan",
+    "id": "porsche/taycan"
+  },
+  {
+    "make": "Ram",
+    "model": "1500",
+    "body": "truck",
+    "id": "ram/1500"
+  },
+  {
+    "make": "Ram",
+    "model": "1500 Classic",
+    "body": "truck",
+    "id": "ram/1500-classic"
+  },
+  {
+    "make": "Ram",
+    "model": "2500",
+    "body": "truck",
+    "id": "ram/2500"
+  },
+  {
+    "make": "Ram",
+    "model": "ProMaster",
+    "body": "cargo-van",
+    "id": "ram/promaster"
+  },
+  {
+    "make": "Ram",
+    "model": "ProMaster City",
+    "body": "cargo-van",
+    "id": "ram/promaster-city"
+  },
+  {
+    "make": "Rivian",
+    "model": "R1S",
+    "body": "suv",
+    "id": "rivian/r1s"
+  },
+  {
+    "make": "Rivian",
+    "model": "R1T",
+    "body": "truck",
+    "id": "rivian/r1t"
+  },
+  {
+    "make": "Saab",
+    "model": "9-3",
+    "body": "sedan",
+    "id": "saab/9-3"
+  },
+  {
+    "make": "Saab",
+    "model": "9-5",
+    "body": "sedan",
+    "id": "saab/9-5"
+  },
+  {
+    "make": "Saturn",
+    "model": "L-Series",
+    "body": "sedan",
+    "id": "saturn/l-series"
+  },
+  {
+    "make": "Saturn",
+    "model": "S-Series",
+    "body": "sedan",
+    "id": "saturn/s-series"
+  },
+  {
+    "make": "Scion",
+    "model": "FR-S",
+    "body": "sedan-two-door",
+    "id": "scion/fr-s"
+  },
+  {
+    "make": "Scion",
+    "model": "tC",
+    "body": "sedan-two-door",
+    "id": "scion/tc"
+  },
+  {
+    "make": "Smart",
+    "model": "Fortwo",
+    "body": "sedan-two-door",
+    "id": "smart/fortwo"
+  },
+  {
+    "make": "Subaru",
+    "model": "Baja",
+    "body": "truck",
+    "id": "subaru/baja"
+  },
+  {
+    "make": "Subaru",
+    "model": "BRAT",
+    "body": "truck",
+    "id": "subaru/brat"
+  },
+  {
+    "make": "Subaru",
+    "model": "BRZ",
+    "body": "sedan-two-door",
+    "id": "subaru/brz"
+  },
+  {
+    "make": "Subaru",
+    "model": "Crosstrek",
+    "body": "suv",
+    "id": "subaru/crosstrek"
+  },
+  {
+    "make": "Subaru",
+    "model": "Forester",
+    "body": "suv",
+    "id": "subaru/forester"
+  },
+  {
+    "make": "Subaru",
+    "model": "Impreza",
+    "body": "sedan",
+    "id": "subaru/impreza"
+  },
+  {
+    "make": "Subaru",
+    "model": "Legacy Wagon",
+    "body": "wagon",
+    "id": "subaru/legacy-wagon"
+  },
+  {
+    "make": "Subaru",
+    "model": "Outback",
+    "body": "wagon",
+    "id": "subaru/outback"
+  },
+  {
+    "make": "Subaru",
+    "model": "Solterra",
+    "body": "suv",
+    "id": "subaru/solterra"
+  },
+  {
+    "make": "Subaru",
+    "model": "SVX",
+    "body": "sedan-two-door",
+    "id": "subaru/svx"
+  },
+  {
+    "make": "Subaru",
+    "model": "WRX",
+    "body": "sedan",
+    "id": "subaru/wrx"
+  },
+  {
+    "make": "Subaru",
+    "model": "WRX STI",
+    "body": "sedan",
+    "id": "subaru/wrx-sti"
+  },
+  {
+    "make": "Suzuki",
+    "model": "Aerio",
+    "body": "sedan",
+    "id": "suzuki/aerio"
+  },
+  {
+    "make": "Suzuki",
+    "model": "Kizashi",
+    "body": "sedan",
+    "id": "suzuki/kizashi"
+  },
+  {
+    "make": "Tesla",
+    "model": "Cybertruck",
+    "body": "truck",
+    "id": "tesla/cybertruck"
+  },
+  {
+    "make": "Tesla",
+    "model": "Model 3",
+    "body": "sedan",
+    "id": "tesla/model-3"
+  },
+  {
+    "make": "Tesla",
+    "model": "Model S",
+    "body": "sedan",
+    "id": "tesla/model-s"
+  },
+  {
+    "make": "Tesla",
+    "model": "Model X",
+    "body": "suv",
+    "id": "tesla/model-x"
+  },
+  {
+    "make": "Tesla",
+    "model": "Model Y",
+    "body": "suv",
+    "id": "tesla/model-y"
+  },
+  {
+    "make": "Tesla",
+    "model": "Roadster",
+    "body": "convertible",
+    "id": "tesla/roadster"
+  },
+  {
+    "make": "Toyota",
+    "model": "Avalon",
+    "body": "sedan",
+    "id": "toyota/avalon"
+  },
+  {
+    "make": "Toyota",
+    "model": "Camry",
+    "body": "sedan",
+    "id": "toyota/camry"
+  },
+  {
+    "make": "Toyota",
+    "model": "Camry Wagon",
+    "body": "wagon",
+    "id": "toyota/camry-wagon"
+  },
+  {
+    "make": "Toyota",
+    "model": "Celica",
+    "body": "sedan-two-door",
+    "id": "toyota/celica"
+  },
+  {
+    "make": "Toyota",
+    "model": "Corolla",
+    "body": "sedan",
+    "id": "toyota/corolla"
+  },
+  {
+    "make": "Toyota",
+    "model": "Crown Signia",
+    "body": "suv",
+    "id": "toyota/crown-signia"
+  },
+  {
+    "make": "Toyota",
+    "model": "FJ Cruiser",
+    "body": "suv",
+    "id": "toyota/fj-cruiser"
+  },
+  {
+    "make": "Toyota",
+    "model": "GR86",
+    "body": "sedan-two-door",
+    "id": "toyota/gr86"
+  },
+  {
+    "make": "Toyota",
+    "model": "MR2",
+    "body": "sedan-two-door",
+    "id": "toyota/mr2"
+  },
+  {
+    "make": "Toyota",
+    "model": "MR2 Spyder",
+    "body": "convertible",
+    "id": "toyota/mr2-spyder"
+  },
+  {
+    "make": "Toyota",
+    "model": "Pickup",
+    "body": "truck",
+    "id": "toyota/pickup"
+  },
+  {
+    "make": "Toyota",
+    "model": "Previa",
+    "body": "minivan",
+    "id": "toyota/previa"
+  },
+  {
+    "make": "Toyota",
+    "model": "Prius v",
+    "body": "wagon",
+    "id": "toyota/prius-v"
+  },
+  {
+    "make": "Toyota",
+    "model": "RAV4",
+    "body": "suv",
+    "id": "toyota/rav4"
+  },
+  {
+    "make": "Toyota",
+    "model": "Sienna",
+    "body": "minivan",
+    "id": "toyota/sienna"
+  },
+  {
+    "make": "Toyota",
+    "model": "Solara Convertible",
+    "body": "convertible",
+    "id": "toyota/solara-convertible"
+  },
+  {
+    "make": "Toyota",
+    "model": "Supra",
+    "body": "sedan-two-door",
+    "id": "toyota/supra"
+  },
+  {
+    "make": "Toyota",
+    "model": "Tacoma",
+    "body": "truck",
+    "id": "toyota/tacoma"
+  },
+  {
+    "make": "Toyota",
+    "model": "Tundra",
+    "body": "truck",
+    "id": "toyota/tundra"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Atlas",
+    "body": "suv",
+    "id": "volkswagen/atlas"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Beetle Convertible",
+    "body": "convertible",
+    "id": "volkswagen/beetle-convertible"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Corrado",
+    "body": "sedan-two-door",
+    "id": "volkswagen/corrado"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Eos",
+    "body": "convertible",
+    "id": "volkswagen/eos"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Golf Alltrack",
+    "body": "wagon",
+    "id": "volkswagen/golf-alltrack"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Golf R",
+    "body": "sedan",
+    "id": "volkswagen/golf-r"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Golf SportWagen",
+    "body": "wagon",
+    "id": "volkswagen/golf-sportwagen"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "GTI",
+    "body": "sedan",
+    "id": "volkswagen/gti"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "ID. Buzz",
+    "body": "minivan",
+    "id": "volkswagen/id-buzz"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "ID.4",
+    "body": "suv",
+    "id": "volkswagen/id-4"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Jetta",
+    "body": "sedan",
+    "id": "volkswagen/jetta"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Jetta SportWagen",
+    "body": "wagon",
+    "id": "volkswagen/jetta-sportwagen"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Routan",
+    "body": "minivan",
+    "id": "volkswagen/routan"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Scirocco",
+    "body": "sedan-two-door",
+    "id": "volkswagen/scirocco"
+  },
+  {
+    "make": "Volkswagen",
+    "model": "Tiguan",
+    "body": "suv",
+    "id": "volkswagen/tiguan"
+  },
+  {
+    "make": "Volvo",
+    "model": "C30",
+    "body": "sedan-two-door",
+    "id": "volvo/c30"
+  },
+  {
+    "make": "Volvo",
+    "model": "C70 Convertible",
+    "body": "convertible",
+    "id": "volvo/c70-convertible"
+  },
+  {
+    "make": "Volvo",
+    "model": "C70 Coupe",
+    "body": "sedan-two-door",
+    "id": "volvo/c70-coupe"
+  },
+  {
+    "make": "Volvo",
+    "model": "S40",
+    "body": "sedan",
+    "id": "volvo/s40"
+  },
+  {
+    "make": "Volvo",
+    "model": "S60",
+    "body": "sedan",
+    "id": "volvo/s60"
+  },
+  {
+    "make": "Volvo",
+    "model": "S70",
+    "body": "sedan",
+    "id": "volvo/s70"
+  },
+  {
+    "make": "Volvo",
+    "model": "V40",
+    "body": "wagon",
+    "id": "volvo/v40"
+  },
+  {
+    "make": "Volvo",
+    "model": "V50",
+    "body": "wagon",
+    "id": "volvo/v50"
+  },
+  {
+    "make": "Volvo",
+    "model": "V60",
+    "body": "wagon",
+    "id": "volvo/v60"
+  },
+  {
+    "make": "Volvo",
+    "model": "XC40",
+    "body": "suv",
+    "id": "volvo/xc40"
+  },
+  {
+    "make": "Volvo",
+    "model": "XC60",
+    "body": "suv",
+    "id": "volvo/xc60"
+  },
+  {
+    "make": "Volvo",
+    "model": "XC90",
+    "body": "suv",
+    "id": "volvo/xc90"
+  }
+]
