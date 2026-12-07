@@ -1,0 +1,10 @@
+{
+  "name": "Supercharged V8",
+  "description": "Silver supercharger, carbon-fiber intakes and red accents beneath a simulated hood window. Printed decorative decal only; no actual engine or mechanical modification. Confirm hood fitment before installation.",
+  "price": 300,
+  "estimatedValue": 300,
+  "physicalProduct": true,
+  "fixedSizeIn": 30,
+  "preferredView": "top",
+  "tintable": false
+}

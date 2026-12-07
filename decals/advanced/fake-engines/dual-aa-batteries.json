@@ -1,0 +1,10 @@
+{
+  "name": "Dual AA Batteries",
+  "description": "Playful electric powertrain illusion featuring two oversized AA batteries and illuminated cabling. Printed decorative decal only; no actual engine or mechanical modification. Confirm hood fitment before installation.",
+  "price": 300,
+  "estimatedValue": 300,
+  "physicalProduct": true,
+  "fixedSizeIn": 30,
+  "preferredView": "top",
+  "tintable": false
+}

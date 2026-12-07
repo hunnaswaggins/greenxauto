@@ -1,0 +1,10 @@
+{
+  "name": "Electric Core",
+  "description": "Futuristic electric powertrain artwork with glowing red-orange accents and high-voltage-inspired cables. Printed decorative decal only; no actual engine or mechanical modification. Confirm hood fitment before installation.",
+  "price": 300,
+  "estimatedValue": 300,
+  "physicalProduct": true,
+  "fixedSizeIn": 30,
+  "preferredView": "top",
+  "tintable": false
+}

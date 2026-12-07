@@ -1,0 +1,10 @@
+{
+  "name": "Twin Turbo V8",
+  "description": "Twin-turbo V8-inspired engine bay with red accents, titanium piping and a simulated exposed-hood window. Printed decorative decal only; no actual engine or mechanical modification. Confirm hood fitment before installation.",
+  "price": 300,
+  "estimatedValue": 300,
+  "physicalProduct": true,
+  "fixedSizeIn": 30,
+  "preferredView": "top",
+  "tintable": false
+}

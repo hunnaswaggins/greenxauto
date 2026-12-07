@@ -1,0 +1,10 @@
+{
+  "name": "Inline Six Turbo",
+  "description": "Red and silver inline-engine-inspired turbo bay with heat-wrapped piping and an intercooler. Printed decorative decal only; no actual engine or mechanical modification. Confirm hood fitment before installation.",
+  "price": 300,
+  "estimatedValue": 300,
+  "physicalProduct": true,
+  "fixedSizeIn": 30,
+  "preferredView": "top",
+  "tintable": false
+}
