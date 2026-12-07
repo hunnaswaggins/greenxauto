@@ -4,6 +4,16 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
-  // Add the D1 binding after creating your database. See ORDER-SETUP.txt.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "ORDERS",
+      "database_name": "greenxauto-orders",
+      "database_id": "7ee5b522-a5f0-4417-a34a-12fc0001a57f"
+    }
+  ]
 }
