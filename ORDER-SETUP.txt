@@ -1,0 +1,85 @@
+GREENXAUTO / COMMERCE UPDATE — INSTALLATION
+
+This is an incremental update, not a replacement for your existing repository.
+It retains all current artwork, vehicle data, clipping masks, and builder features.
+Upload the ZIP contents to the root of the existing greenxauto repository, preserving
+folders. Do NOT upload the ZIP itself. Keep the existing Cloudflare build command
+(node tools/build.cjs) and deploy command (npx wrangler deploy).
+
+1. Deploy the update first. The cart, builder, and exports will work. The free
+   test-order submit button intentionally stays disabled until the database and
+   admin secret are configured. No payment or shipment is enabled.
+
+2. In Cloudflare Dashboard, open Storage & databases > D1 SQL database and
+   create a database named greenxauto-orders. Copy its database ID (UUID).
+   Open the database Console and execute the statements in server/schema.sql
+   (one at a time if necessary). This creates the orders and rate-limit tables.
+
+3. In GitHub, edit the root wrangler.jsonc. Replace its entire contents with
+   the configuration below, substituting your actual database UUID for REPLACE_ME.
+   Do not use the placeholder in a deployment.
+
+{
+  "name": "greenxauto",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "ORDERS", "database_name": "greenxauto-orders", "database_id": "REPLACE_ME" }
+  ]
+}
+
+   Commit. The database ID is a resource identifier, not a password. The binding
+   name must remain ORDERS. Do not delete the assets binding or main entry.
+
+4. In Cloudflare, open Workers & Pages > greenxauto > Settings > Variables and
+   Secrets (wording may vary). Add a SECRET named ADMIN_TOKEN with a newly
+   generated, random, unique password of at least 32 characters. Store that
+   password securely in a password manager. Never commit it to GitHub.
+   Save/deploy the configuration. Do not put secrets in client-side code.
+
+5. Open https://greenxauto.hunnaswaggins.workers.dev/api/orders/status
+   Expected output: {"ready":true}. If false, verify the binding, SQL tables,
+   and admin secret. Submit a test order using your own contact information.
+   Then go to /orders-admin.html, enter the secret, and confirm the order and
+   all five previews are present. Download the build file, import it into the
+   builder, and compare the five views. Lock the dashboard when finished.
+
+OPTIONAL EMAIL — AFTER THE DATABASE WORKS
+A Resend account and a verified sending domain are recommended. In the Worker
+settings, set these values:
+  RESEND_API_KEY        (Secret; your Resend API key)
+  ORDER_FROM_EMAIL     (verified sender address; e.g. orders@yourdomain.com)
+  ORDER_NOTIFY_EMAIL   (your private receiving address)
+Never put the API key in the repository. With these configured, new orders
+trigger an owner notification email. The order is saved before the notification
+is attempted; the dashboard shows the delivery attempt status. Provider
+acceptance is not proof of inbox delivery. Without email credentials, orders
+still work and the dashboard is the source of truth.
+For a build where the customer requested a preview email, the owner can review
+the address and click Email all 5 previews in the dashboard. This sends five
+individual JPEG attachments. Automatic customer emails are deliberately not
+sent to unverified addresses on a public $0 test-order form.
+
+IMPORTANT
+- This is a test-order flow only; it does not collect money, shipping addresses,
+  or promise physical products. Physical estimates are informational, not quotes.
+- Storefront/cart state is browser-local. The order server uses canonical product
+  IDs and zero-cent prices. Stripe will later need server-side price calculation,
+  tax/shipping decisions, signed payment webhooks and payment status tracking.
+- A build can include up to 250 placements; checkout is limited to about 1.5 MB
+  stored payload including previews. Large custom images may require smaller
+  artwork or a later R2 storage upgrade. Export the build before reducing it.
+- Basic rate limits: 8 test submissions per IP per UTC day, 100 total per day.
+  For a real public launch add bot protection (e.g. Turnstile), verified customer
+  email, a formal privacy/retention policy, and production payment/fulfillment checks.
+- Customers are asked for consent to store contact details and builds. Customer
+  records remain private to the authenticated order API; do not share exports.
+  To remove records use your D1 console with a specific confirmed order ID.
+- No existing uploaded art is overwritten by this update. Window category is
+  hidden, but the old Basic Window example remains available to restore old builds.
+- Test coverage: build command, syntax checks, inline Chromium tests using simulated
+  navigation/storage/order responses, and Worker API against local SQLite. Live
+  Cloudflare deployment and real email sending require your account setup.

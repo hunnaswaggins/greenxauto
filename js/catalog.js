@@ -13,7 +13,8 @@ window.GX_CATALOG = [
     "estimatedValue": 12,
     "categoryDescription": "Window graphics and silhouette concepts.",
     "placeholder": true,
-    "description": "A simple illustrative example of the Window category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale."
+    "description": "A simple illustrative example of the Window category. Use this free digital design to test placement, scale and the Simulated Build editor. This is a placeholder, not a physical product for sale.",
+    "legacy": true
   },
   {
     "id": "simple-emojis",
