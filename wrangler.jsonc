@@ -1,4 +1,5 @@
 {
+"keep_vars": true,
   "name": "greenxauto",
   "main": "server/worker.mjs",
   "compatibility_date": "2026-12-01",
