@@ -1,0 +1,43 @@
+GREENXAUTO | CONFIRMATION + RECEIPT UPDATE
+
+1. Before uploading, open Cloudflare > D1 > greenxauto-orders > Console.
+   Run the contents of server/receipt-migration.sql (one CREATE TABLE statement).
+   Existing orders, Stripe sessions, rate limits and database bindings are unchanged.
+2. Upload the contents of this ZIP to the repository root, preserving paths.
+   Do NOT replace wrangler.jsonc or any Cloudflare secrets. This ZIP excludes them.
+3. Confirm deployment succeeds and /api/orders/status returns ready, stripeReady,
+   and receiptReady all true. The cart blocks new ordering until the migration is ready.
+4. Test a new paid order using the existing sandbox. Stripe redirects to order-success.html.
+   A private token in the URL fragment grants access to the receipt. Keep links private;
+   don't paste them publicly. Print / save as PDF, five-angle previews, JSON download
+   and private receipt reopening are supported. A free test order also gets a receipt.
+   Only the matching, unchanged cart is cleared after the receipt is confirmed.
+   Existing in-flight sessions with the previous success URL retain the old cart return.
+5. Optional email setup (no changes required to Stripe webhook):
+   Create a Resend account and sending API key. In Cloudflare Worker > Settings >
+   Variables and Secrets (Production runtime), add the following:
+     RESEND_API_KEY       Secret, Resend sending API key
+     ORDER_FROM_EMAIL     Verified sender, e.g. GreenXAuto <orders@yourdomain.example>
+     ORDER_NOTIFY_EMAIL   Your own inbox (owner notifications)
+     ORDER_TEST_EMAIL     Optional approved sandbox recipient; defaults to owner inbox
+   Use the test sender onboarding@resend.dev and the Resend account email if you do
+   not yet own a verified domain. Disable email click tracking to keep private links
+   out of tracking redirects. Do not place secrets in GitHub or send them in chat.
+   Sandbox confirmations are restricted to the approved test recipient. Resend's
+   test sender has its own recipient restrictions. Verify a domain before live use.
+   Owner receives order summary, private admin link, contact and shipping information.
+   Customer receives receipt link and five JPEGs when preview email was requested.
+   Editable JSON is available through the private receipt and owner admin dashboard.
+   The owner can retry eligible unsent emails using the admin button. Sent and uncertain
+   messages are not retried automatically; check Resend logs if uncertain or stuck sending.
+   Existing orders can be issued a receipt through the admin retry button.
+6. Test: paid order, free order, cancellation, reopen private receipt, verify admin
+   status and Resend delivery logs. Email status 'sent' means accepted by the provider,
+   not necessarily delivered to the inbox. The website still works without Resend.
+
+Sandbox only: no real money, shipment, taxes, shipping charges or installation.
+Tests: reconstructed source production build; local SQLite D1 adapter + mocked Stripe
+and Resend; signed webhook, duplicate webhook, invalid receipt token, unpaid session,
+paid and free receipts, sandbox allowlist, admin retry. Inline Chromium receipt rendering
+on desktop and mobile with fixture data. Actual browser navigation was blocked locally;
+Stripe redirect and actual Resend delivery have not been verified live.
