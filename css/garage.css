@@ -14,3 +14,6 @@
 .vehicle-results{display:grid;gap:4px;max-height:230px;overflow:auto;padding:6px;background:#202a22;border:1px solid #4a5d45;border-radius:6px;margin-top:5px}.vehicle-results[hidden]{display:none}.vehicle-results button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;font-size:12px;padding:8px}.vehicle-results small{display:block;line-height:1.2;text-align:right}.vehicle-results p{margin:5px;color:var(--muted);font-size:12px}
 @media(max-width:680px){.vehicle-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vehicle-paint{grid-column:auto}.vehicle-picker{padding:9px}}
 @media(min-width:681px){.vehicle-select-grid{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.vehicle-select-grid:has(#vehicle-generation-wrap[hidden]){grid-template-columns:repeat(2,minmax(0,1fr)) auto}}
+
+/* Fixed hood placement: expose manual controls only on demand. */
+.engine-placement{display:grid;gap:8px;border:1px solid #46583b;border-radius:8px;padding:13px;background:#131a15;margin:12px 0}.engine-placement strong{font-size:22px;color:var(--green)}.engine-placement button{width:100%;text-align:center}.engine-placement #engine-manual{color:var(--green);border-color:#6b844b;font-weight:800}.engine-placement #engine-manual[aria-expanded="true"]{background:#293a22}.engine-placement #engine-reset{font-size:11px}
