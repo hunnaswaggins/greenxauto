@@ -1,0 +1,12 @@
+GREENXAUTO / STRIPE SANDBOX UPDATE
+Upload these files at repository root, preserving folder paths. Do NOT replace wrangler.jsonc, your existing database binding, or secrets.
+
+1. In the greenxauto-orders D1 Console run server/stripe-migration.sql. This adds one new table without altering existing orders.
+2. Upload and commit the update, and confirm deployment success.
+3. In the SAME Stripe sandbox as your sk_test_ key, open Workbench > Webhooks, add an event destination for your account, select checkout.session.completed, then choose Webhook endpoint. Use:
+https://greenxauto.hunnaswaggins.workers.dev/api/stripe/webhook
+4. Reveal the destination's signing secret (whsec_...). Store it securely. Add a Cloudflare production Worker Secret named STRIPE_WEBHOOK_SECRET and deploy. Keep STRIPE_SECRET_KEY and ADMIN_TOKEN unchanged. Never upload either secret to GitHub.
+5. GET /api/orders/status should return {"ready":true,"stripeReady":true}. This checks configuration, not live Stripe credentials or webhook delivery.
+6. Add one $300 engine, enter your own test contact details and shipping address, and click Secure test checkout. In Stripe use 4242 4242 4242 4242, any future expiry, any three-digit CVC. No real money moves. Return to the cart and verify that your order is marked paid in the admin dashboard. Check the webhook delivery in Stripe for a 2xx response. Try cancellation and a declined card (4000 0000 0000 0002). Cart should remain.
+
+Design choices: Card-only sandbox checkout; USD catalog prices are server-calculated, grouped by product. US shipping address collected with no shipping fee or tax charged for tests. Free digital previews are kept in saved order data but not billed. A signed webhook and server-side Stripe session retrieval both verify currency, total, order reference, and paid status. Only confirmed sandbox payments become paid admin orders. Existing free-order pathway stays available. Pending checkout data remains in D1; cart stays in local storage until a confirmed result. Repeated checkout with unchanged cart and contact details resumes the same session. If a session expires or contact details change, first cancel/expire any open session in Stripe, then modify cart to create a fresh request reference. Never fulfill sandbox orders. No live key is accepted by this release. Before live launch: configure taxes, shipping fees, refunds, privacy/retention, stronger abuse controls, exact fitment, and production security testing. Email settings remain optional; test notifications do not represent real payments.
