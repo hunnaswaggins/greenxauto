@@ -33,7 +33,7 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original AI-assisted procedural geometry independently constructed from hand-selected shape profiles, not a manufacturer CAD file or extracted model. No emblems, badges, branded textures or OEM logos.",
+    "method": "Original AI-assisted procedural mesh refinement from hand-selected cross-sections and nominal dimensions. No copied scan, CAD, third-party model or branded texture.",
     "source": "js/gx3d-model.js",
     "generator": "tools/export-gx3d-model.cjs",
     "manufacturer": "Tesla (reference identification only)",
@@ -48,10 +48,12 @@
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
   "limitations": "Independently modeled illustrative reference to the 2017\u20132023 Model 3. No manufacturer affiliation. Nominal dimensions, body shape and projected decals are not measured fitment or cut templates. No claim of exclusive copyright in AI-generated elements.",
-  "geometryRevision": 1,
-  "triangleCount": 22762,
+  "geometryRevision": 2,
+  "triangleCount": 88532,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
   "generation": "2017\u20132023",
-  "branding": "badge-free"
+  "branding": "badge-free",
+  "qualityTier": "refined procedural prototype",
+  "rendering": "Shared geometry across orbit and locked views; analytic studio highlights; no environment texture or scan."
 }

@@ -1,0 +1,7 @@
+GREENXAUTO / SIMULATED BUILD 3D V5 — MODEL 3 SURFACE REFINEMENT
+Prerequisite: V4 Model 3 badge-free update (or V3 Nine Body update). Back up your repo first.
+Extract and upload all contents preserving folders to https://github.com/hunnaswaggins/greenxauto/upload/main. Commit to main. After Cloudflare Ready, hard refresh garage3d.html and choose Model-specific references > Tesla Model 3 · 2017–2023.
+Same saved model ID and nominal dimensions; nine generic meshes are unchanged by deep equality. No checkout, 2D editor, catalog, Wrangler or database changes.
+Revised 88,532-triangle mesh has rounded nose/tail cross-sections, curved surface details, refined wheels, narrow roof trim and analytic studio highlights for glass/paint/metal. Both renderer paths use the same geometry and decal projection. This is not a scan-quality asset, and no separate display/editor LOD pair is implemented yet. The GLB remains an offline source backup; the editor builds the geometry procedurally.
+Retained original authoring safeguard: no logos, no branded textures or badges; descriptive make/model identification only. Independent rights clearance needed for external asset licensing. Not a measured fitment template. UVs are provisional. The model still needs real-world visual review before expanding the OEM library.
+Rebuild GLB: node tools/export-gx3d-model.cjs tesla-model3-2017-2023-v1
