@@ -210,18 +210,18 @@ function grid(f,us,vs,role,out){let p=us.map(u=>vs.map(v=>f(u,v))),n=us.map(u=>v
 const range=(a,b,n,extras=[])=>[...new Set([...Array.from({length:n+1},(_,i)=>mix(a,b,i/n)),...extras])].sort((a,b)=>a-b);
 // Each station: longitudinal location, shoulder half-width, center hood/deck height, shoulder height.
 // Derived from the side silhouette, top plan and front/rear stance, rather than a generic vehicle.
-const body=[[-2.285,.730,.610,.685],[-2.18,.807,.672,.733],[-2.02,.864,.754,.783],[-1.80,.902,.825,.831],[-1.53,.921,.861,.872],[-1.25,.913,.894,.894],[-.95,.899,.919,.902],[-.55,.891,.929,.911],[0,.892,.936,.922],[.60,.900,.948,.932],[1.05,.918,.974,.949],[1.42,.925,.996,.970],[1.77,.915,1.008,.977],[2.02,.882,1.008,.964],[2.18,.831,.980,.925],[2.285,.747,.954,.896]];
+const body=[[-2.285,.745,.615,.676],[-2.18,.820,.669,.728],[-2.02,.875,.744,.783],[-1.80,.911,.805,.832],[-1.53,.925,.851,.868],[-1.25,.916,.893,.894],[-.95,.900,.917,.907],[-.55,.889,.925,.915],[0,.889,.933,.925],[.60,.900,.945,.937],[1.05,.920,.965,.955],[1.42,.925,.979,.978],[1.77,.918,.990,.984],[2.02,.891,.995,.974],[2.18,.842,.985,.949],[2.285,.759,.973,.914]];
 const xc=u=>mix(-2.285,2.285,u),U=x=>(x+2.285)/4.57;
-function deck(u,v){u=cl(u);v=cl(v,-1,1);let x=xc(u),a=Math.abs(v),[,w,h,sh]=interp(body,x);let front=Math.exp(-(((x+2.285)/.42)**2)),rear=Math.exp(-(((x-2.285)/.38)**2));let xx=x+(.265*front-.275*rear)*a**2.75;return [xx,mix(h,sh,a**2.15)+.013*Math.sin(Math.PI*a)-.009*Math.exp(-((a-.76)**2)/.012)*Math.exp(-((x+1.65)**2)/.65),w*v]}
-const ax=[-1.506,1.369],wr=.338,arch=.365,ground=.148;
-function archY(x){let y=ground;for(let a of ax){let d=x-a;if(Math.abs(d)<arch)y=Math.max(y,wr+Math.sqrt(Math.max(0,arch*arch-d*d)));else if(Math.abs(d)<arch+.018){let t=(Math.abs(d)-arch)/.018;y=Math.max(y,mix(wr,ground,t*t*(3-2*t)))}}return y}
+function deck(u,v){u=cl(u);v=cl(v,-1,1);let x=xc(u),a=Math.abs(v),[,w,h,sh]=interp(body,x);let front=Math.exp(-(((x+2.285)/.42)**2)),rear=Math.exp(-(((x-2.285)/.38)**2));let xx=x+(.285*front-.230*rear)*a**3.4;return [xx,mix(h,sh,a**2.15)+.017*Math.sin(Math.PI*a)-.018*Math.exp(-((a-.72)**2)/.017)*Math.exp(-((x+1.58)**2)/.54),w*v]}
+const ax=[-1.506,1.369],wr=.338,arch=.365,ground=.156;
+function archY(x){let y=ground;for(let a of ax){let d=x-a;if(Math.abs(d)<arch)y=Math.max(y,wr+Math.sqrt(Math.max(0,arch*arch-d*d)));else if(Math.abs(d)<arch+.043){let t=(Math.abs(d)-arch)/.043;y=Math.max(y,mix(wr,ground,t*t*(3-2*t)))}}return y}
 // One shared boundary function joins the deck, two sides and both bumpers without end caps.
 function wall(u,v,t){u=cl(u);v=cl(v,-1,1);t=cl(t);let [x,y,z]=deck(u,v),a=Math.abs(v),f=Math.exp(-(((xc(u)+2.285)/.39)**2)),r=Math.exp(-(((xc(u)-2.285)/.37)**2)),side=a**10;
-let low=mix(.145,archY(x),side),swell=.020*Math.sin(Math.PI*t**.72)-.117*t**3; let door=Math.exp(-((xc(u)-.03)**6)/1.85); swell+=door*(-.018*Math.exp(-((t-.43)**2)/.08)+.010*Math.exp(-((t-.16)**2)/.020)+.014*Math.exp(-((t-.79)**2)/.036));
+let low=mix(.145,archY(x),side),swell=.026*Math.sin(Math.PI*t**.72)-.105*t**3; let door=Math.exp(-((xc(u)-.03)**6)/1.85); swell+=door*(-.033*Math.exp(-((t-.47)**2)/.062)+.016*Math.exp(-((t-.17)**2)/.015)+.025*Math.exp(-((t-.84)**2)/.025));
 // wheel arches sit at maximum fender width; sill narrows beneath the door.
 let well=cl((archY(x)-ground)/.22)*side;let zz=z+v*(swell+.016*well*Math.sin(Math.PI*t/2))*(1-.3*(f+r))+v*.065*(f+r)*Math.sin(Math.PI*t/2)*a**3;let xx=x+(-f*.064+r*.061)*Math.sin(Math.PI*t*.92)*(1-.34*a*a)+(.082*f-.095*r)*t**4+f*(.058*Math.exp(-((t-.62)**2)/.022)-.020*Math.exp(-((t-.90)**2)/.010))*(1-.50*a*a)-r*.027*Math.exp(-((t-.78)**2)/.028)*(1-.3*a*a);
-let noseRecess=f*(.023*Math.exp(-((t-.79)**2)/.011)*Math.exp(-((a/.66)**8))+.012*Math.exp(-((t-.54)**2)/.012)*Math.exp(-((a-.89)**2)/.018));xx+=noseRecess;let ty=t<.16?t*t/.32:t-.08;ty=cl(ty/.92);return [xx,mix(y,low,ty),zz]}
-let us=range(0,1,144,[...body.map(r=>U(r[0])),...ax.flatMap(x=>[-1,1].flatMap(d=>[U(x+d*arch-.00015),U(x+d*arch+.00015),U(x+d*(arch+.018))]))].filter(x=>x>0&&x<1));let vs=range(-1,1,72);let ts=range(0,1,34);
+let noseRecess=f*(.023*Math.exp(-((t-.79)**2)/.011)*Math.exp(-((a/.66)**8))+.012*Math.exp(-((t-.54)**2)/.012)*Math.exp(-((a-.89)**2)/.018));xx+=noseRecess+f*(.026*Math.exp(-((t-.68)**2)/.024)*Math.exp(-((a-.86)**2)/.014)+.007*Math.exp(-((t-.22)**2)/.030)*(1-a*a))-r*(.012*Math.exp(-((t-.38)**2)/.024)*Math.exp(-((a/.34)**6))+.018*Math.exp(-((t-.87)**2)/.012)*(1-a*a));let ty=t<.16?t*t/.32:t-.08;ty=cl(ty/.92);return [xx,mix(y,low,ty),zz]}
+let us=range(0,1,144,[...body.map(r=>U(r[0])),...ax.flatMap(x=>[-1,1].flatMap(d=>[U(x+d*arch-.00015),U(x+d*arch+.00015),U(x+d*(arch+.043))]))].filter(x=>x>0&&x<1));let vs=range(-1,1,72);let ts=range(0,1,34);
 // continuous upper panel; body wall surface tangents are welded across shared boundaries below.
 grid(deck,us,vs,'paint',[0,1,0]);for(let sign of [-1,1]){let f=(u,t)=>wall(u,sign,t);grid(f,us,ts,'paint',[0,0,sign]);let inner=(u,t)=>{let p=f(u,1);return [p[0],p[1]-.012*Math.sin(Math.PI*t),mix(p[2],sign*.59,t)]};grid(inner,us,range(0,1,4),'dark',[0,-1,0])}
 for(let end of [0,1])grid((v,t)=>wall(end,v,t),vs,ts,'paint',[end===0?-1:1,0,0]);
@@ -250,11 +250,11 @@ function trace(role,project,pts,transform,width=.004,offset=.008){line(role,proj
 for(let sign of [-1,1]){
  const f=([x,y])=>F([1160+sign*(x-1160),y]),r=([x,y])=>R([1159+sign*(x-1159),y]);
  // Reference-matched swept lamp housing, three nested optical regions and a continuous DRL.
- shape('dark',frontProject,[[1303,157],[1311,161],[1315,174],[1313,187],[1306,193],[1289,198],[1268,200],[1243,195],[1250,187],[1265,178],[1284,168]],f,.007,.24);
- shape('headlamp',frontProject,[[1302,161],[1308,164],[1311,175],[1308,185],[1298,190],[1278,195],[1252,193],[1269,181],[1286,172]],f,.009,.21);
- shape('dark',frontProject,[[1305,170],[1306,181],[1297,187],[1279,191],[1260,191],[1275,183],[1291,176]],f,.011,.25);
- trace('chrome',frontProject,[[1306,166],[1307,176],[1303,184],[1293,188],[1276,192],[1257,193]],f,.008,.014);
- shape('alloy',frontProject,[[1290,176],[1298,174],[1300,181],[1293,185],[1286,184]],f,.014,.30);
+ shape('dark',frontProject,[[1305,156],[1312,161],[1315,174],[1312,187],[1303,193],[1284,198],[1266,199],[1243,195],[1255,187],[1271,178],[1290,168]],f,.005,.13);
+ shape('headlamp',frontProject,[[1305,161],[1309,165],[1311,175],[1308,184],[1299,190],[1282,194],[1252,194],[1272,183],[1291,172]],f,.007,.13);
+ shape('dark',frontProject,[[1305,169],[1306,180],[1299,186],[1280,191],[1262,191],[1277,183],[1293,175]],f,.009,.16);
+ trace('chrome',frontProject,[[1306,166],[1307,176],[1303,184],[1293,188],[1276,192],[1257,193]],f,.006,.011);
+ shape('alloy',frontProject,[[1290,176],[1298,174],[1300,181],[1293,185],[1286,184]],f,.010,.20);
  // Fog/turn-light pockets at the outside of the bumper, not a generic full-width grille.
  shape('dark',frontProject,[[1268,233],[1316,229],[1314,239],[1299,243],[1280,242]],f,.006,.18);
  trace('chrome',frontProject,[[1278,237],[1292,238],[1309,235]],f,.005,.009);
@@ -268,20 +268,20 @@ for(let sign of [-1,1]){
  let sp=sign>0?leftProject:rightProject;
  // Left/right silhouettes are symmetric. Side reference controls door and quarter outlines.
  const side=(pts)=>pts.map(S);
- trace('dark',sp,[[349,857],[346,875],[347,916],[351,961],[358,976],[375,980],[540,980],[647,980],[663,975],[679,962],[697,937],[713,905],[733,866],[734,849]],S,.0065,.016);
- trace('dark',sp,[[554,852],[551,873],[548,904],[547,943],[547,979]],S,.0075,.019);
+ trace('dark',sp,[[349,857],[346,875],[347,916],[351,961],[358,976],[375,980],[540,980],[647,980],[663,975],[679,962],[697,937],[713,905],[733,866],[734,849]],S,.005,.016);
+ trace('dark',sp,[[554,852],[551,873],[548,904],[547,943],[547,979]],S,.0055,.017);
  for(let h of [[[496,869],[531,866],[533,872],[523,875],[496,875]],[[667,864],[702,860],[704,866],[696,870],[667,870]]]){shape('dark',sp,h,S,.006,.20);trace('chrome',sp,[h[0],h[1]],S,.003,.009)}
  shape('dark',sp,[[309,887],[336,884],[324,897]],S,.006,.18);trace('chrome',sp,[[314,889],[330,887]],S,.005,.009);
  shape('dark',sp,[[833,851],[858,853],[878,857],[889,862],[886,875],[873,876],[855,868]],S,.009,.23);shape('tail',sp,[[838,854],[857,856],[876,860],[884,863],[882,872],[874,873],[857,865]],S,.012,.24);trace('chrome',sp,[[856,860],[873,863],[880,865]],S,.004,.015);
- trace('dark',sp,[[859,880],[861,898],[851,908],[825,914]],S,.0045,.012);
- trace('dark',sp,[[356,990],[542,990],[650,990]],S,.006,.011);
+ trace('dark',sp,[[859,880],[861,898],[851,908],[825,914]],S,.004,.012);
+ trace('dark',sp,[[356,990],[542,990],[650,990]],S,.004,.012);
 }
 shape('dark',frontProject,[[1063,269],[1069,261],[1090,257],[1230,257],[1252,261],[1259,269],[1254,274],[1068,274]],F,.008,.25);
 shape('alloy',frontProject,[[1077,267],[1090,262],[1231,262],[1245,267],[1241,270],[1080,270]],F,.010,.18);
 for(let y of [264,267,270])trace('dark',frontProject,[[1080,y],[1240,y]],F,.003,.013);
-trace('dark',frontProject,[[1019,147],[1044,166],[1075,189],[1091,193],[1229,193],[1245,189],[1276,166],[1301,147]],F,.005,.010);
+trace('dark',frontProject,[[1019,147],[1044,166],[1075,189],[1091,193],[1229,193],[1245,189],[1276,166],[1301,147]],F,.004,.010);
 // Hood seam follows the actual deck, preserving wrap placement on a continuous paint surface.
-for(let sign of [-1,1]){let f=(u,v)=>deck(u,sign*v);ribbon('dark',f,[[.042,.64],[.10,.76],[.17,.80],[.225,.79]], [0,1,0],.0045,.010)}
+for(let sign of [-1,1]){let f=(u,v)=>deck(u,sign*v);ribbon('dark',f,[[.042,.64],[.075,.72],[.12,.76],[.17,.79],[.225,.79]], [0,1,0],.004,.009)}
 
 trace('dark',rearProject,[[1008,551],[1042,553],[1049,570],[1057,585],[1074,591],[1244,591],[1262,585],[1270,570],[1277,553],[1310,551]],R,.004,.008);
 trace('dark',rearProject,[[991,606],[1061,606],[1258,606],[1325,606]],R,.003,.008);
@@ -290,15 +290,16 @@ shape('dark',rearProject,[[1124,560],[1194,560],[1194,581],[1124,581]],R,.005,.1
 ribbon('dark',deck,[[.979,-.62],[.975,0],[.979,.62]],[0,1,0],.0038,.009);
 // Cabin: continuous dome with independently interpreted centre roofline and side glass boundary.
 // Explicit parameter breaks put glass, painted rails, pillars and panoramic roof on the actual topology.
-const roof=[[-1.27,.923,.760],[-1.13,1.012,.754],[-.92,1.158,.741],[-.66,1.292,.724],[-.37,1.391,.716],[-.07,1.439,.707],[.20,1.445,.706],[.46,1.426,.704],[.74,1.376,.704],[1.02,1.300,.696],[1.27,1.216,.682],[1.47,1.147,.656],[1.68,1.070,.625],[1.86,1.018,.59],[1.92,1.001,.57]];
+const roof=[[-1.27,.923,.760],[-1.13,1.013,.754],[-.92,1.150,.741],[-.66,1.278,.730],[-.37,1.376,.724],[-.07,1.429,.719],[.20,1.445,.717],[.46,1.431,.714],[.74,1.383,.701],[1.02,1.301,.681],[1.27,1.210,.653],[1.47,1.139,.622],[1.68,1.060,.586],[1.86,1.007,.548],[1.92,.990,.525]];
 const cX=t=>mix(-1.27,1.92,t);const ct=x=>(x+1.27)/3.19;
-const cabinShape=[[0,0,1],[.25,.32,.995],[.48,.60,.978],[.64,.77,.925],[.70,.835,.85],[.75,.875,.72],[.85,.94,.47],[.94,.978,.19],[1,1,0]];
+const cabinShape=[[0,0,1],[.25,.31,.998],[.48,.59,.988],[.64,.75,.955],[.70,.80,.91],[.75,.835,.78],[.85,.899,.48],[.94,.962,.19],[1,1,0]];
 function cabin(t,v){t=cl(t);v=cl(v,-1,1);let a=Math.abs(v),x=cX(t);let edge=Math.max(0,(a-.70)/.30);x+=edge*(.085*Math.sin(Math.PI*t)-.12*Math.exp(-((t-.90)**2)/.025)*Math.sin(Math.PI*t));x+=.18*a**3*Math.sin(Math.PI*t)*Math.exp(-((t-.10)**2)/.015)-.22*a**3*Math.sin(Math.PI*t)*Math.exp(-((t-.90)**2)/.015);let [,top,bw]=interp(roof,x),[,zfrac,hfrac]=interp(cabinShape,a);let front=Math.exp(-(((x+1.27)/.31)**2)),back=Math.exp(-(((x-1.92)/.40)**2));let xx=x+(.17*front-.24*back)*a*a;let z=bw*zfrac*v/(a||1);let [,,h,sh]=interp(body,cl(xx,-2.285,2.285));let w=interp(body,cl(xx,-2.285,2.285))[1],base=mix(h,sh,(Math.abs(z)/w)**2.15)+.013*Math.sin(Math.PI*Math.abs(z)/w)+.006;return [xx,mix(base,Math.max(base+.002,top),hfrac),z]}
-let cuts=[.014,.035,.075,.115,ct(-.62),ct(-.59),ct(-.02),ct(.035),ct(.66),ct(.69),ct(1.14),ct(1.26),.91,.94,.965,.987];let vc=[-.98,-.965,-.755,-.735,-.715,-.69,-.665,.665,.69,.715,.735,.755,.965,.98];let cs=range(0,1,132,[...cuts,...roof.map(p=>ct(p[0]))]),cvs=range(-1,1,92,vc);
-function cabMat(t,v){let a=Math.abs(v),x=cX(t);if(t<.035||t>.965)return 'paint';if(a<.69){if(x<-.62||x>.69)return 'glass';if(x<-.59||x>.66||Math.abs(x-.01)<.022)return 'dark';return 'roof'}if(a<.715)return 'dark';if(a<.735)return 'glass';if(a<.755)return 'glass';if(a>.965)return a>.98?'paint':'dark';if(t<.065||t>.935)return 'paint';if(t<.10||t>.915)return 'dark';if(x>-.02&&x<.035)return 'dark';if(x>1.10&&x<1.15)return 'dark';return 'glass'}
+// Separate roof rail and side glazing. Parameter-space boundaries are continuous and sampled
+// finely to avoid the previous all-black bubble appearance. Slanted B/C pillars follow glass.
+let cuts=[.014,.035,.065,.09,.115,ct(-.62),ct(-.59),ct(.005),ct(.075),ct(.66),ct(.69),ct(1.14),ct(1.19),ct(1.26),.88,.91,.94,.965,.987];let vc=[-.99,-.978,-.965,-.77,-.75,-.735,-.705,-.69,.69,.705,.735,.75,.77,.965,.978,.99];let cs=range(0,1,180,[...cuts,...roof.map(p=>ct(p[0]))]),cvs=range(-1,1,112,vc);
+function cabMat(t,v){let a=Math.abs(v),x=cX(t);if(t<.028||t>.974)return 'paint';if(a<.69){if(x<-.62||x>.69)return 'glass';if(x<-.59||x>.66||Math.abs(x-.01)<.018)return 'dark';return 'roof'}if(a<.705)return 'dark';if(a<.735)return 'paint';if(a<.75)return 'chrome';if(a>.978)return 'paint';if(a>.965)return 'chrome';if(t<.105||t>.90)return 'paint';if(t<.126||t>.882)return 'dark';if(x>.005&&x<.075)return 'dark';if(x>1.14&&x<1.19)return 'dark';return 'glass'}
 grid(cabin,cs,cvs,cabMat,(t,v)=>[0,1-Math.abs(v)*.72,v]);
-// Side glass lower sill lines; trim is part of the mesh, not a raster overlay.
-for(let sign of [-1,1]){ribbon('dark',cabin,[[.035,sign*.971],[.35,sign*.971],[.72,sign*.971],[.965,sign*.971]],(t,v)=>[0,.3,sign],.009,.002);}
+for(let sign of [-1,1]){ribbon('dark',cabin,[[.035,sign*.986],[.35,sign*.986],[.72,sign*.986],[.965,sign*.986]],(t,v)=>[0,.3,sign],.005,.0015);}
 // Closed ellipsoid with smooth normals for mirror housings and mounts.
 function ellipsoid(m,c,r,rot=0){let f=(u,v)=>{let a=u*Math.PI*2,b=v*Math.PI/2,xx=r[0]*Math.cos(b)*Math.cos(a),zz=r[2]*Math.cos(b)*Math.sin(a);return [c[0]+xx*Math.cos(rot)-zz*Math.sin(rot),c[1]+r[1]*Math.sin(b),c[2]+xx*Math.sin(rot)+zz*Math.cos(rot)]};grid(f,range(0,1,24),range(-1,1,14),m,(u,v)=>sub(f(u,v),c))}
 for(let sign of [-1,1]){
@@ -311,9 +312,9 @@ let mirrorFace=(u,v)=>{let p=mirror(u,1),r=cl(v);return [p[0]+.003,mix(center[1]
 ellipsoid('dark',[-.91,.971,sign*.777],[.105,.032,.043],sign*-.20);ellipsoid('dark',[-.888,.984,sign*.855],[.063,.023,.095],sign*-.14);
 }
 // Separate tire and rim profiles; black wheel wells and flush outer tire stance.
-for(let x of ax)for(let sign of [-1,1]){let z=sign*.79;function rev(m,profile){let f=(a,p)=>{let i=Math.min(profile.length-2,Math.floor(cl(p)* (profile.length-1))),t=cl(p)*(profile.length-1)-i,d=mix(profile[i][0],profile[i+1][0],t),r=mix(profile[i][1],profile[i+1][1],t);return [x+r*Math.cos(a*2*Math.PI),wr+r*Math.sin(a*2*Math.PI),z+sign*d]};grid(f,range(0,1,72),range(0,1,(profile.length-1)*3),m,(a,p)=>[Math.cos(a*2*Math.PI)*.6,Math.sin(a*2*Math.PI)*.6,sign*(p-.5)*2])}
-rev('rubber',[[-.126,.226],[-.126,.289],[-.106,.324],[-.07,.338],[.07,.338],[.106,.324],[.126,.289],[.126,.226]]);rev('alloy',[[.126,.229],[.137,.229],[.137,.215],[.12,.208]]);rev('dark',[[.095,.209],[.095,.001]]);rev('alloy',[[.100,.176],[.100,.001]]);ellipsoid('brake',[x+.125,wr+.031,z+sign*.113],[.041,.081,.018]);for(let j=0;j<10;j++){let a=j*Math.PI/5,p=(r,da,d)=>[x+r*Math.cos(a+da),wr+r*Math.sin(a+da),z+sign*d];let n=[0,0,sign];quad('alloy',p(.052,-.29,.130),p(.215,-.105,.136),p(.216,.035,.136),p(.052,.12,.130),[n,n,n,n]);quad('chrome',p(.056,-.22,.132),p(.211,-.09,.138),p(.212,-.045,.138),p(.056,-.12,.132),[n,n,n,n])}rev('alloy',[[.133,.058],[.146,.049],[.146,.001]]);rev('dark',[[.147,.022],[.147,.001]]);for(let j=0;j<5;j++){let a=j*2*Math.PI/5;ellipsoid('chrome',[x+.039*Math.cos(a),wr+.039*Math.sin(a),z+sign*.148],[.006,.006,.004]);}}
-return {id:s.id,name:s.name,body:s.body,make:s.make,generation:s.generation,branding:s.branding,units:'m',length:L,width:W,height:H,wheelbase:s.wheelbase,hood:s.hood,hoodDepth:s.hoodDepth,materials:{...materials,glass:[.090,.135,.170],roof:[.045,.064,.083],headlamp:[.42,.49,.54],alloy:[.27,.30,.33],chrome:[.77,.79,.81],tail:[.55,.025,.035],brake:[.35,.08,.055]},meshes};
+for(let x of ax)for(let sign of [-1,1]){let z=sign*.797;function rev(m,profile){let f=(a,p)=>{let i=Math.min(profile.length-2,Math.floor(cl(p)* (profile.length-1))),t=cl(p)*(profile.length-1)-i,d=mix(profile[i][0],profile[i+1][0],t),r=mix(profile[i][1],profile[i+1][1],t);return [x+r*Math.cos(a*2*Math.PI),wr+r*Math.sin(a*2*Math.PI),z+sign*d]};grid(f,range(0,1,72),range(0,1,(profile.length-1)*3),m,(a,p)=>[Math.cos(a*2*Math.PI)*.6,Math.sin(a*2*Math.PI)*.6,sign*(p-.5)*2])}
+rev('rubber',[[-.126,.226],[-.126,.289],[-.106,.324],[-.07,.338],[.07,.338],[.106,.324],[.126,.289],[.126,.226]]);rev('alloy',[[.126,.229],[.137,.229],[.137,.215],[.12,.208]]);rev('dark',[[.095,.209],[.095,.001]]);rev('alloy',[[.100,.176],[.100,.001]]);ellipsoid('brake',[x+.125,wr+.031,z+sign*.113],[.041,.081,.018]);for(let j=0;j<5;j++){let a=j*2*Math.PI/5,p=(r,da,d)=>[x+r*Math.cos(a+da),wr+r*Math.sin(a+da),z+sign*d],n=[0,0,sign];for(let split of [-1,1]){let b=split*.13;quad('alloy',p(.049,b-.19,.137),p(.220,b-.10,.138),p(.220,b+.095,.138),p(.075,b+.14,.134),[n,n,n,n]);quad('chrome',p(.081,b-.125,.139),p(.216,b-.075,.140),p(.216,b-.03,.140),p(.081,b-.065,.139),[n,n,n,n])}}rev('alloy',[[.133,.058],[.146,.049],[.146,.001]]);rev('dark',[[.147,.022],[.147,.001]]);for(let j=0;j<5;j++){let a=j*2*Math.PI/5;ellipsoid('chrome',[x+.039*Math.cos(a),wr+.039*Math.sin(a),z+sign*.148],[.006,.006,.004]);}}
+return {id:s.id,name:s.name,body:s.body,make:s.make,generation:s.generation,branding:s.branding,units:'m',length:L,width:W,height:H,wheelbase:s.wheelbase,hood:s.hood,hoodDepth:s.hoodDepth,materials:{...materials,glass:[.100,.145,.180],roof:[.040,.057,.075],headlamp:[.47,.54,.59],alloy:[.31,.34,.37],chrome:[.68,.71,.74],tail:[.55,.025,.035],brake:[.35,.08,.055]},meshes};
 }
 
 const api={createSedan,createVehicle,specifications,materials};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GX3DModel=api;

@@ -1,0 +1,12 @@
+{
+  "renderer": "Chromium software fallback",
+  "all_six_views": true,
+  "paint_lettering": true,
+  "five_png_and_json_zip": true,
+  "page_errors": [],
+  "controller": "recovered V6 controller with V12 renderer and V13 mesh; local inline harness, stub catalog/storage",
+  "live_deploy": false,
+  "hardware_gpu": false,
+  "save_restore": false,
+  "silhouette_remeasured": false
+}

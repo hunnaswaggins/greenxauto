@@ -33,7 +33,7 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original AI-assisted dedicated multi-patch body and cabin surface; dimensions retained from prior model; reference drawing landmarks projected onto actual shell triangles; no reference pixels or third-party meshes included.",
+    "method": "Original AI-assisted dedicated multi-patch body and cabin; V13 refines the V12 reference landmark model, with body station changes, narrower roof rails, defined pillars, fascia sculpting, and revised rims. No reference pixels or third-party meshes included.",
     "source": "js/gx3d-model.js",
     "generator": "tools/export-gx3d-model.cjs",
     "manufacturer": "Tesla (reference identification only)",
@@ -51,14 +51,14 @@
     "thirdPartyTextures": [],
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
-  "limitations": "92.54% mean normalized silhouette IoU against a manually traced generated five-view drawing; not a full visual accuracy score, scan-grade CAD, or print fitment. Hidden curvature and optical details inferred. Reference rights not independently verified.",
-  "geometryRevision": 12,
-  "triangleCount": 206078,
+  "limitations": "V13 not independently measured for silhouette overlap or overall accuracy. Inferred curvature, visible panel seam aliasing, simplified optical details; not OEM CAD, photorealistic or print-fitment. Reference rights not independently verified.",
+  "geometryRevision": 13,
+  "triangleCount": 226928,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
   "generation": "2017\u20132023",
   "branding": "badge-free",
-  "qualityTier": "V12 landmark-projected dedicated vehicle surface",
+  "qualityTier": "V13 dedicated vehicle likeness refinement",
   "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas.",
   "validation": {
     "mesh": {
@@ -108,49 +108,22 @@
         "unchanged": true
       },
       "tesla-model3-2017-2023-v1": {
-        "triangles": 206078,
+        "triangles": 226928,
         "materials": 10,
         "unchanged": false
       }
     },
-    "silhouette": {
-      "method": "binary projected silhouette IoU; manually traced reference exterior outline; reference and mesh each cropped to their occupied bounding rectangle and rescaled independently to 640x320; shape only, not dimensions or 3D visual likeness; generated orthographic drawing, not OEM CAD. Green overlap, orange reference only, blue model only.",
-      "results_percent": {
-        "left": {
-          "V11": 89.37,
-          "V12": 91.43
-        },
-        "right": {
-          "V11": 86.51,
-          "V12": 88.6
-        },
-        "front": {
-          "V11": 89.75,
-          "V12": 93.92
-        },
-        "rear": {
-          "V11": 89.29,
-          "V12": 93.39
-        },
-        "top": {
-          "V11": 95.0,
-          "V12": 95.37
-        }
-      },
-      "mean_percent": {
-        "V11": 89.98,
-        "V12": 92.54
-      }
-    },
     "editor": {
-      "renderer": "\u25cf SOFTWARE 3D",
-      "save_restore_mock_storage": true,
-      "five_png_and_json_zip": true,
+      "renderer": "Chromium software fallback",
+      "all_six_views": true,
       "paint_lettering": true,
+      "five_png_and_json_zip": true,
       "page_errors": [],
-      "catalog": "stub; catalog products not tested",
+      "controller": "recovered V6 controller with V12 renderer and V13 mesh; local inline harness, stub catalog/storage",
       "live_deploy": false,
-      "hardware_gpu": false
+      "hardware_gpu": false,
+      "save_restore": false,
+      "silhouette_remeasured": false
     }
   }
 }
