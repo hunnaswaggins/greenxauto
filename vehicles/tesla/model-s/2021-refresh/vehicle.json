@@ -1,0 +1,18 @@
+{
+  "id": "tesla/model-s/2021-refresh",
+  "make": "Tesla",
+  "model": "Model S",
+  "generation": "2021+ \u00b7 Refresh",
+  "yearStart": 2021,
+  "yearEnd": null,
+  "body": "sedan",
+  "lengthIn": 197.7,
+  "widthIn": 77.3,
+  "spanPx": {
+    "left": 813.375,
+    "right": 813.375,
+    "top": 813.375,
+    "front": 349.875,
+    "rear": 349.875
+  }
+}

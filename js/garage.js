@@ -14,7 +14,7 @@ function fixedProduct(a){const p=productById.get(a.productId);return p?.physical
 function hoodEngine(a){return fixedProduct(a)?.category==='Fake Engines';}
 function engineLocked(a){return hoodEngine(a)&&manualEngineId!==a.id;}
 function defaultHood(a,vehicle){Object.assign(a,hoodCenter(vehicle),{angle:90,opacity:100,flip:false,engineCustom:false});}
-function hoodCenter(vehicle){const x={sedan:195,"sedan-two-door":210,suv:185,truck:160,minivan:135,"cargo-van":140,wagon:190,convertible:265,"tesla/model-3/2017-2023":170,"tesla/model-3/2024-refresh":170}[vehicle]??225;return {x,y:300};}
+function hoodCenter(vehicle){const x={sedan:195,"sedan-two-door":210,suv:185,truck:160,minivan:135,"cargo-van":140,wagon:190,convertible:265,"tesla/model-3/2017-2023":170,"tesla/model-3/2024-refresh":170,"tesla/model-y/2020-2024":190,"tesla/model-s/2021-refresh":190}[vehicle]??225;return {x,y:300};}
 function fixedPixels(a,vehicle,view){const p=fixedProduct(a),scale=GX_VEHICLES.scaleFor(vehicle,view);return p&&scale?p.fixedSizeIn/scale.inchesPerPixel:null;}
 function syncFixedSizes(){for(const view of views)for(const a of state.layouts[view]){const p=productById.get(a.productId);a.price=p?.price||0;if(fixedProduct(a)){a.size=fixedPixels(a,state.vehicle,view)??a.size;a.estimatedValue=p.price;if(hoodEngine(a)&&!a.engineCustom)defaultHood(a,state.vehicle);}}}
 function layerHeight(a){if(fixedProduct(a))return a.size;if(letteringKind(a))return a.size*.533;const im=imageFor(a.asset);return a.size*(ready(im)?im.naturalHeight/im.naturalWidth:.533)}

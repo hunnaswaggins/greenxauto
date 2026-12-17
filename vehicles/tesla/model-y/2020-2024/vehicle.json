@@ -1,0 +1,18 @@
+{
+  "id": "tesla/model-y/2020-2024",
+  "make": "Tesla",
+  "model": "Model Y",
+  "generation": "2020\u20132024",
+  "yearStart": 2020,
+  "yearEnd": 2024,
+  "body": "suv",
+  "lengthIn": 187.0,
+  "widthIn": 75.6,
+  "spanPx": {
+    "left": 813.375,
+    "right": 813.375,
+    "top": 813.375,
+    "front": 361.688,
+    "rear": 361.688
+  }
+}
