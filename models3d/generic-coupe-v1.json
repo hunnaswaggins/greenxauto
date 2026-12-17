@@ -1,0 +1,45 @@
+{
+  "id": "generic-coupe-v1",
+  "version": 1,
+  "name": "Original sport coupe",
+  "bodyClass": "sedan-two-door",
+  "units": "meters",
+  "axis": {
+    "up": "+Y",
+    "nose": "-X",
+    "left": "+Z"
+  },
+  "nominalDimensions": {
+    "length": 4.48,
+    "width": 1.86,
+    "height": 1.37,
+    "wheelbase": 2.68
+  },
+  "hoodCenter": {
+    "x": -1.66,
+    "z": 0
+  },
+  "surfaceProjection": {
+    "method": "five orthographic planar maps, normal-weighted",
+    "paintMaterial": "paint",
+    "views": [
+      "left",
+      "right",
+      "top",
+      "front",
+      "rear"
+    ],
+    "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
+  },
+  "provenance": {
+    "method": "Original procedural geometry authored for GreenXAuto with AI assistance; independently parameterized generic body style",
+    "source": "js/gx3d-model.js",
+    "generator": "tools/export-gx3d-model.cjs",
+    "manufacturer": null,
+    "thirdPartyMeshes": [],
+    "thirdPartyTextures": [],
+    "rightsReview": "not independently legally cleared"
+  },
+  "limitations": "Generic illustrative model. No OEM branding. Nominal dimensions and decal projection are not measured fitment or print-cut templates. No claim of exclusive copyright in AI-generated elements. Hood depth is approximate; fixed-size graphics can extend past body edges or be occluded by nonpainted surfaces.",
+  "nominalHoodDepthM": 0.98
+}
