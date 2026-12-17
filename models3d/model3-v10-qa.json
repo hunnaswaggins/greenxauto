@@ -1,0 +1,82 @@
+{
+  "generic": [
+    {
+      "id": "generic-sedan-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-coupe-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-suv-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-truck-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-truck-regular-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-minivan-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-cargo-van-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-wagon-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-convertible-v1",
+      "unchanged": true
+    }
+  ],
+  "materials": {
+    "paint": 55280,
+    "dark": 27570,
+    "headlamp": 1066,
+    "chrome": 3032,
+    "tail": 5382,
+    "alloy": 10376,
+    "glass": 16256,
+    "roof": 6480,
+    "rubber": 12096
+  },
+  "triangles": 137538,
+  "bounds": {
+    "min": [
+      -2.3501215521500236,
+      0,
+      -1.0781105345320918
+    ],
+    "max": [
+      2.3501084829028676,
+      1.445,
+      1.0781105345320918
+    ]
+  },
+  "finite": true,
+  "softwareCameraModes": [
+    "orbit",
+    "left",
+    "right",
+    "front",
+    "rear",
+    "top"
+  ],
+  "testedWith": "Recovered V6 editor + V10 model in local Chromium software renderer; empty test catalog",
+  "notTested": [
+    "live deployment",
+    "WebGL hardware",
+    "mobile",
+    "full production catalog",
+    "checkout",
+    "real-world fitment"
+  ]
+}

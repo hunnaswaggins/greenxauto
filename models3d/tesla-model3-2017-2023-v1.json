@@ -33,7 +33,7 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original AI-assisted surface construction using manually interpreted landmarks from the user-supplied orthographic screenshot, nominal dimensions, and inferred cross sections. No embedded source image, copied CAD, scan or third-party mesh.",
+    "method": "Original AI-assisted dedicated multi-patch body and cabin surface, interpreted from the recovered five-view drawing and four-view screenshot; no reference pixels or third-party meshes included.",
     "source": "js/gx3d-model.js",
     "generator": "tools/export-gx3d-model.cjs",
     "manufacturer": "Tesla (reference identification only)",
@@ -51,35 +51,95 @@
     "thirdPartyTextures": [],
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
-  "limitations": "Four-view low-resolution reference, mirrored opposite side, inferred curvature. Headlight, glass, bumper and mirror styling refined but not verified 90% accuracy; not a fitment model or legally cleared for external licensing.",
-  "geometryRevision": 6,
-  "triangleCount": 154800,
+  "limitations": "Manually interpreted orthographic landmarks; inferred intermediate curvature, stylized lights and panel details. Not verified 90% likeness or print fitment; reference rights not verified.",
+  "geometryRevision": 10,
+  "triangleCount": 137538,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
   "generation": "2017\u20132023",
   "branding": "badge-free",
-  "qualityTier": "experimental V9 surface and trim refinement, not scan quality",
+  "qualityTier": "experimental V10 independent multi-patch surface rebuild",
   "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas.",
   "validation": {
-    "softwareEditor": [
+    "generic": [
+      {
+        "id": "generic-sedan-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-coupe-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-suv-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-truck-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-truck-regular-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-minivan-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-cargo-van-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-wagon-v1",
+        "unchanged": true
+      },
+      {
+        "id": "generic-convertible-v1",
+        "unchanged": true
+      }
+    ],
+    "materials": {
+      "paint": 55280,
+      "dark": 27570,
+      "headlamp": 1066,
+      "chrome": 3032,
+      "tail": 5382,
+      "alloy": 10376,
+      "glass": 16256,
+      "roof": 6480,
+      "rubber": 12096
+    },
+    "triangles": 137538,
+    "bounds": {
+      "min": [
+        -2.3501215521500236,
+        0,
+        -1.0781105345320918
+      ],
+      "max": [
+        2.3501084829028676,
+        1.445,
+        1.0781105345320918
+      ]
+    },
+    "finite": true,
+    "softwareCameraModes": [
       "orbit",
-      "front",
-      "rear",
       "left",
       "right",
-      "top",
-      "paint",
-      "lettering visible in orbit"
+      "front",
+      "rear",
+      "top"
     ],
-    "genericModelHashes": "all 9 match V8",
-    "glb": "9 primitives, 154800 triangles, finite arrays",
+    "testedWith": "Recovered V6 editor + V10 model in local Chromium software renderer; empty test catalog",
     "notTested": [
       "live deployment",
-      "hardware GPU",
+      "WebGL hardware",
       "mobile",
-      "local saves",
+      "full production catalog",
       "checkout",
-      "five-angle export"
+      "real-world fitment"
     ]
   }
 }
