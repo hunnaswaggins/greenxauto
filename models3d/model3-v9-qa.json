@@ -1,0 +1,34 @@
+{
+  "unchanged": [
+    "generic-sedan-v1",
+    "generic-coupe-v1",
+    "generic-suv-v1",
+    "generic-truck-v1",
+    "generic-truck-regular-v1",
+    "generic-minivan-v1",
+    "generic-cargo-van-v1",
+    "generic-wagon-v1",
+    "generic-convertible-v1"
+  ],
+  "model": {
+    "id": "tesla-model3-2017-2023-v1",
+    "triangles": 154800,
+    "roles": {
+      "paint": 67524,
+      "glass": 13208,
+      "roof": 6528,
+      "dark": 47352,
+      "headlamp": 3912,
+      "chrome": 1936,
+      "tail": 5380,
+      "alloy": 5376,
+      "rubber": 3584
+    },
+    "dimensions": [
+      4.695,
+      1.85,
+      1.445
+    ],
+    "wheelbase": 2.875
+  }
+}

@@ -51,13 +51,35 @@
     "thirdPartyTextures": [],
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
-  "limitations": "Reference-constrained illustrative geometry; low-resolution four-view sheet, mirrored right side, inferred surface depth and curvature. Not exact OEM geometry, not print-fitment or a professionally scanned asset. No badges or original reference pixels in the model. Third-party reference rights must be reviewed before commercial distribution or licensing.",
-  "geometryRevision": 4,
-  "triangleCount": 126032,
+  "limitations": "Four-view low-resolution reference, mirrored opposite side, inferred curvature. Headlight, glass, bumper and mirror styling refined but not verified 90% accuracy; not a fitment model or legally cleared for external licensing.",
+  "geometryRevision": 6,
+  "triangleCount": 154800,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
   "generation": "2017\u20132023",
   "branding": "badge-free",
-  "qualityTier": "experimental orthographic-landmark reconstruction, not a scan",
-  "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas."
+  "qualityTier": "experimental V9 surface and trim refinement, not scan quality",
+  "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas.",
+  "validation": {
+    "softwareEditor": [
+      "orbit",
+      "front",
+      "rear",
+      "left",
+      "right",
+      "top",
+      "paint",
+      "lettering visible in orbit"
+    ],
+    "genericModelHashes": "all 9 match V8",
+    "glb": "9 primitives, 154800 triangles, finite arrays",
+    "notTested": [
+      "live deployment",
+      "hardware GPU",
+      "mobile",
+      "local saves",
+      "checkout",
+      "five-angle export"
+    ]
+  }
 }
