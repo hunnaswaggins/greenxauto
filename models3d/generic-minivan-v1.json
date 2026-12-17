@@ -32,7 +32,7 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original procedural geometry authored for GreenXAuto with AI assistance; independently parameterized generic body style",
+    "method": "Original AI-assisted procedural geometry authored for GreenXAuto; geometry revision 3; independently parameterized generic body style.",
     "source": "js/gx3d-model.js",
     "generator": "tools/export-gx3d-model.cjs",
     "manufacturer": null,
@@ -41,5 +41,7 @@
     "rightsReview": "not independently legally cleared"
   },
   "limitations": "Generic illustrative model. No OEM branding. Nominal dimensions and decal projection are not measured fitment or print-cut templates. No claim of exclusive copyright in AI-generated elements. Hood depth is approximate; fixed-size graphics can extend past body edges or be occluded by nonpainted surfaces.",
-  "nominalHoodDepthM": 0.75
+  "nominalHoodDepthM": 0.75,
+  "geometryRevision": 3,
+  "triangleCount": 21346
 }

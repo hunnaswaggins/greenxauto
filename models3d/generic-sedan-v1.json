@@ -1,9 +1,47 @@
 {
-  "id": "generic-sedan-v1", "version": 1, "name": "Original sport sedan", "bodyClass": "sedan",
-  "units": "meters", "axis": {"up": "+Y", "nose": "-X", "left": "+Z"},
-  "nominalDimensions": {"length": 4.7, "width": 1.9, "height": 1.5, "wheelbase": 2.86},
-  "hoodCenter": {"x": -1.78, "z": 0},
-  "surfaceProjection": {"method": "five orthographic planar maps, normal-weighted", "paintMaterial": "paint", "views": ["left", "right", "top", "front", "rear"], "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"},
-  "provenance": {"method": "original procedural geometry authored for GreenXAuto with AI assistance", "source": "js/gx3d-model.js", "generator": "tools/export-gx3d-model.cjs", "manufacturer": null, "thirdPartyMeshes": [], "thirdPartyTextures": [], "rightsReview": "not independently legally cleared"},
-  "limitations": "Generic illustrative model. No OEM branding. Nominal dimensions and decal projection are not measured fitment or print-cut templates. No claim of exclusive copyright in AI-generated elements."
+  "id": "generic-sedan-v1",
+  "version": 1,
+  "name": "Original sport sedan",
+  "bodyClass": "sedan",
+  "units": "meters",
+  "axis": {
+    "up": "+Y",
+    "nose": "-X",
+    "left": "+Z"
+  },
+  "nominalDimensions": {
+    "length": 4.7,
+    "width": 1.9,
+    "height": 1.5,
+    "wheelbase": 2.86
+  },
+  "hoodCenter": {
+    "x": -1.78,
+    "z": 0
+  },
+  "surfaceProjection": {
+    "method": "five orthographic planar maps, normal-weighted",
+    "paintMaterial": "paint",
+    "views": [
+      "left",
+      "right",
+      "top",
+      "front",
+      "rear"
+    ],
+    "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
+  },
+  "provenance": {
+    "method": "Original AI-assisted procedural geometry authored for GreenXAuto; geometry revision 3; independently parameterized generic body style.",
+    "source": "js/gx3d-model.js",
+    "generator": "tools/export-gx3d-model.cjs",
+    "manufacturer": null,
+    "thirdPartyMeshes": [],
+    "thirdPartyTextures": [],
+    "rightsReview": "not independently legally cleared"
+  },
+  "limitations": "Generic illustrative model. No OEM branding. Nominal dimensions and decal projection are not measured fitment or print-cut templates. No claim of exclusive copyright in AI-generated elements.",
+  "geometryRevision": 3,
+  "triangleCount": 22152,
+  "nominalHoodDepthM": 0.96
 }
