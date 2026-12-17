@@ -1,7 +1,7 @@
 {
   "id": "tesla-model3-2017-2023-v1",
   "version": 1,
-  "name": "Tesla Model 3 \u00b7 2017\u20132023",
+  "name": "Tesla Model 3 · 2017–2023",
   "bodyClass": "sedan",
   "units": "meters",
   "axis": {
@@ -43,7 +43,7 @@
         "use": "Published exterior dimensions only; no copied images or geometry"
       },
       {
-        "source": "User-supplied 604 \u00d7 422 orthographic screenshot, visible dwgmodels.com watermark",
+        "source": "User-supplied 604 × 422 orthographic screenshot, visible dwgmodels.com watermark",
         "use": "Interpreted silhouette and feature landmarks; source image not shipped. Rights/permission not verified."
       }
     ],
@@ -52,13 +52,13 @@
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
   "limitations": "Manually interpreted orthographic landmarks; inferred intermediate curvature, stylized lights and panel details. Not verified 90% likeness or print fitment; reference rights not verified.",
-  "geometryRevision": 10,
-  "triangleCount": 137538,
+  "geometryRevision": 11,
+  "triangleCount": 172682,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
-  "generation": "2017\u20132023",
+  "generation": "2017–2023",
   "branding": "badge-free",
-  "qualityTier": "experimental V10 independent multi-patch surface rebuild",
+  "qualityTier": "Experimental V11 detailed multi-patch surface refinement",
   "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas.",
   "validation": {
     "generic": [
@@ -100,46 +100,50 @@
       }
     ],
     "materials": {
-      "paint": 55280,
-      "dark": 27570,
-      "headlamp": 1066,
-      "chrome": 3032,
-      "tail": 5382,
-      "alloy": 10376,
-      "glass": 16256,
-      "roof": 6480,
-      "rubber": 12096
+      "paint": 65820,
+      "dark": 30692,
+      "headlamp": 2700,
+      "alloy": 13748,
+      "chrome": 15248,
+      "tail": 4482,
+      "glass": 17612,
+      "roof": 7788,
+      "rubber": 12096,
+      "brake": 2496
     },
-    "triangles": 137538,
+    "triangles": 172682,
     "bounds": {
       "min": [
-        -2.3501215521500236,
+        -2.346884199744221,
         0,
-        -1.0781105345320918
+        -1.069760589336746
       ],
       "max": [
-        2.3501084829028676,
+        2.34542300937252,
         1.445,
-        1.0781105345320918
+        1.069760589336746
       ]
     },
     "finite": true,
+    "normals": true,
     "softwareCameraModes": [
       "orbit",
       "left",
-      "right",
       "front",
       "rear",
-      "top"
+      "top",
+      "right"
     ],
-    "testedWith": "Recovered V6 editor + V10 model in local Chromium software renderer; empty test catalog",
+    "paintAndText": "visible on orbit render",
+    "testedWith": "Recovered V6 editor + V11 model and updated CPU fallback in local Chromium; empty test catalog",
     "notTested": [
       "live deployment",
       "WebGL hardware",
       "mobile",
       "full production catalog",
       "checkout",
-      "real-world fitment"
+      "real-world fitment",
+      "save/load/export UI"
     ]
   }
 }

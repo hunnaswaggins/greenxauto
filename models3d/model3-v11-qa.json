@@ -1,0 +1,86 @@
+{
+  "generic": [
+    {
+      "id": "generic-sedan-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-coupe-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-suv-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-truck-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-truck-regular-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-minivan-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-cargo-van-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-wagon-v1",
+      "unchanged": true
+    },
+    {
+      "id": "generic-convertible-v1",
+      "unchanged": true
+    }
+  ],
+  "materials": {
+    "paint": 65820,
+    "dark": 30692,
+    "headlamp": 2700,
+    "alloy": 13748,
+    "chrome": 15248,
+    "tail": 4482,
+    "glass": 17612,
+    "roof": 7788,
+    "rubber": 12096,
+    "brake": 2496
+  },
+  "triangles": 172682,
+  "bounds": {
+    "min": [
+      -2.346884199744221,
+      0,
+      -1.069760589336746
+    ],
+    "max": [
+      2.34542300937252,
+      1.445,
+      1.069760589336746
+    ]
+  },
+  "finite": true,
+  "normals": true,
+  "softwareCameraModes": [
+    "orbit",
+    "left",
+    "front",
+    "rear",
+    "top",
+    "right"
+  ],
+  "paintAndText": "visible on orbit render",
+  "testedWith": "Recovered V6 editor + V11 model and updated CPU fallback in local Chromium; empty test catalog",
+  "notTested": [
+    "live deployment",
+    "WebGL hardware",
+    "mobile",
+    "full production catalog",
+    "checkout",
+    "real-world fitment",
+    "save/load/export UI"
+  ]
+}
