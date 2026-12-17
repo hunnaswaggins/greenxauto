@@ -33,7 +33,7 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original AI-assisted procedural mesh refinement from hand-selected cross-sections and nominal dimensions. No copied scan, CAD, third-party model or branded texture.",
+    "method": "Original AI-assisted surface construction using manually interpreted landmarks from the user-supplied orthographic screenshot, nominal dimensions, and inferred cross sections. No embedded source image, copied CAD, scan or third-party mesh.",
     "source": "js/gx3d-model.js",
     "generator": "tools/export-gx3d-model.cjs",
     "manufacturer": "Tesla (reference identification only)",
@@ -41,19 +41,23 @@
       {
         "url": "https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html",
         "use": "Published exterior dimensions only; no copied images or geometry"
+      },
+      {
+        "source": "User-supplied 604 \u00d7 422 orthographic screenshot, visible dwgmodels.com watermark",
+        "use": "Interpreted silhouette and feature landmarks; source image not shipped. Rights/permission not verified."
       }
     ],
     "thirdPartyMeshes": [],
     "thirdPartyTextures": [],
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
-  "limitations": "Independently constructed illustrative geometry, not measured fitment, not a scan, not an exact replica. No manufacturer logos, no third-party geometry or textures. Human review of rights is still necessary. The optional offline importer accepts reviewed, material-separated GLB assets; no external asset is included.",
-  "geometryRevision": 3,
-  "triangleCount": 90612,
+  "limitations": "Reference-constrained illustrative geometry; low-resolution four-view sheet, mirrored right side, inferred surface depth and curvature. Not exact OEM geometry, not print-fitment or a professionally scanned asset. No badges or original reference pixels in the model. Third-party reference rights must be reviewed before commercial distribution or licensing.",
+  "geometryRevision": 4,
+  "triangleCount": 126032,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
   "generation": "2017\u20132023",
   "branding": "badge-free",
-  "qualityTier": "experimental independent procedural revision; not scan-quality",
-  "rendering": "Shared geometry across orbit and locked views; analytic studio highlights; no environment texture or scan."
+  "qualityTier": "experimental orthographic-landmark reconstruction, not a scan",
+  "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas."
 }
