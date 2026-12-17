@@ -1,0 +1,13 @@
+GREENXAUTO / SIMULATED BUILD 3D — SEDAN PROTOTYPE
+
+1. Back up current GreenXAuto repo before uploading.
+2. Extract GreenXAuto-3D-Sedan-Lab-Upload.zip. Upload its contents to the existing repository root at:
+   https://github.com/hunnaswaggins/greenxauto/upload/main
+   Preserve folder structure (css, js, tools, models3d). Replace tools/build.cjs only; all other files are additions. Do not delete any existing files. The build script is based on our latest saved Navigation & Cart Polish source and retains all existing published assets and vehicle discovery. If you have independently changed tools/build.cjs since that update, merge the new copy list and garage link rather than overwriting your changes.
+3. Commit to main. Existing Cloudflare build command stays node tools/build.cjs and existing deploy command stays npx wrangler deploy. Do not replace wrangler.jsonc, D1 bindings, Stripe, secrets, server files or existing 2D saved builds.
+4. Check deployment Ready, then open:
+   https://greenxauto.hunnaswaggins.workers.dev/garage3d.html
+   The existing garage page also gains a 3D Lab launch banner at build time.
+5. Test a paint color, a Twin Turbo V8 engine decal (auto top view), then 3D preview and drag to orbit. Add lettering in the left view; drag, rotate, undo. Try Save locally and Restore local save; Export build + 5 views downloads a ZIP. Check the original 2D builder still works. Report browser/device, any graphics issues, and desired geometry changes.
+
+Notes: One generic sedan only. 3D preview does not submit orders; use the existing 2D production editor for checkout. WebGL2 preferred; if unavailable, CPU rasterization renders the same model but can be slower and lower-resolution. Exact hardware rendering and real Cloudflare deployment not verified here. Local Chromium blocked network and hardware WebGL; tested actual CPU rendering with inlined built files and simulated localStorage. Historical base archive lacked generic front PNGs, so test-only rear stand-ins enabled the full build; these are NOT included in this patch. Your production front files remain in place. No seamless UV wrap atlas, measured fitment, OEM-specific 3D vehicles or 2D-to-3D migration yet. GLB and generator are included in source for reuse, not published by the build. See GX3D-FRAMEWORK.md for model and IP policy.
