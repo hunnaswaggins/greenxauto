@@ -1,0 +1,8 @@
+{
+  "source": "Replace with source identity, author and URL or own scan capture record",
+  "rights": "Replace with actual rights record covering commercial web delivery and redistribution; do not assume these rights",
+  "badgeFreeReviewed": false,
+  "nose": "-X",
+  "materials": {"paint":"paint","glass":"glass","roof":"roof","rubber":"rubber","alloy":"alloy","dark":"dark","chrome":"chrome","headlamp":"headlamp","tail":"tail","brake":"brake"},
+  "nodes": {}
+}
