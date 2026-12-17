@@ -1,0 +1,10 @@
+{
+  "renderer": "\u25cf SOFTWARE 3D",
+  "save_restore_mock_storage": true,
+  "five_png_and_json_zip": true,
+  "paint_lettering": true,
+  "page_errors": [],
+  "catalog": "stub; catalog products not tested",
+  "live_deploy": false,
+  "hardware_gpu": false
+}

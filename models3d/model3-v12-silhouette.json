@@ -1,0 +1,29 @@
+{
+  "method": "binary projected silhouette IoU; manually traced reference exterior outline; reference and mesh each cropped to their occupied bounding rectangle and rescaled independently to 640x320; shape only, not dimensions or 3D visual likeness; generated orthographic drawing, not OEM CAD. Green overlap, orange reference only, blue model only.",
+  "results_percent": {
+    "left": {
+      "V11": 89.37,
+      "V12": 91.43
+    },
+    "right": {
+      "V11": 86.51,
+      "V12": 88.6
+    },
+    "front": {
+      "V11": 89.75,
+      "V12": 93.92
+    },
+    "rear": {
+      "V11": 89.29,
+      "V12": 93.39
+    },
+    "top": {
+      "V11": 95.0,
+      "V12": 95.37
+    }
+  },
+  "mean_percent": {
+    "V11": 89.98,
+    "V12": 92.54
+  }
+}

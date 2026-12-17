@@ -1,0 +1,52 @@
+{
+  "generic-sedan-v1": {
+    "triangles": 22152,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-coupe-v1": {
+    "triangles": 18780,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-suv-v1": {
+    "triangles": 19566,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-truck-v1": {
+    "triangles": 18834,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-truck-regular-v1": {
+    "triangles": 18470,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-minivan-v1": {
+    "triangles": 21346,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-cargo-van-v1": {
+    "triangles": 19618,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-wagon-v1": {
+    "triangles": 19468,
+    "materials": 8,
+    "unchanged": true
+  },
+  "generic-convertible-v1": {
+    "triangles": 27996,
+    "materials": 9,
+    "unchanged": true
+  },
+  "tesla-model3-2017-2023-v1": {
+    "triangles": 206078,
+    "materials": 10,
+    "unchanged": false
+  }
+}

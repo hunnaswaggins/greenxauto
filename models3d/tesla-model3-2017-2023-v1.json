@@ -1,7 +1,7 @@
 {
   "id": "tesla-model3-2017-2023-v1",
   "version": 1,
-  "name": "Tesla Model 3 · 2017–2023",
+  "name": "Tesla Model 3 \u00b7 2017\u20132023",
   "bodyClass": "sedan",
   "units": "meters",
   "axis": {
@@ -33,7 +33,7 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original AI-assisted dedicated multi-patch body and cabin surface, interpreted from the recovered five-view drawing and four-view screenshot; no reference pixels or third-party meshes included.",
+    "method": "Original AI-assisted dedicated multi-patch body and cabin surface; dimensions retained from prior model; reference drawing landmarks projected onto actual shell triangles; no reference pixels or third-party meshes included.",
     "source": "js/gx3d-model.js",
     "generator": "tools/export-gx3d-model.cjs",
     "manufacturer": "Tesla (reference identification only)",
@@ -43,7 +43,7 @@
         "use": "Published exterior dimensions only; no copied images or geometry"
       },
       {
-        "source": "User-supplied 604 × 422 orthographic screenshot, visible dwgmodels.com watermark",
+        "source": "User-supplied 604 \u00d7 422 orthographic screenshot, visible dwgmodels.com watermark",
         "use": "Interpreted silhouette and feature landmarks; source image not shipped. Rights/permission not verified."
       }
     ],
@@ -51,99 +51,106 @@
     "thirdPartyTextures": [],
     "rightsReview": "not independently legally cleared; review before external asset licensing"
   },
-  "limitations": "Manually interpreted orthographic landmarks; inferred intermediate curvature, stylized lights and panel details. Not verified 90% likeness or print fitment; reference rights not verified.",
-  "geometryRevision": 11,
-  "triangleCount": 172682,
+  "limitations": "92.54% mean normalized silhouette IoU against a manually traced generated five-view drawing; not a full visual accuracy score, scan-grade CAD, or print fitment. Hidden curvature and optical details inferred. Reference rights not independently verified.",
+  "geometryRevision": 12,
+  "triangleCount": 206078,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
-  "generation": "2017–2023",
+  "generation": "2017\u20132023",
   "branding": "badge-free",
-  "qualityTier": "Experimental V11 detailed multi-patch surface refinement",
+  "qualityTier": "V12 landmark-projected dedicated vehicle surface",
   "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas.",
   "validation": {
-    "generic": [
-      {
-        "id": "generic-sedan-v1",
+    "mesh": {
+      "generic-sedan-v1": {
+        "triangles": 22152,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-coupe-v1",
+      "generic-coupe-v1": {
+        "triangles": 18780,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-suv-v1",
+      "generic-suv-v1": {
+        "triangles": 19566,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-truck-v1",
+      "generic-truck-v1": {
+        "triangles": 18834,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-truck-regular-v1",
+      "generic-truck-regular-v1": {
+        "triangles": 18470,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-minivan-v1",
+      "generic-minivan-v1": {
+        "triangles": 21346,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-cargo-van-v1",
+      "generic-cargo-van-v1": {
+        "triangles": 19618,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-wagon-v1",
+      "generic-wagon-v1": {
+        "triangles": 19468,
+        "materials": 8,
         "unchanged": true
       },
-      {
-        "id": "generic-convertible-v1",
+      "generic-convertible-v1": {
+        "triangles": 27996,
+        "materials": 9,
         "unchanged": true
+      },
+      "tesla-model3-2017-2023-v1": {
+        "triangles": 206078,
+        "materials": 10,
+        "unchanged": false
       }
-    ],
-    "materials": {
-      "paint": 65820,
-      "dark": 30692,
-      "headlamp": 2700,
-      "alloy": 13748,
-      "chrome": 15248,
-      "tail": 4482,
-      "glass": 17612,
-      "roof": 7788,
-      "rubber": 12096,
-      "brake": 2496
     },
-    "triangles": 172682,
-    "bounds": {
-      "min": [
-        -2.346884199744221,
-        0,
-        -1.069760589336746
-      ],
-      "max": [
-        2.34542300937252,
-        1.445,
-        1.069760589336746
-      ]
+    "silhouette": {
+      "method": "binary projected silhouette IoU; manually traced reference exterior outline; reference and mesh each cropped to their occupied bounding rectangle and rescaled independently to 640x320; shape only, not dimensions or 3D visual likeness; generated orthographic drawing, not OEM CAD. Green overlap, orange reference only, blue model only.",
+      "results_percent": {
+        "left": {
+          "V11": 89.37,
+          "V12": 91.43
+        },
+        "right": {
+          "V11": 86.51,
+          "V12": 88.6
+        },
+        "front": {
+          "V11": 89.75,
+          "V12": 93.92
+        },
+        "rear": {
+          "V11": 89.29,
+          "V12": 93.39
+        },
+        "top": {
+          "V11": 95.0,
+          "V12": 95.37
+        }
+      },
+      "mean_percent": {
+        "V11": 89.98,
+        "V12": 92.54
+      }
     },
-    "finite": true,
-    "normals": true,
-    "softwareCameraModes": [
-      "orbit",
-      "left",
-      "front",
-      "rear",
-      "top",
-      "right"
-    ],
-    "paintAndText": "visible on orbit render",
-    "testedWith": "Recovered V6 editor + V11 model and updated CPU fallback in local Chromium; empty test catalog",
-    "notTested": [
-      "live deployment",
-      "WebGL hardware",
-      "mobile",
-      "full production catalog",
-      "checkout",
-      "real-world fitment",
-      "save/load/export UI"
-    ]
+    "editor": {
+      "renderer": "\u25cf SOFTWARE 3D",
+      "save_restore_mock_storage": true,
+      "five_png_and_json_zip": true,
+      "paint_lettering": true,
+      "page_errors": [],
+      "catalog": "stub; catalog products not tested",
+      "live_deploy": false,
+      "hardware_gpu": false
+    }
   }
 }
