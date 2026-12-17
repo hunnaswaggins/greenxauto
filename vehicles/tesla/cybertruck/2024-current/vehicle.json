@@ -1,0 +1,18 @@
+{
+  "id": "tesla/cybertruck/2024-current",
+  "make": "Tesla",
+  "model": "Cybertruck",
+  "generation": "2024+",
+  "yearStart": 2024,
+  "yearEnd": null,
+  "body": "truck",
+  "lengthIn": 223.74,
+  "widthIn": 86.64,
+  "spanPx": {
+    "left": 813.375,
+    "right": 813.375,
+    "top": 813.375,
+    "front": 330.75,
+    "rear": 330.75
+  }
+}

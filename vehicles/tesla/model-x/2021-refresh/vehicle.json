@@ -1,0 +1,18 @@
+{
+  "id": "tesla/model-x/2021-refresh",
+  "make": "Tesla",
+  "model": "Model X",
+  "generation": "2021+ \u00b7 Refresh",
+  "yearStart": 2021,
+  "yearEnd": null,
+  "body": "suv",
+  "lengthIn": 199.1,
+  "widthIn": 78.7,
+  "spanPx": {
+    "left": 813.375,
+    "right": 813.375,
+    "top": 813.375,
+    "front": 353.812,
+    "rear": 353.812
+  }
+}
