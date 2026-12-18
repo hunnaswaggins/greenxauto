@@ -6,10 +6,82 @@ const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'}),label
 let state={format:'gx3d-build',version:1,model:model.id,paint:'#eceef0',layers:[]},selected=null,view='orbit',orbit={az:-.91,el:.39,distance:6.05,target:[0,.70,0]},snapZoom=1,snapPan=[0,0],cam=null,history=[],future=[],dirty=true,queued=false,drag=null,sliderOld=null,exporting=false;const pointers=new Map(),cache=new Map(),textureMaps={};let textureError=false;
 const status=s=>$('status3').textContent=s;const snapshot=()=>JSON.stringify(state),active=()=>state.layers.find(x=>x.id===selected),product=a=>a&&byId.get(a.productId),fixed=a=>product(a)?.fixedSizeIn||0,locked=a=>!!fixed(a)&&!a.manual,saveKey='gx3d-build-v1';
 function record(old=snapshot()){if(old===snapshot())return;history.push(old);if(history.length>30)history.shift();future=[]}function mutate(fn){let old=snapshot();fn();record(old);refresh()}
-function freshOrbit(){orbit={az:model.make?-.96:-.91,el:model.make?.31:.39,distance:(model.make?7.45:6.05)*Math.max(L/4.7,H/1.85),target:[0,H*(model.make?.50:.467),0]}}function setView(v){view=v;snapZoom=1;snapPan=[0,0];document.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.camera===v)));$('camera-label').textContent=v==='orbit'?'PERSPECTIVE / ORBIT':label(v).toUpperCase()+' / LOCKED EDIT';$('gesture').textContent=v==='orbit'?'Drag to rotate · wheel to zoom · shift-drag to pan':'Drag artwork · wheel to zoom · shift-drag to pan';refresh(false)}
+
 function matrixMul(a,b){let o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[i*4+j]+=a[k*4+j]*b[i*4+k];return o}function look(eye,target,up){let f=norm(sub(target,eye)),r=norm(cross(f,up)),u=cross(r,f);return {r,u,f,m:new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1])}}
 function ortho(w,h){let n=.05,f=60;return new Float32Array([2/w,0,0,0,0,2/h,0,0,0,0,-2/(f-n),0,0,0,-(f+n)/(f-n),1])}function perspective(aspect){let n=.05,f=60,s=1/Math.tan(rad(model.make?32:38)/2);return new Float32Array([s/aspect,0,0,0,0,s,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
-function camera(){let aspect=C.width/C.height,eye,target,up=[0,1,0],projection,w,h;if(view==='orbit'){target=orbit.target;let distance=orbit.distance*Math.max(1,1.28/aspect);eye=add(target,[Math.sin(orbit.az)*Math.cos(orbit.el)*distance,Math.sin(orbit.el)*distance,Math.cos(orbit.az)*Math.cos(orbit.el)*distance]);projection=perspective(aspect)}else{let dir={left:[0,0,1],right:[0,0,-1],top:[0,1,0],front:[-1,0,0],rear:[1,0,0]}[view];if(view==='top')up=[0,0,-1];target=[0,H/2,0];let base=look(add(target,mul(dir,8)),target,up);target=add(target,add(mul(base.r,snapPan[0]),mul(base.u,snapPan[1])));eye=add(target,mul(dir,8));let d=domain(view);h=Math.max((d[0]+.65)/aspect,d[1]+.65)/snapZoom;w=h*aspect;projection=ortho(w,h)}let b=look(eye,target,up);return {...b,eye,target,w,h,vp:matrixMul(projection,b.m)}}
+const mini=$('mini3'),home=$('orbit3'),miniCtx=mini.getContext('2d');
+const poses={left:[0,0],right:[Math.PI,0],top:[0,Math.PI/2],front:[-Math.PI/2,0],rear:[Math.PI/2,0]};
+const dirs={left:[0,0,1],right:[0,0,-1],top:[0,1,0],front:[-1,0,0],rear:[1,0,0]};
+function defaultDistance(){
+  return (model.make?7.45:6.05)*Math.max(L/4.7,H/1.85);
+}
+function freshOrbit(){
+  orbit={az:model.make?-.96:-.91,el:model.make?.31:.39,distance:defaultDistance(),target:[0,H*(model.make?.50:.467),0]};
+}
+function setView(v){
+  view=v;snapZoom=1;snapPan=[0,0];
+  document.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.camera===v)));
+  $('camera-label').textContent=v==='orbit'?'3D / FREE ORBIT':label(v).toUpperCase()+' / LOCKED EDIT';
+  $('gesture').textContent=v==='orbit'?'Drag to rotate · Wheel to zoom · Shift-drag to pan':'Drag artwork to edit · Drag background to orbit';
+  refresh(false);
+}
+function projectCamera(eye,target,up,projection,w,h){
+  const b=look(eye,target,up);
+  return {...b,eye,target,w,h,vp:matrixMul(projection,b.m)};
+}
+// An explicit up vector keeps the heading stable straight above the roof.
+function basis(az,el){
+  const s=Math.sin(az),c=Math.cos(az),u=Math.sin(el),v=Math.cos(el);
+  return {direction:[s*v,u,c*v],up:[-s*u,v,-c*u]};
+}
+function orbitFromHere(){
+  if(view==='orbit')return;
+  const [az,el]=poses[view],lockedCam=camera();
+  const distance=defaultDistance()/snapZoom;
+  orbit={az,el,target:lockedCam.target.slice(),distance,
+    entry:{height:lockedCam.h,initial:distance,turn:0,dir:dirs[view],up:view==='top'?[0,0,-1]:[0,1,0]}};
+  setView('orbit');
+}
+function camera(){
+  const aspect=C.width/C.height;
+  if(view!=='orbit'){
+    const dir=dirs[view],up=view==='top'?[0,0,-1]:[0,1,0];
+    let target=[0,H/2,0];
+    const base=look(add(target,mul(dir,8)),target,up);
+    target=add(target,add(mul(base.r,snapPan[0]),mul(base.u,snapPan[1])));
+    const d=domain(view),h=Math.max((d[0]+.65)/aspect,d[1]+.65)/snapZoom,w=h*aspect;
+    return projectCamera(add(target,mul(dir,8)),target,up,ortho(w,h),w,h);
+  }
+  const {target,entry}=orbit;
+  let {direction,up}=basis(orbit.az,orbit.el);
+  let distance=Math.max(orbit.distance,L*.55)*Math.max(1,1.28/aspect),projection=perspective(aspect);
+  // Match the exact locked projection until the first rotation. Blend into perspective
+  // as the user turns, keeping apparent size at the target plane continuous.
+  if(entry){
+    const f=clamp(entry.turn/.52,0,1),t=f*f*(3-2*f);
+    if(!f){direction=entry.dir;up=entry.up}
+    distance=8+(distance-8)*t;
+    const h0=entry.height*orbit.distance/entry.initial;
+    const h=h0+(2*distance/projection[5]-h0)*t;
+    const base=ortho(h*aspect,h);
+    for(const k of [10,11,14,15])base[k]+=(projection[k]/distance-base[k])*t;
+    projection=base;
+  }
+  return projectCamera(add(target,mul(direction,distance)),target,up,projection);
+}
+function turn(dx,dy,gesture){
+  if(!dx&&!dy)return;
+  // Vertical motion can leave a snapped limit in either direction.
+  if(dy && !gesture.pitch)gesture.pitch=(orbit.el>=Math.PI/2-.0001&&dy>0 || orbit.el<=.0001&&dy<0)?-1:1;
+  const before=orbit.el;
+  orbit.az-=dx*.009;
+  orbit.el=clamp(before+dy*.007*(gesture.pitch||1),0,Math.PI/2);
+  if(orbit.entry){
+    orbit.entry.turn+=Math.hypot(dx*.009,orbit.el-before);
+    if(orbit.entry.turn>=.52)delete orbit.entry;
+  }
+}
+
 let software=null,loc={},meshes=[],floor=null,meshBuffer;const vs=`#version 300 es
 precision highp float;in vec3 aPos;in vec3 aNormal;uniform mat4 uVP;out vec3 p;out vec3 n;void main(){p=aPos;n=aNormal;gl_Position=uVP*vec4(p,1.);}`;
 const fs=`#version 300 es
@@ -33,7 +105,89 @@ function world(v,u,t){let x=(u-.5)*L,z=(u-.5)*W,y=(1-t)*H;return v==='top'?[x,H/
 function screenToUV(x,y){let p=add(cam.target,add(mul(cam.r,(x/C.clientWidth-.5)*cam.w),mul(cam.u,(.5-y/C.clientHeight)*cam.h)));return view==='top'?[p[0]/L+.5,p[2]/W+.5]:view==='left'?[p[0]/L+.5,1-p[1]/H]:view==='right'?[.5-p[0]/L,1-p[1]/H]:view==='front'?[p[2]/W+.5,1-p[1]/H]:[.5-p[2]/W,1-p[1]/H]}
 function screenPoint(p){let d=sub(p,cam.target);return [(dot(d,cam.r)/cam.w+.5)*O.width,(.5-dot(d,cam.u)/cam.h)*O.height]}
 function selection(){overlay.clearRect(0,0,O.width,O.height);let a=active();if(view==='orbit'||!a||a.view!==view)return;let p=screenPoint(world(view,a.u,a.v)),w=a.width*.0254/cam.w*O.width,h=a.width*.0254/imageAspect(a)/cam.h*O.height;overlay.save();overlay.translate(...p);overlay.rotate(rad(a.rotation));overlay.strokeStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.lineWidth=1.7*Math.min(devicePixelRatio||1,2);overlay.setLineDash([7,4]);overlay.strokeRect(-w/2,-h/2,w,h);overlay.setLineDash([]);for(let x of [-w/2,w/2])for(let y of [-h/2,h/2]){overlay.fillStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.fillRect(x-3,y-3,6,6)}overlay.restore()}
-function render(){queued=false;let dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(C.clientWidth*dpr)),h=Math.max(1,Math.round(C.clientHeight*dpr));if(C.width!==w||C.height!==h){C.width=O.width=w;C.height=O.height=h}if(dirty)paintMaps();cam=camera();if(software){software.render(cam,color(state.paint),view);selection();return}gl.viewport(0,0,C.width,C.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.uVP,false,cam.vp);gl.uniform3fv(loc.uEye,cam.eye);if(view!=='top'){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(loc.uMode,2);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);gl.depthMask(true);gl.disable(gl.BLEND)}for(let a of meshes){gl.uniform1i(loc.uMode,model.make?(a.m==='paint'?5:['glass','roof'].includes(a.m)?3:['chrome','alloy','headlamp'].includes(a.m)?4:0):(a.m==='paint'?1:0));gl.uniform3fv(loc.uColor,a.m==='paint'?color(state.paint):model.materials[a.m]);gl.bindVertexArray(a.vao);gl.drawArrays(gl.TRIANGLES,0,a.n)}selection()}
+// Draw the same VAOs twice in a single WebGL context. Capture the small pass into
+// the corner button before the full pass so exports always contain only the car.
+function drawGL(cameraData,width,height,ground){
+  gl.viewport(0,0,width,height);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(loc.uVP,false,cameraData.vp);
+  gl.uniform3fv(loc.uEye,cameraData.eye);
+  if(ground){
+    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);gl.uniform1i(loc.uMode,2);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);
+    gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+  for(const a of meshes){
+    gl.uniform1i(loc.uMode,model.make?(a.m==='paint'?5:['glass','roof'].includes(a.m)?3:['chrome','alloy','headlamp'].includes(a.m)?4:0):(a.m==='paint'?1:0));
+    gl.uniform3fv(loc.uColor,a.m==='paint'?color(state.paint):model.materials[a.m]);
+    gl.bindVertexArray(a.vao);gl.drawArrays(gl.TRIANGLES,0,a.n);
+  }
+}
+let lastMini='',miniSoft=null,miniModel=null;
+function drawMiniature(){
+  if(!miniCtx||exporting||C.width<2||C.height<2)return;
+  const follow=view==='orbit';
+  const az=follow?orbit.az:-.76,el=follow?orbit.el:.41;
+  const key=[model.id,state.paint,az,el,view].join('/');
+  if(key===lastMini)return;
+  // Avoid a second large rasterization on every software drag frame.
+  if(software && (pointers.size || thumbDrag) && lastMini)return;
+  const {direction,up}=basis(az,el);
+  const target=[0,H*.5,0],eye=add(target,mul(direction,9)),b=look(eye,target,up);
+  const span=v=>Math.abs(v[0])*L+Math.abs(v[1])*H+Math.abs(v[2])*W;
+  const aspect=mini.width/mini.height;
+  const width=Math.max(span(b.r),span(b.u)*aspect)*1.02;
+  const small=projectCamera(eye,target,up,ortho(width,width/aspect));
+  if(software){
+    if(!miniSoft || miniModel!==model){
+      miniSoft=GX3DSoftware.createSoftware(mini,model);miniModel=model;
+    }
+    miniSoft.render(small,color(state.paint),'left');
+  }else{
+    const factor=Math.min(1,C.width/mini.width,C.height/mini.height);
+    const w=Math.floor(mini.width*factor),h=Math.floor(mini.height*factor);
+    if(!w||!h)return;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0,0,w,h);
+    try{
+      drawGL(small,w,h,false);
+      miniCtx.clearRect(0,0,mini.width,mini.height);
+      miniCtx.drawImage(C,0,C.height-h,w,h,0,0,mini.width,mini.height);
+    }finally{gl.disable(gl.SCISSOR_TEST)}
+  }
+  lastMini=key;
+}
+let miniFailed=false;
+function render(){
+  queued=false;
+  let dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(C.clientWidth*dpr)),h=Math.max(1,Math.round(C.clientHeight*dpr));
+  if(C.width!==w||C.height!==h){C.width=O.width=w;C.height=O.height=h}
+  if(dirty){paintMaps();if(gl)lastMini=''}
+  cam=camera();
+  if(!miniFailed){
+    try{drawMiniature()}catch(err){miniFailed=true;console.warn('Corner preview unavailable',err)}
+  }
+  const floorVisible=view!=='top'&&!(view==='orbit'&&orbit.entry?.turn===0&&orbit.el===Math.PI/2);
+  if(software)software.render(cam,color(state.paint),floorVisible?view:'top');
+  else drawGL(cam,C.width,C.height,floorVisible);
+  selection();
+}
+// In a fixed view the mesh writes opaque pixels. Ground and shadow alpha never
+// exceed .72. The outline and interaction handles live on a separate canvas.
+const samplePixel=new Uint8Array(4);
+function isBackground(p){
+  const x=clamp(Math.floor(p[0]*C.width/C.clientWidth),0,C.width-1);
+  const y=clamp(Math.floor(p[1]*C.height/C.clientHeight),0,C.height-1);
+  try{
+    if(gl){
+      if(gl.isContextLost())return false;
+      gl.readPixels(x,C.height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,samplePixel);
+      return samplePixel[3]<205;
+    }
+    return C.getContext('2d').getImageData(x,y,1,1).data[3]<205;
+  }catch(err){return false}
+}
+
 function queue(){if(!queued){queued=true;requestAnimationFrame(render)}}new ResizeObserver(queue).observe(C);C.addEventListener('webglcontextlost',e=>{e.preventDefault();$('gl-error').hidden=false;status('Graphics context lost. Save if possible and reload the page.');});
 function options(el,items){el.replaceChildren();for(let [value,name] of items){let o=document.createElement('option');o.value=value;o.textContent=name;el.append(o)}}function unique(a){return [...new Set(a)]}
 function updateCategories(){let c=$('collection3').value;options($('category3'),[['all','All categories'],...unique(catalog.filter(p=>c==='all'||p.collection===c).map(p=>p.category)).map(c=>[c,c])]);renderCatalog()}
@@ -51,10 +205,112 @@ $('layer-view3').onchange=e=>{let a=active();if(a&&!fixed(a)){mutate(()=>{a.view
 function loadImageFile(file){if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 12 MB.');return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{let f=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/png'))}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Image could not be decoded.'))};im.src=url})}
 $('upload3').onchange=async e=>{try{let f=e.target.files[0];if(!f||state.layers.length>=60)return;let src=await loadImageFile(f),a={...initLayer('upload',view==='orbit'?'left':view),src,name:f.name.slice(0,100)};mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);status('Artwork imported.')}catch(e){status(e.message)}finally{$('upload3').value=''}};
 function point(e){let r=C.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}function hit(u,v){let d=domain(view);for(let a of [...state.layers].reverse()){if(a.view!==view)continue;let x=(u-a.u)*d[0],y=(v-a.v)*d[1],t=-rad(a.rotation),rx=x*Math.cos(t)-y*Math.sin(t),ry=x*Math.sin(t)+y*Math.cos(t);if(Math.abs(rx)<=a.width*.0254/2+.025&&Math.abs(ry)<=a.width*.0254/imageAspect(a)/2+.025)return a}return null}
-function pan(dx,dy){if(view==='orbit'){let scale=orbit.distance*.0012;orbit.target=add(orbit.target,add(mul(cam.r,-dx*scale),mul(cam.u,dy*scale))).map(v=>clamp(v,-3,3))}else{snapPan[0]=clamp(snapPan[0]-dx/C.clientWidth*cam.w,-3,3);snapPan[1]=clamp(snapPan[1]+dy/C.clientHeight*cam.h,-3,3)}}function zoom(f){if(view==='orbit')orbit.distance=clamp(orbit.distance*f,Math.max(2.4,L*.50),Math.max(15,L*3.2));else snapZoom=clamp(snapZoom/f,.6,4);queue()}
-C.addEventListener('pointerdown',e=>{if(exporting||!cam)return;e.preventDefault();C.focus();C.setPointerCapture(e.pointerId);let p=point(e);pointers.set(e.pointerId,p);if(pointers.size>1){if(drag?.old)record(drag.old);drag=null;return}if(view==='orbit'||e.shiftKey||e.button===1||e.button===2){drag={mode:e.shiftKey||e.button!==0?'pan':'orbit',p};return}let uv=screenToUV(...p),a=hit(...uv);if(a){selected=a.id;if(!locked(a))drag={mode:'layer',id:a.id,du:a.u-uv[0],dv:a.v-uv[1],old:snapshot()};else status('Engine placement is locked. Enable Manual adjustment to move it.');refresh(false)}else{selected=null;refresh(false)}});
-C.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!cam)return;let p=point(e),old=pointers.get(e.pointerId);if(pointers.size===2){let q=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(old[0]-q[0],old[1]-q[1]),d1=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d1>4)zoom(d0/d1);pan((p[0]-old[0])*.5,(p[1]-old[1])*.5)}else if(drag){let dx=p[0]-old[0],dy=p[1]-old[1];if(drag.mode==='orbit'){orbit.az-=dx*.009;orbit.el=clamp(orbit.el+dy*.007,.04,1.48)}else if(drag.mode==='pan')pan(dx,dy);else{let a=state.layers.find(x=>x.id===drag.id),uv=screenToUV(...p);if(a&&!locked(a)){a.u=clamp(uv[0]+drag.du,0,1);a.v=clamp(uv[1]+drag.dv,0,1);dirty=true}}}pointers.set(e.pointerId,p);queue()});function end(e){pointers.delete(e.pointerId);if(!pointers.size){if(drag?.old)record(drag.old);drag=null;refresh(false)}}C.addEventListener('pointerup',end);C.addEventListener('pointercancel',end);C.addEventListener('contextmenu',e=>e.preventDefault());C.addEventListener('wheel',e=>{if(exporting)return;e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.0015))},{passive:false});C.addEventListener('keydown',e=>{if(exporting||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))return;e.preventDefault();if(['+','-','='].includes(e.key)){zoom(e.key==='-'?1.1:.9);return}let dx=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,dy=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(view==='orbit'){orbit.az+=dx*.10;orbit.el=clamp(orbit.el-dy*.08,.04,1.48);queue()}else{let a=active();if(a&&a.view===view&&!locked(a))mutate(()=>{a.u=clamp(a.u+dx*.005,0,1);a.v=clamp(a.v+dy*.005,0,1)})}});
-for(let b of document.querySelectorAll('[data-camera]'))b.onclick=()=>setView(b.dataset.camera);$('reset-camera').onclick=()=>{freshOrbit();snapZoom=1;snapPan=[0,0];queue()};
+function pan(dx,dy){
+  if(view==='orbit'){
+    const scale=orbit.entry?.turn===0?orbit.entry.height*orbit.distance/orbit.entry.initial/C.clientHeight:orbit.distance*.0012;
+    orbit.target=add(orbit.target,add(mul(cam.r,-dx*scale),mul(cam.u,dy*scale))).map(v=>clamp(v,-4,4))
+  }else{
+    snapPan[0]=clamp(snapPan[0]-dx/C.clientWidth*cam.w,-3,3);
+    snapPan[1]=clamp(snapPan[1]+dy/C.clientHeight*cam.h,-3,3);
+  }
+}
+function zoom(f){
+  if(view==='orbit'){
+    const minDistance=Math.max(2.4,L*.50);
+    orbit.distance=clamp(orbit.distance*f,orbit.entry?Math.min(defaultDistance()/4,minDistance):minDistance,Math.max(15,L*3.2));
+  }else snapZoom=clamp(snapZoom/f,.6,4);
+  queue();
+}
+let thumbDrag=null,suppressClick=false;
+C.addEventListener('pointerdown',e=>{
+  if(exporting||!cam||thumbDrag)return;
+  e.preventDefault();C.focus({preventScroll:true});C.setPointerCapture(e.pointerId);
+  const p=point(e);pointers.set(e.pointerId,p);
+  if(pointers.size>1){if(drag?.old)record(drag.old);drag=null;return}
+  if(e.shiftKey||e.button===1||e.button===2){drag={mode:'pan'};return}
+  if(view==='orbit'){drag={mode:'orbit'};return}
+  if(isBackground(p)){
+    // A second finger can initiate a pinch without leaving a locked edit.
+    if(e.pointerType==='touch'){drag={mode:'pending',start:p};return}
+    orbitFromHere();drag={mode:'orbit'};return;
+  }
+  const uv=screenToUV(...p),a=hit(...uv);
+  if(a){
+    selected=a.id;
+    if(!locked(a))drag={mode:'layer',id:a.id,du:a.u-uv[0],dv:a.v-uv[1],old:snapshot()};
+    else status('Engine placement is locked. Enable Manual adjustment to move it.');
+  }else selected=null;
+  refresh(false);
+});
+C.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId)||!cam||exporting)return;
+  let p=point(e),old=pointers.get(e.pointerId);
+  if(pointers.size===2){
+    const q=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];
+    const d0=Math.hypot(old[0]-q[0],old[1]-q[1]),d1=Math.hypot(p[0]-q[0],p[1]-q[1]);
+    if(d1>4&&d0>4)zoom(d0/d1);
+    pan((p[0]-old[0])*.5,(p[1]-old[1])*.5);
+  }else if(drag){
+    if(drag.mode==='pending'){
+      old=drag.start;
+      if(Math.hypot(p[0]-old[0],p[1]-old[1])<4)return;
+      orbitFromHere();drag={mode:'orbit'};
+    }
+    const dx=p[0]-old[0],dy=p[1]-old[1];
+    if(drag.mode==='orbit')turn(dx,dy,drag);
+    else if(drag.mode==='pan')pan(dx,dy);
+    else if(drag.mode==='layer'){
+      const a=state.layers.find(x=>x.id===drag.id),uv=screenToUV(...p);
+      if(a&&!locked(a)){a.u=clamp(uv[0]+drag.du,0,1);a.v=clamp(uv[1]+drag.dv,0,1);dirty=true}
+    }
+  }
+  pointers.set(e.pointerId,p);queue()
+});
+function end(e){
+  if(!pointers.delete(e.pointerId)||pointers.size)return;
+  if(drag?.old)record(drag.old);
+  if(drag?.mode==='pending'&&e.type==='pointerup'&&!exporting)orbitFromHere();
+  drag=null;refresh(false);
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])C.addEventListener(event,end);
+C.addEventListener('contextmenu',e=>e.preventDefault());
+C.addEventListener('wheel',e=>{if(exporting)return;e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.0015))},{passive:false});
+C.addEventListener('keydown',e=>{
+  if(exporting||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key))return;
+  e.preventDefault();if(['+','-','='].includes(e.key)){zoom(e.key==='-'?1.1:.9);return}
+  let dx=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,dy=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
+  if(view==='orbit'){turn(-dx*11.11,-dy*11.43,{});queue()}
+  else{let a=active();if(a&&a.view===view&&!locked(a))mutate(()=>{a.u=clamp(a.u+dx*.005,0,1);a.v=clamp(a.v+dy*.005,0,1)})}
+});
+for(const b of document.querySelectorAll('[data-camera]')){
+  if(b.dataset.camera!=='orbit')b.onclick=()=>{if(!exporting&&!pointers.size&&!thumbDrag)setView(b.dataset.camera)};
+}
+// The shortcut works as a normal button and as a small orbit handle.
+home.onclick=e=>{
+  if(suppressClick&&e?.detail!==0){suppressClick=false;return}
+  if(exporting||pointers.size)return;
+  freshOrbit();setView('orbit');C.focus({preventScroll:true});
+};
+home.addEventListener('pointerdown',e=>{
+  if(e.button!==0||exporting||thumbDrag||pointers.size||!cam)return;
+  suppressClick=false;home.setPointerCapture(e.pointerId);
+  thumbDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+});
+home.addEventListener('pointermove',e=>{
+  if(thumbDrag?.id!==e.pointerId||exporting)return;
+  const dx=e.clientX-thumbDrag.x,dy=e.clientY-thumbDrag.y;
+  if(!thumbDrag.moved){
+    if(Math.hypot(dx,dy)<4)return;
+    thumbDrag.moved=true;suppressClick=true;
+    if(view!=='orbit'){freshOrbit();orbit.az=-.76;orbit.el=.41;setView('orbit')}
+  }
+  turn(dx*1.55,dy*1.55,thumbDrag);thumbDrag.x=e.clientX;thumbDrag.y=e.clientY;queue();
+});
+for(const kind of ['pointerup','lostpointercapture','pointercancel']){
+  home.addEventListener(kind,e=>{if(thumbDrag?.id===e.pointerId){thumbDrag=null;queue()}});
+}
+$('reset-camera').onclick=()=>{freshOrbit();snapZoom=1;snapPan=[0,0];queue()};
+
 function validate(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,120),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b)){b.width=fixed(b);b.view='top';if(!b.manual)hood(b,modelById.get(s.model))}}else if(a.kind==='text'){b.text=String(a.text||'TEXT').slice(0,80)}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,paint:s.paint,layers}}
 function restore(s){let n=validate(s);mutate(()=>{state=n;selected=null});setView('orbit');status('3D build restored.')}$('save3').onclick=()=>{try{localStorage.setItem(saveKey,snapshot());status('Saved on this device. Export JSON for a portable backup.')}catch(e){status('Local storage is full or blocked. Export the JSON file instead.')}};$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
 function download(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}function buildBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}$('json3').onclick=()=>download(buildBlob(),'greenxauto-3d-build.json');
