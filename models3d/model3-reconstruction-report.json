@@ -1,0 +1,48 @@
+{
+  "method": "Five-view traced silhouette SDF intersection with transverse shaping, independently reconstructed cabin, and multi-view projected geometric details; no external vehicle mesh/texture",
+  "triangles": {
+    "paint": 84667,
+    "dark": 31041,
+    "glass": 14480,
+    "roof": 6938,
+    "chrome": 2707,
+    "headlamp": 2402,
+    "tail": 2270,
+    "alloy": 6788,
+    "rubber": 7168,
+    "brake": 2592
+  },
+  "bounds": [
+    [
+      -2.346519738551056,
+      0.0,
+      -1.095064067759457
+    ],
+    [
+      2.346999867964222,
+      1.444536362232506,
+      1.095064067759457
+    ]
+  ],
+  "source": "Tesla Model 3 Five-View Blueprint.png",
+  "limitations": "Drawings are inconsistent and not calibrated photos; curved surfaces and hidden details inferred. No claim of 90% likeness or print fitment. Source image not distributed.",
+  "sourceSha256": "4366229da06d1f14aa2fc4040ea4563c88b00db20096252c8ad0fb1748afb00f",
+  "methodDetails": [
+    "Manual landmark traces from both side views, plan and front/rear elevations",
+    "Smooth signed-distance intersection with cross-section priors and physically sculpted wheel arches and fascia",
+    "Independent canopy cross sections constrained by reference roof profile",
+    "Oblique-ray projection of front/top and rear/side light contours into contiguous housings",
+    "Separate materials and original wheel geometry"
+  ],
+  "externalModelUsed": false,
+  "sourceImageEmbedded": false,
+  "referenceRights": "Not independently verified. Reference is the supplied blueprint; manufacturer IP not cleared.",
+  "validation": {
+    "genericMeshHashComparison": "9/9 identical to V13",
+    "localSoftwareRenderer": "all six camera modes, plus rear orbit and paint/lettering",
+    "standaloneGLB": "read back with trimesh; 10 material primitives and 161053 triangles",
+    "liveEditor": "not tested",
+    "webglHardware": "not tested",
+    "fullVisualAccuracy": "not measured; visible stylization remains"
+  }
+}

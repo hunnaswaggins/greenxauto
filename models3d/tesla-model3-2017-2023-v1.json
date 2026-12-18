@@ -33,97 +33,29 @@
     "uvStatus": "provisional per-vertex dominant-axis UVs; not a seam-free wrap atlas"
   },
   "provenance": {
-    "method": "Original AI-assisted dedicated multi-patch body and cabin; V13 refines the V12 reference landmark model, with body station changes, narrower roof rails, defined pillars, fascia sculpting, and revised rims. No reference pixels or third-party meshes included.",
-    "source": "js/gx3d-model.js",
-    "generator": "tools/export-gx3d-model.cjs",
-    "manufacturer": "Tesla (reference identification only)",
-    "referenceSources": [
-      {
-        "url": "https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html",
-        "use": "Published exterior dimensions only; no copied images or geometry"
-      },
-      {
-        "source": "User-supplied 604 \u00d7 422 orthographic screenshot, visible dwgmodels.com watermark",
-        "use": "Interpreted silhouette and feature landmarks; source image not shipped. Rights/permission not verified."
-      }
-    ],
+    "method": "Five-view traced silhouette SDF intersection with transverse shaping, independently reconstructed cabin, and multi-view projected geometric details; no external vehicle mesh/texture",
+    "reference": "Tesla Model 3 Five-View Blueprint.png",
+    "referenceSha256": "4366229da06d1f14aa2fc4040ea4563c88b00db20096252c8ad0fb1748afb00f",
     "thirdPartyMeshes": [],
     "thirdPartyTextures": [],
-    "rightsReview": "not independently legally cleared; review before external asset licensing"
+    "source": "reconstruct.py",
+    "rightsReview": "Not independently verified. Reference is the supplied blueprint; manufacturer IP not cleared."
   },
-  "limitations": "V13 not independently measured for silhouette overlap or overall accuracy. Inferred curvature, visible panel seam aliasing, simplified optical details; not OEM CAD, photorealistic or print-fitment. Reference rights not independently verified.",
-  "geometryRevision": 13,
-  "triangleCount": 226928,
+  "limitations": "Drawings are inconsistent and not calibrated photos; curved surfaces and hidden details inferred. No claim of 90% likeness or print fitment. Source image not distributed.",
+  "geometryRevision": "fiveview-r1",
+  "triangleCount": 161053,
   "nominalHoodDepthM": 0.91,
   "make": "Tesla",
   "generation": "2017\u20132023",
   "branding": "badge-free",
-  "qualityTier": "V13 dedicated vehicle likeness refinement",
+  "qualityTier": "experimental five-view reconstruction",
   "rendering": "Same actual geometry in all six camera modes; body paint and projected artwork supported. Provisional UVs, not seamless wrap atlas.",
   "validation": {
-    "mesh": {
-      "generic-sedan-v1": {
-        "triangles": 22152,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-coupe-v1": {
-        "triangles": 18780,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-suv-v1": {
-        "triangles": 19566,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-truck-v1": {
-        "triangles": 18834,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-truck-regular-v1": {
-        "triangles": 18470,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-minivan-v1": {
-        "triangles": 21346,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-cargo-van-v1": {
-        "triangles": 19618,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-wagon-v1": {
-        "triangles": 19468,
-        "materials": 8,
-        "unchanged": true
-      },
-      "generic-convertible-v1": {
-        "triangles": 27996,
-        "materials": 9,
-        "unchanged": true
-      },
-      "tesla-model3-2017-2023-v1": {
-        "triangles": 226928,
-        "materials": 10,
-        "unchanged": false
-      }
-    },
-    "editor": {
-      "renderer": "Chromium software fallback",
-      "all_six_views": true,
-      "paint_lettering": true,
-      "five_png_and_json_zip": true,
-      "page_errors": [],
-      "controller": "recovered V6 controller with V12 renderer and V13 mesh; local inline harness, stub catalog/storage",
-      "live_deploy": false,
-      "hardware_gpu": false,
-      "save_restore": false,
-      "silhouette_remeasured": false
-    }
+    "genericMeshHashComparison": "9/9 identical to V13",
+    "localSoftwareRenderer": "all six camera modes, plus rear orbit and paint/lettering",
+    "standaloneGLB": "read back with trimesh; 10 material primitives and 161053 triangles",
+    "liveEditor": "not tested",
+    "webglHardware": "not tested",
+    "fullVisualAccuracy": "not measured; visible stylization remains"
   }
 }

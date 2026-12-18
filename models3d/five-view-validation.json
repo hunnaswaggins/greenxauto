@@ -1,0 +1,66 @@
+{
+  "generic": {
+    "generic-sedan-v1": {
+      "unchanged": true
+    },
+    "generic-coupe-v1": {
+      "unchanged": true
+    },
+    "generic-suv-v1": {
+      "unchanged": true
+    },
+    "generic-truck-v1": {
+      "unchanged": true
+    },
+    "generic-truck-regular-v1": {
+      "unchanged": true
+    },
+    "generic-minivan-v1": {
+      "unchanged": true
+    },
+    "generic-cargo-van-v1": {
+      "unchanged": true
+    },
+    "generic-wagon-v1": {
+      "unchanged": true
+    },
+    "generic-convertible-v1": {
+      "unchanged": true
+    }
+  },
+  "tesla": {
+    "id": "tesla-model3-2017-2023-v1",
+    "triangles": 161053,
+    "materials": [
+      "paint",
+      "dark",
+      "glass",
+      "roof",
+      "chrome",
+      "headlamp",
+      "tail",
+      "alloy",
+      "rubber",
+      "brake"
+    ],
+    "bounds": {
+      "min": [
+        -2.346519708633423,
+        0,
+        -1.0950640439987183
+      ],
+      "max": [
+        2.3469998836517334,
+        1.4445363283157349,
+        1.0950640439987183
+      ],
+      "span": [
+        4.693519592285156,
+        1.4445363283157349,
+        2.1901280879974365
+      ]
+    },
+    "normalMaxLengthError": 1.0249393156414044e-7,
+    "differentFromV13": true
+  }
+}
