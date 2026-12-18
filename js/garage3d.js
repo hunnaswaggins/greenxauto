@@ -55,6 +55,14 @@ function camera(){
   const {target,entry}=orbit;
   let {direction,up}=basis(orbit.az,orbit.el);
   let distance=Math.max(orbit.distance,L*.55)*Math.max(1,1.28/aspect),projection=perspective(aspect);
+  // The offline preview begins with a long-lens view, then eases into the regular orbit as the user rotates.
+  if(orbit.reference!==undefined){
+    const t=clamp(orbit.reference/.89,0,1),mix=t*t*(3-2*t);
+    const factor=orbit.distance/defaultDistance(),startHeight=5.23*factor/Math.min(aspect,1.91);
+    const height=startHeight+(2*distance/projection[5]-startHeight)*mix;
+    distance=26.48464*factor*(1-mix)+distance*mix;
+    projection[5]=2*distance/height;projection[0]=projection[5]/aspect;
+  }
   // Match the exact locked projection until the first rotation. Blend into perspective
   // as the user turns, keeping apparent size at the target plane continuous.
   if(entry){
@@ -72,10 +80,14 @@ function camera(){
 function turn(dx,dy,gesture){
   if(!dx&&!dy)return;
   // Vertical motion can leave a snapped limit in either direction.
-  if(dy && !gesture.pitch)gesture.pitch=(orbit.el>=Math.PI/2-.0001&&dy>0 || orbit.el<=.0001&&dy<0)?-1:1;
+  if(dy && !gesture.pitch)gesture.pitch=(orbit.el>=Math.PI/2-.0001&&dy>0 || orbit.el<=.005&&dy<0)?-1:1;
   const before=orbit.el;
   orbit.az-=dx*.009;
   orbit.el=clamp(before+dy*.007*(gesture.pitch||1),0,Math.PI/2);
+  if(orbit.reference!==undefined){
+    orbit.reference+=Math.hypot(dx*.009,orbit.el-before);
+    if(orbit.reference>=.89)delete orbit.reference;
+  }
   if(orbit.entry){
     orbit.entry.turn+=Math.hypot(dx*.009,orbit.el-before);
     if(orbit.entry.turn>=.52)delete orbit.entry;
@@ -87,12 +99,74 @@ precision highp float;in vec3 aPos;in vec3 aNormal;uniform mat4 uVP;out vec3 p;o
 const fs=`#version 300 es
 precision highp float;in vec3 p;in vec3 n;out vec4 outColor;uniform vec3 uColor;uniform vec3 uEye;uniform int uMode;uniform sampler2D uLeft,uRight,uTop,uFront,uRear;uniform vec3 uDims;
 vec3 layer(vec3 base,sampler2D tex,vec2 uv,float weight){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return base;vec4 t=texture(tex,uv);return mix(base,t.rgb,t.a*weight);}
-void main(){if(uMode==2){float shade=exp(-pow(p.x/(uDims.x*.48),4.)-pow(p.z/(uDims.y*.48),4.))*.52;vec2 grid=abs(fract(p.xz*1.0-.5)-.5)/max(fwidth(p.xz),vec2(.001));float line=(1.-min(min(grid.x,grid.y),1.))*.12;outColor=vec4(mix(vec3(.38,.53,.45),vec3(.015,.025,.02),clamp(shade*2.,0.,1.)),clamp(shade+line*exp(-length(p.xz)*.16),0.,.72));return;}
+float band(float t,float w){float v=t/w;return exp(-v*v);}
+void main(){if(uMode==2){float shade=exp(-pow(abs(p.x)/(uDims.x*.48),4.)-pow(abs(p.z)/(uDims.y*.48),4.))*.52;
+if(abs(uDims.x-4.695)<.0001){
+  vec2 delta=vec2(abs(p.x+.0685)-1.4375,abs(p.z)-.79);
+  shade+=.48*band(delta.x,.285)*band(delta.y,.18)+.23*band(delta.x,.5)*band(delta.y,.25);
+}
+vec2 grid=abs(fract(p.xz*1.0-.5)-.5)/max(fwidth(p.xz),vec2(.001));float line=(1.-min(min(grid.x,grid.y),1.))*.12;outColor=vec4(mix(vec3(.38,.53,.45),vec3(.015,.025,.02),clamp(shade*2.,0.,1.)),clamp(shade+line*exp(-length(p.xz)*.16),0.,.72));return;}
 vec3 N=normalize(n),base=uColor;float L=uDims.x,W=uDims.y,H=uDims.z;float x=p.x/L+.5,z=p.z/W+.5,y=1.-p.y/H;
 if(uMode==1||uMode==5){base=layer(base,uLeft,vec2(x,y),smoothstep(.22,.66,N.z));base=layer(base,uRight,vec2(1.-x,y),smoothstep(.22,.66,-N.z));base=layer(base,uFront,vec2(z,y),smoothstep(.30,.72,-N.x));base=layer(base,uRear,vec2(1.-z,y),smoothstep(.30,.72,N.x));base=layer(base,uTop,vec2(x,z),smoothstep(.24,.70,N.y));}
 vec3 light=normalize(vec3(-.55,1.,.65)),eye=normalize(uEye-p);float diff=max(dot(N,light),0.);float hemi=.48+.25*max(N.y,0.)+.10*max(-N.z,0.);float spec=pow(max(dot(reflect(-light,N),eye),0.),uMode==1?35.:19.);float rim=pow(1.-max(dot(N,eye),0.),3.)*.10;vec3 result=base*(hemi+diff*.27)+vec3(spec*.17+rim);
-if(uMode>=3){vec3 R=reflect(-eye,N);float sky=smoothstep(-.18,.65,R.y),panel=exp(-((R.y-.52)/.24)*((R.y-.52)/.24))*smoothstep(-.65,.25,R.z);float fres=pow(1.-max(dot(N,eye),0.),4.);if(uMode==5){float coat=pow(max(dot(R,light),0.),60.);result=base*(.40+.22*max(N.y,0.)+.20*diff+.17*sky)+vec3(.08*panel+.095*coat+.045*fres);}else if(uMode==3){result=base*(.46+.45*sky)+vec3(.13*panel+.12*fres)+vec3(.025,.04,.06)*sky;}else if(uMode==4){result=base*(.45+.43*sky+.14*diff)+vec3(.12*panel+.07*spec);}}
-outColor=vec4(clamp(result,0.,1.),1.);}`;
+
+if(uMode>=3){
+  vec3 R=reflect(-eye,N);
+  float ne=clamp(dot(N,eye),0.,1.),fres=pow(1.-ne,4.);
+  float sky=smoothstep(-.12,.40,R.y);
+  float strip=band(R.y-.48-.07*R.x,.19);
+  float softbox=band(R.y-.77,.16)*band(R.x+.40,.38);
+  float bounce=band(R.y+.43,.22);
+  float high=band(R.y-.19-.04*R.z,.068);
+  if(uMode==5){
+    float coat=pow(max(dot(R,light),0.),76.);
+    float sill=smoothstep(.09,.45,p.y);
+    float lightness=(.435+.125*diff+.085*max(N.y,0.)+.267*sky+.079*bounce+.067*strip+.12*(1.-N.x)*.5)*(.68+.32*sill);
+    float bright=max(base.r,max(base.g,base.b));
+    float neutral=1.-smoothstep(.12,.55,bright-min(base.r,min(base.g,base.b)));
+    float top=clamp(.97-.25*neutral,.5,.99);
+    lightness=min(lightness,top)+max(0.,lightness-top)*mix(.45,.66,neutral);
+    float reflections=.025*sky+.062*strip+.063*high+.029*bounce+.14*softbox+.17*coat+.089*fres;
+    result=base*lightness+vec3(.94,.97,1.)*reflections*(.52+.48*sill)*(1.-.38*neutral*bright);
+    // Soft contact immediately below the swept mirror and in both wheel wells.
+    float shadow=band((p.x+ .731) + .12*(p.y-.84),.081)*band(p.y-.858,.15)*smoothstep(.84,.91,abs(p.z));
+    float arch=length(vec2(abs(p.x+.0685)-1.4375,min(0.,.3353-p.y)));
+    result*=1.-.14*shadow-.13*band(arch-.375,.032)*smoothstep(.85,.898,abs(p.z));
+    // A soft horizon reflection runs over the concave door skin.
+    float panel=smoothstep(.855,.906,abs(p.z))*smoothstep(-1.14,-.79,p.x)*(1.-smoothstep(.71,1.11,p.x));
+    float curve=.52+.041*p.x-.108*p.x*p.x+.072*R.y;
+    result*=1.-panel*(.184-.06*neutral)*band(p.y-curve,.189);
+    result+=vec3(.074,.069,.068)*panel*band(p.y-.813-.068*p.x+.046*p.x*p.x,.036)*(.64+.36*sky);
+    // Ambient occlusion under the liftgate pull and around the number plate.
+    float bay=smoothstep(2.10,2.22,p.x)*(1.-smoothstep(.24,.652,abs(p.z)));
+    result*=1.-bay*(.33*band(p.y-.795,.098)+.16*band(p.y-.864,.027));
+    if(p.y>.925&&p.x<1.32&&dot(eye,N)<-.24)result*=.22;
+  }else if(uMode==3||uMode==6){
+    float pane=band(R.x+.42,.26)*sky;
+    result=base*(.23+.44*sky)+vec3(.016,.036,.065)*sky+
+      vec3(.83,.91,1.)*(.082*strip+.055*pane+.19*fres+.16*softbox+.035*high);
+    if(uMode==6)result+=vec3(.012,.058,.099)*smoothstep(1.27,1.46,p.y);
+    if(uMode==3){
+      // Pre-weight the tint so the editor can blend in the cabin while keeping the car opaque to hit testing.
+      result=dot(N,eye)<0.?vec3(.025,.036,.06):result*(.49+.15*fres)+vec3(.014,.046,.085)*smoothstep(1.08,1.425,p.y);
+    }
+  }else if(uMode==7){
+    result=base*(.55+.26*sky+.12*diff+.07*bounce)+vec3(.07*strip+.06*high+.11*softbox+.052*fres);
+  }else if(uMode==8){
+    result=base*(.59+.68*sky+.37*diff)+vec3(.045*strip+.026*bounce+.052*fres);
+  }else if(uMode==9){
+    result=base*(.42+.33*max(N.y,0.)+.35*diff)+vec3(.024*fres);
+  }else if(uMode==10){
+    result=base*(.29+.71*sky+.21*bounce)+vec3(.1*high+.17*strip+.22*softbox+.13*fres);
+  }else{
+    float cut=uMode==12?1.:0.;
+    float depth=(uMode==12||uMode==13)?.32:.42;
+    result=base*(depth+.58*sky+.21*diff+.24*bounce+.04*cut)+vec3(.17*strip+.18*high+.2*softbox+.08*fres+.13*spec);
+    if(uMode==4)result*=.83;
+  }
+}
+outColor=vec4(clamp(result,0.,1.),1.);
+}`;
 function shader(t,s){let a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}let prog;if(gl){try{prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog)}catch(e){console.error(e);$('gl-error').hidden=false;return}
 for(let x of ['uVP','uEye','uColor','uMode','uDims','uLeft','uRight','uTop','uFront','uRear'])loc[x]=gl.getUniformLocation(prog,x);const posLoc=gl.getAttribLocation(prog,'aPos'),normLoc=gl.getAttribLocation(prog,'aNormal');meshBuffer=function(m){let vao=gl.createVertexArray(),buffers=[];gl.bindVertexArray(vao);for(let [a,b] of [[posLoc,m.positions],[normLoc,m.normals]]){let buf=gl.createBuffer();buffers.push(buf);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STATIC_DRAW);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)}return {vao,buffers,n:m.positions.length/3}};meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));floor=meshBuffer({positions:[-12,0,-12,12,0,-12,12,0,12,-12,0,-12,12,0,12,-12,0,12],normals:Array(6).fill([0,1,0]).flat()});gl.uniform3f(loc.uDims,L,W,H);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);}
 for(let i=0;i<V.length;i++){let v=V[i],d=domain(v),c=document.createElement('canvas');c.width=Math.round(d[0]*250);c.height=Math.round(d[1]*250);let tex=null;if(gl){tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,c.width,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(loc['u'+v[0].toUpperCase()+v.slice(1)],i);}textureMaps[v]={c,ctx:c.getContext('2d',{willReadFrequently:!gl}),tex,i}}
@@ -107,6 +181,8 @@ function screenPoint(p){let d=sub(p,cam.target);return [(dot(d,cam.r)/cam.w+.5)*
 function selection(){overlay.clearRect(0,0,O.width,O.height);let a=active();if(view==='orbit'||!a||a.view!==view)return;let p=screenPoint(world(view,a.u,a.v)),w=a.width*.0254/cam.w*O.width,h=a.width*.0254/imageAspect(a)/cam.h*O.height;overlay.save();overlay.translate(...p);overlay.rotate(rad(a.rotation));overlay.strokeStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.lineWidth=1.7*Math.min(devicePixelRatio||1,2);overlay.setLineDash([7,4]);overlay.strokeRect(-w/2,-h/2,w,h);overlay.setLineDash([]);for(let x of [-w/2,w/2])for(let y of [-h/2,h/2]){overlay.fillStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.fillRect(x-3,y-3,6,6)}overlay.restore()}
 // Draw the same VAOs twice in a single WebGL context. Capture the small pass into
 // the corner button before the full pass so exports always contain only the car.
+// The dedicated sedan draws its glazing last over the solid cabin.
+const finish={glass:3,chrome:4,alloy:4,headlamp:4,paint:5,roof:6,tail:7,brightRed:7,reflector:7,rubber:8,interior:9,seat:9,optic:10,satin:11,cut:12,rim:13};
 function drawGL(cameraData,width,height,ground){
   gl.viewport(0,0,width,height);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -118,9 +194,16 @@ function drawGL(cameraData,width,height,ground){
     gl.depthMask(true);gl.disable(gl.BLEND);
   }
   for(const a of meshes){
-    gl.uniform1i(loc.uMode,model.make?(a.m==='paint'?5:['glass','roof'].includes(a.m)?3:['chrome','alloy','headlamp'].includes(a.m)?4:0):(a.m==='paint'?1:0));
+    const mode=model.make?(finish[a.m]||0):(a.m==='paint'?1:0);
+    gl.uniform1i(loc.uMode,mode);
+    if(mode===3){
+      gl.enable(gl.BLEND);
+      gl.blendColor(0,0,0,.40);
+      gl.blendFuncSeparate(gl.ONE,gl.CONSTANT_ALPHA,gl.ONE,gl.ZERO);
+    }
     gl.uniform3fv(loc.uColor,a.m==='paint'?color(state.paint):model.materials[a.m]);
     gl.bindVertexArray(a.vao);gl.drawArrays(gl.TRIANGLES,0,a.n);
+    if(mode===3)gl.disable(gl.BLEND);
   }
 }
 let lastMini='',miniSoft=null,miniModel=null;
