@@ -1,12 +1,11 @@
-# GreenXAuto 3D lab | 2017–2023 Model 3 profile study R2
+# GreenXAuto Model 3 R3 | 2017–2023 visual draft
 
-Staging patch for the existing FiveView R1 lab. Back up and replace garage3d.html and js/gx3d-model.js at the same paths. Keep your existing CSS, catalog, renderer and editor scripts. Hard refresh and select Tesla Model 3. The query string now requests profile-r2. Restore both backups to roll back. No 2D or checkout files are included.
+Use on a staging copy of the existing GreenXAuto 3D lab. Back up and replace garage3d.html and js/gx3d-model.js. Retain all other deployed files. Hard refresh and choose the Tesla Model 3. Restore both backups to roll back. The included page is based on the FiveView lab. If you have since edited the page, just replace the model JS and set its script query to ?v=fit-r3 instead. No checkout or 2D changes.
 
-The optional exporter runs with Node from the project root using node tools/export-gx3d-model.cjs tesla-model3-2017-2023-v1. The website loads the JS mesh directly. The GLB uses meters with Y up and the nose facing negative X. UVs are for projection previews only.
+The optional tools/export-gx3d-model.cjs regenerates the standalone GLB with Node. Run node tools/export-gx3d-model.cjs tesla-model3-2017-2023-v1 in the project root. The browser reads its geometry directly from JS. Ten material groups, Y up, nose along negative X, in meters. Projected UVs are provisional.
 
-Original FiveView R1 lower shell revised with a newly drawn canopy, glass, wheels and trim. No third-party car mesh, drawing or texture embedded. The model is illustrative and has no commercial rights clearance or measured fitment guarantee. Some trim intersections, seams and fascia details remain approximate. Verified with the local software renderer only.
+The body, canopy, glass, panel lines, lamps and bumper surfaces follow manually measured sections from Tesla Model 3 Five-View Blueprint.png. R2 wheels were rescaled. The diagram's axle spacing is retained at about 2.925 m. The interpolated shell is for illustration only. It has opaque windows, no interior and some intersecting surface patches. No external car model or drawing texture is included. Commercial rights have not been established.
 
-Visual references
-https://drawcarz.com/how-to-draw-a-tesla-model-3/
-https://www.drawingforall.net/how-to-draw-a-tesla-model-3/
-https://www.tesla.com/ownersmanual/2017_2023_model3/en_us/GUID-56562137-FC31-4110-A13C-9A9FC6657BF0.html
+Software renders were aligned to the drawing using independent scales on each axis for each view. The masks use filled drawing outlines and rendered alpha, after three pixels of closing on the 1370-wide sheet. Intersection divided by union measures silhouette only. These are training references, not an independent test of physical shape. R3 left, right, top, front, rear scores were 97.96%, 97.85%, 98.73%, 96.27%, 95.89%. R2 scored 93.36%, 92.67%, 98.04%, 94.22%, 94.86%.
+
+Checked the GLB buffers and normals, all five locked views and two oblique views in the software rasterizer, and the nine unchanged generic vehicles. Live deployment and hardware WebGL remain untested.
