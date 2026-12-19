@@ -30,10 +30,23 @@ for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-
   const reflectance=1-wing*(.088+.035*band(rz,.52)),shine=frontPanel*band(rz-.4*rx,.37);
   shade*=reflectance;glow*=reflectance;
   er=-.062*glow+.028*shine;eg=-.024*glow-.01*base[1]*shade+.030*shine;eb=-.028*base[2]*shade+.032*shine;
+ }else if(model.signature&&isPaint){
+  const side=ss(.69,.908,Math.abs(pz)*2/W),lift=ss(.086,.481,py),coat=max(0,rx*light[0]+ry*light[1]+rz*light[2])**88;
+  const reflection=band(ry-.347-.097*rx,.079),fade=band(py/H-.396-.02*px+.057*ry,.112)*side,lamp=band(py/H-.574-.029*px+.05*ry,.021)*side*band(px,.995);
+  const sat=max(base[0],max(base[1],base[2]))-min(base[0],min(base[1],base[2])),pearl=(1-ss(.12,.61,sat))*ss(.43,.94,base[1]);
+  shade=(.476+.153*diff+.077*max(ny,0)+.235*sky+.079*bounce+.062*strip+.055*(1-nx))*(.716+.284*lift)*(1-.147*fade)*(1-.047*pearl);
+  glow=(.036*sky+.065*strip+.049*high+.033*bounce+.16*softbox+.21*coat+.086*fres+.058*reflection+.068*lamp)*(.60+.40*lift)*(1-.29*pearl);
+  if(ne<-.08){shade*=.29;glow*=.29}
+  er=-.09*glow;eg=-.049*glow;
  }else if(model.studio&&(isPaint||mat==='boxPanel')){
   const sill=ss(.055,.362,py),coat=max(0,rx*light[0]+ry*light[1]+rz*light[2])**78;
   shade=(.518+.146*diff+.087*max(ny,0)+.205*sky+.076*bounce+.058*strip+.046*(1-nx))*(.72+.28*sill);
   glow=(.026*sky+.058*strip+.042*high+.023*bounce+.131*softbox+.19*coat+.078*fres+.046*band(ry-.292-.08*rz,.052))*(.59+.41*sill);
+  if(model.rim){
+   const side=ss(.725,.955,Math.abs(pz)*2/W),wheel=min(Math.abs(px-model.ax[0]+L*.5),Math.abs(px-model.ax[1]+L*.5)),arch=Math.hypot(wheel,max(0,py-model.r));
+   shade*=1-side*(.161*band(py/H-.387-.015*px+.034*ry,.128)+.117*band(arch-model.r-.056,.037));
+   glow+=.045*side*band(py/H-.533-.012*px+.014*ry,.024)+.048*band(ry-.341-.075*rx,.148);
+  }
   if(mat==='boxPanel'){shade=.753+.105*diff+.102*sky+.052*py/H;glow*=.23}
   if(ne<-.08){shade*=.29;glow*=.29}
   er=-.06*glow;eg=-.039*glow;
@@ -58,6 +71,7 @@ for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-
   shade=.23+.44*sky;
   glow=.082*strip+.055*band(rx+.42,.26)*sky+.19*fres+.16*softbox+.035*high;
   er=.016*sky-.17*glow;eg=.036*sky-.09*glow;eb=.065*sky;
+  if(model.rim)glow+=.081*(.52+.48*sky);
   if(mat==='glass'){
    const a=.49+.15*fres,t=ss(1.08,1.425,py);
    if(ne<0){shade=glow=0;er=.025;eg=.036;eb=.06}

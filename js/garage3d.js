@@ -17,6 +17,10 @@ function defaultDistance(){
   return (model.make?7.45:6.05)*Math.max(L/4.7,H/1.85);
 }
 function freshOrbit(){
+  if(model.signature){
+    orbit={az:-.794,el:.212,distance:L*1.356,target:[-.067,H*.493,0]};
+    return
+  }
   if(model.studio){
     orbit={az:model.trailer?-.544:-.831,el:model.trailer?.164:.193,distance:defaultDistance(),target:[0,H*.5,0]};
     return
@@ -110,10 +114,20 @@ function turn(dx,dy,gesture){
 let software=null,loc={},meshes=[],floor=null,meshBuffer;const vs=`#version 300 es
 precision highp float;in vec3 aPos;in vec3 aNormal;uniform mat4 uVP;out vec3 p;out vec3 n;void main(){p=aPos;n=aNormal;gl_Position=uVP*vec4(p,1.);}`;
 const fs=`#version 300 es
-precision highp float;in vec3 p;in vec3 n;out vec4 outColor;uniform vec3 uColor;uniform vec3 uEye;uniform int uMode;uniform sampler2D uLeft,uRight,uTop,uFront,uRear;uniform vec3 uDims;
+precision highp float;in vec3 p;in vec3 n;out vec4 outColor;uniform vec3 uColor;uniform vec3 uEye;uniform int uMode;uniform sampler2D uLeft,uRight,uTop,uFront,uRear;uniform vec3 uDims;uniform vec3 uChassis;
 vec3 layer(vec3 base,sampler2D tex,vec2 uv,float weight){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return base;vec4 t=texture(tex,uv);return mix(base,t.rgb,t.a*weight);}
 float band(float t,float w){float v=t/w;return exp(-v*v);}
 void main(){if(uMode==2){float shade=exp(-pow(abs(p.x)/(uDims.x*.48),4.)-pow(abs(p.z)/(uDims.y*.48),4.))*.52;
+if(uChassis.z>0.){
+  float wheel=min(abs(p.x-uChassis.x),abs(p.x-uChassis.y));
+  float tire=abs(p.z)-uDims.y*.5+.142;
+  shade+=.69*band(wheel,.72*uChassis.z)*band(tire,.157)+.29*band(wheel,1.31*uChassis.z)*band(tire,.29);
+}
+if(abs(uDims.x-4.79)<.0001 || abs(uDims.x-5.057)<.0001 || abs(uDims.x-5.021)<.0001){
+  bool my=uDims.x<4.9, mx=uDims.x>5.04;
+  vec2 d=vec2(abs(p.x+(my?.061:mx?.058:.0695))-(my?1.445:mx?1.4825:1.48),abs(p.z)-(my?.818:mx?.854:.845));
+  shade+=.65*band(d.x,.24)*band(d.y,.182)+.27*band(d.x,.48)*band(d.y,.29);
+}
 if(abs(uDims.x-5.6829)<.0001){
   vec2 d=vec2(abs(p.x+.14565)-1.8175,abs(p.z)-.886);
   shade+=.63*band(d.x,.305)*band(d.y,.19)+.27*band(d.x,.6)*band(d.y,.34);
@@ -125,7 +139,7 @@ if(abs(uDims.x-4.695)<.0001||abs(uDims.x-4.72)<.0001){
 vec2 grid=abs(fract(p.xz*1.0-.5)-.5)/max(fwidth(p.xz),vec2(.001));float line=(1.-min(min(grid.x,grid.y),1.))*.12;outColor=vec4(mix(vec3(.38,.53,.45),vec3(.015,.025,.02),clamp(shade*2.,0.,1.)),clamp(shade+line*exp(-length(p.xz)*.16),0.,.72));return;}
 vec3 N=normalize(n),base=uColor;float L=uDims.x,W=uDims.y,H=uDims.z;float x=p.x/L+.5,z=p.z/W+.5,y=1.-p.y/H;
 if(uMode==17)base=layer(base,uTop,vec2(x,z),1.);
-if(uMode==1||uMode==5||uMode==16||uMode==18){base=layer(base,uLeft,vec2(x,y),smoothstep(.22,.66,N.z));base=layer(base,uRight,vec2(1.-x,y),smoothstep(.22,.66,-N.z));if(uMode!=18)base=layer(base,uFront,vec2(z,y),smoothstep(.30,.72,-N.x));if(uMode!=16||L<20.)base=layer(base,uRear,vec2(1.-z,y),smoothstep(.30,.72,N.x));base=layer(base,uTop,vec2(x,z),smoothstep(.24,.70,N.y));}
+if(uMode==1||uMode==5||uMode==16||uMode==18||uMode==19){base=layer(base,uLeft,vec2(x,y),smoothstep(.22,.66,N.z));base=layer(base,uRight,vec2(1.-x,y),smoothstep(.22,.66,-N.z));if(uMode!=18)base=layer(base,uFront,vec2(z,y),smoothstep(.30,.72,-N.x));if(uMode!=16||L<20.)base=layer(base,uRear,vec2(1.-z,y),smoothstep(.30,.72,N.x));base=layer(base,uTop,vec2(x,z),smoothstep(.24,.70,N.y));}
 vec3 light=normalize(vec3(-.55,1.,.65)),eye=normalize(uEye-p);float diff=max(dot(N,light),0.);float hemi=.48+.25*max(N.y,0.)+.10*max(-N.z,0.);float spec=pow(max(dot(reflect(-light,N),eye),0.),uMode==1?35.:19.);float rim=pow(1.-max(dot(N,eye),0.),3.)*.10;vec3 result=base*(hemi+diff*.27)+vec3(spec*.17+rim);
 
 if(uMode>=3){
@@ -136,12 +150,32 @@ if(uMode>=3){
   float softbox=band(R.y-.77,.16)*band(R.x+.40,.38);
   float bounce=band(R.y+.43,.22);
   float high=band(R.y-.19-.04*R.z,.068);
-  if(uMode==16||uMode==18){
+  if(uMode==19){
+    float side=smoothstep(.69,.908,abs(p.z)*2./W);
+    float paintLift=smoothstep(.086,.481,p.y);
+    float coat=pow(max(dot(R,light),0.),88.);
+    float reflection=band(R.y-.347-.097*R.x,.079);
+    float fade=band(p.y/H-.396-.02*p.x+.057*R.y,.112)*side;
+    float lamp=band(p.y/H-.574-.029*p.x+.05*R.y,.021)*side*band(p.x,.995);
+    float shade=(.476+.153*diff+.077*max(N.y,0.)+.235*sky+.079*bounce+.062*strip+.055*(1.-N.x))*(.716+.284*paintLift)*(1.-.147*fade);
+    float sat=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b));
+    float specular=(.036*sky+.065*strip+.049*high+.033*bounce+.16*softbox+.21*coat+.086*fres+.058*reflection+.068*lamp)*(.60+.40*paintLift);
+    float pearl=(1.-smoothstep(.12,.61,sat))*smoothstep(.43,.94,base.g);
+    result=base*shade*(1.-.047*pearl)+vec3(.91,.951,1.)*specular*(1.-.29*pearl);
+    if(dot(N,eye)<-.08)result*=.29;
+  }else if(uMode==16||uMode==18){
     float sill=smoothstep(.055,.362,p.y);
     float lineGlow=band(R.y-.292-.08*R.z,.052);
     float coat=pow(max(dot(R,light),0.),78.);
     float tone=(.518+.146*diff+.087*max(N.y,0.)+.205*sky+.076*bounce+.058*strip+.046*(1.-N.x))*(.72+.28*sill);
     float edge=(.026*sky+.058*strip+.042*high+.023*bounce+.131*softbox+.19*coat+.078*fres+.046*lineGlow)*(.59+.41*sill);
+    if(uChassis.z>0.){
+      float side=smoothstep(.725,.955,abs(p.z)*2./W);
+      float wheel=min(abs(p.x-uChassis.x),abs(p.x-uChassis.y));
+      float arch=length(vec2(wheel,max(0.,p.y-uChassis.z)));
+      tone*=1.-side*(.161*band(p.y/H-.387-.015*p.x+.034*R.y,.128)+.117*band(arch-uChassis.z-.056,.037));
+      edge+=.045*side*band(p.y/H-.533-.012*p.x+.014*R.y,.024)+.048*band(R.y-.341-.075*R.x,.148);
+    }
     if(uMode==18){tone=.753+.105*diff+.102*sky+.052*p.y/H;edge*=.23;}
     result=base*tone+vec3(.94,.961,1.)*edge;
     if(dot(N,eye)<-.08)result*=.29;
@@ -209,6 +243,7 @@ if(uMode>=3){
     float pane=band(R.x+.42,.26)*sky;
     result=base*(.23+.44*sky)+vec3(.016,.036,.065)*sky+
       vec3(.83,.91,1.)*(.082*strip+.055*pane+.19*fres+.16*softbox+.035*high);
+    if(uChassis.z>0.)result+=vec3(.076,.087,.082)*(.52+.48*sky)+vec3(.052)*softbox;
     if(uMode==6)result+=vec3(.012,.058,.099)*smoothstep(1.27,1.46,p.y);
     if(uMode==3){
       // Pre-weight the tint so the editor can blend in the cabin while keeping the car opaque to hit testing.
@@ -236,7 +271,7 @@ if(uMode>=3){
 outColor=vec4(clamp(result,0.,1.),1.);
 }`;
 function shader(t,s){let a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}let prog;if(gl){try{prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog)}catch(e){console.error(e);$('gl-error').hidden=false;return}
-for(let x of ['uVP','uEye','uColor','uMode','uDims','uLeft','uRight','uTop','uFront','uRear'])loc[x]=gl.getUniformLocation(prog,x);const posLoc=gl.getAttribLocation(prog,'aPos'),normLoc=gl.getAttribLocation(prog,'aNormal');meshBuffer=function(m){let vao=gl.createVertexArray(),buffers=[];gl.bindVertexArray(vao);for(let [a,b] of [[posLoc,m.positions],[normLoc,m.normals]]){let buf=gl.createBuffer();buffers.push(buf);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STATIC_DRAW);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)}return {vao,buffers,n:m.positions.length/3}};meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));floor=meshBuffer({positions:[-12,0,-12,12,0,-12,12,0,12,-12,0,-12,12,0,12,-12,0,12],normals:Array(6).fill([0,1,0]).flat()});gl.uniform3f(loc.uDims,L,W,H);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);}
+for(let x of ['uVP','uEye','uChassis','uColor','uMode','uDims','uLeft','uRight','uTop','uFront','uRear'])loc[x]=gl.getUniformLocation(prog,x);const posLoc=gl.getAttribLocation(prog,'aPos'),normLoc=gl.getAttribLocation(prog,'aNormal');meshBuffer=function(m){let vao=gl.createVertexArray(),buffers=[];gl.bindVertexArray(vao);for(let [a,b] of [[posLoc,m.positions],[normLoc,m.normals]]){let buf=gl.createBuffer();buffers.push(buf);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STATIC_DRAW);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)}return {vao,buffers,n:m.positions.length/3}};meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));floor=meshBuffer({positions:[-12,0,-12,12,0,-12,12,0,12,-12,0,-12,12,0,12,-12,0,12],normals:Array(6).fill([0,1,0]).flat()});gl.uniform3f(loc.uDims,L,W,H);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);}
 const textureCap=(gl?Math.min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048):3072);
 for(let i=0;i<V.length;i++){let v=V[i],d=domain(v),c=document.createElement('canvas');c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));let tex=null;if(gl){tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,c.width,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(loc['u'+v[0].toUpperCase()+v.slice(1)],i);}textureMaps[v]={c,ctx:c.getContext('2d',{willReadFrequently:!gl}),tex,i}}
 if(!gl){try{software=GX3DSoftware.createSoftware(C,model);document.querySelector('.live-dot').textContent='● SOFTWARE 3D';}catch(e){console.error(e);$('gl-error').hidden=false;return}}
@@ -250,7 +285,7 @@ function updateVehicleUI(){let s=model;
    info.textContent=s.trailer?'53 ft box · Use either side or the rear for trailer artwork.':'Sleeper tractor · Add a 53 ft box trailer.'+((state.parked||[]).length?' Trailer artwork saved.':'');
  }else if(s.body==='wagon'){
    button.textContent=s.hatch?'Switch to wagon':'Switch to hatchback';
-   info.textContent=s.hatch?'Compact hatchback · Short rear overhang':'Sport wagon · Extended roof and rails';
+   info.textContent=s.hatch?'Compact hatchback · Short rear overhang':'Five-door wagon · Extended roof and rails';
  }
 $('body3').value=s.id;$('vehicle-name3').textContent=s.name;$('vehicle-dim3').textContent=`${s.make?'Independent model-specific reference · ':''}${s.length.toFixed(2)} m long · ${s.width.toFixed(2)} m wide · ${s.height.toFixed(2)} m high · illustrative`;$('hood-note3').textContent=s.hoodDepth<.762?'Short hood: fixed 30 in artwork may extend beyond the paintable hood. Preview only; verify fitment.':'30 in fixed-size engine decal · centered on hood.';}
 function asset(a){return a.kind==='upload'?a.src:product(a)?.asset}function imgFor(src){if(!src)return null;if(cache.has(src))return cache.get(src);let im=new Image();let promise=new Promise(resolve=>{im.onload=()=>{dirty=true;refresh(false);resolve(true)};im.onerror=()=>{textureError=true;status('An artwork image could not be loaded.');resolve(false)}});cache.set(src,{im,promise});im.src=src;return cache.get(src)}function imageAspect(a){if(a.kind==='text')return Math.max(1.7,Math.min(16,(a.text||'TEXT').length*.63));if(fixed(a))return 1;let im=imgFor(asset(a))?.im;return im?.naturalWidth?im.naturalWidth/im.naturalHeight:1}
@@ -268,13 +303,14 @@ function drawGL(cameraData,width,height,ground){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(loc.uVP,false,cameraData.vp);
   gl.uniform3fv(loc.uEye,cameraData.eye);
+  gl.uniform3fv(loc.uChassis,model.rim?[model.ax[0]-L*.5,model.ax[1]-L*.5,model.r]:[0,0,0]);
   if(ground){
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);gl.uniform1i(loc.uMode,2);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);
     gl.depthMask(true);gl.disable(gl.BLEND);
   }
   for(const a of meshes){
-    const mode=model.studio&&a.m==='paint'?16:(finish[a.m]||0);
+    const mode=model.studio&&a.m==='paint'?(model.signature?19:16):(finish[a.m]||0);
     gl.uniform1i(loc.uMode,mode);
     if(mode===3){
       gl.enable(gl.BLEND);
@@ -359,6 +395,30 @@ function layerName(a){return a.kind==='text'?a.text:a.kind==='upload'?a.name:pro
 // Put free artwork on a visible panel when a projection is first selected.
 // Fixed-size engine products always use the model's dedicated hood anchor.
 function panelCenter(v){
+  if(model.signature){
+    if(v==='front')return {u:.5,v:1-({ 'model-y':.562,'model-x':.637,'model-s':.478 }[model.key])/H};
+    if(v==='rear')return {u:.5,v:1-({ 'model-y':.602,'model-x':.562,'model-s':.401 }[model.key])/H};
+    if(v==='left'||v==='right'){
+      const at=model.key==='model-y'?2.016:model.key==='model-x'?2.118:2.166;
+      return {u:v==='right'?1-at/L:at/L,v:.568};
+    }
+  }
+  if(model.rim){
+    if(v==='left'||v==='right'){
+      const at=model.cargo?3.232:model.pickup?2.024:model.key==='supercar'?2.134:
+        (model.ax[0]+model.r+.099+model.door)*.5;
+      const level=model.cargo?1.779:model.pickup?.789:model.key==='supercar'?.505:model.g+.282*H;
+      return {u:v==='right'?1-at/L:at/L,v:1-level/H}
+    }
+    if(v==='front'){
+      const nose=model.pickup?.581:model.cargo?.578:model.key==='suv'?.511:model.key==='supercar'?.345:model.key==='minivan'?.422:.381;
+      return {u:.5,v:1-nose/H}
+    }
+    if(v==='rear'){
+      const rear=model.pickup?.864:model.cargo?1.73:model.key==='supercar'?.428:model.key==='suv'?.345:.328;
+      return {u:.5,v:1-rear/H}
+    }
+  }
   if(model.studio){
     if(v==='top')return {u:model.hood[0]/L+.5,v:.5};
     if(v==='left'||v==='right'){
@@ -554,9 +614,10 @@ function pngBlob(){let canvas=document.createElement('canvas');canvas.width=C.wi
 // Standard uncompressed ZIP, no external library. CRC32 for each file.
 const crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});function crc(b){let c=0xffffffff;for(let x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0}async function zip(files){let blocks=[],central=[],offset=0,enc=new TextEncoder();for(let [name,blob] of files){let n=enc.encode(name),b=new Uint8Array(await blob.arrayBuffer()),sum=crc(b),h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);h.set(n,30);blocks.push(h,b);let d=new Uint8Array(46+n.length),q=new DataView(d.buffer);q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint32(16,sum,true);q.setUint32(20,b.length,true);q.setUint32(24,b.length,true);q.setUint16(28,n.length,true);q.setUint32(42,offset,true);d.set(n,46);central.push(d);offset+=h.length+b.length}let size=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...blocks,...central,end],{type:'application/zip'})}
 async function exportBuild(all){if(exporting)return;exporting=true;let old={view,snapZoom,snapPan:[...snapPan]},buttons=[...document.querySelectorAll('button,input,select')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{status('Preparing artwork and export…');await readyImages();if(!all)download(await pngBlob(),'greenxauto-3d-'+view+'.png');else{let files=[['build.json',buildBlob()]];for(let v of V){view=v;snapZoom=1;snapPan=[0,0];render();files.push([v+'.png',await pngBlob()])}download(await zip(files),'greenxauto-3d-build.zip')}status(all?'Exported build JSON and five views.':'PNG downloaded.')}catch(e){status(e.message)}finally{view=old.view;snapZoom=old.snapZoom;snapPan=old.snapPan;buttons.forEach((b,i)=>b.disabled=disabled[i]);exporting=false;refresh(false)}}$('png3').onclick=()=>exportBuild(false);$('bundle3').onclick=()=>exportBuild(true);
-// Existing builds keep their model ID. Shared links can open either Tesla directly.
+// Existing builds keep their model ID. Shared links can open individual models directly.
 const startVehicle=typeof location!=='undefined'?new URLSearchParams(location.search).get('vehicle'):'';
-const startSpec=specs.find(s=>s.key&&s.key===startVehicle);
+const startKey=({'y':'model-y','juniper':'model-y','modely':'model-y','x':'model-x','modelx':'model-x','s':'model-s','models':'model-s'})[startVehicle]||startVehicle;
+const startSpec=specs.find(s=>s.key&&s.key===startKey);
 if(startSpec)state.model=startSpec.id;
 if(startVehicle==='hatch'||startVehicle==='hatchback'){state.model='generic-wagon-v1';state.hatch=true}
 if(startVehicle==='trailer'){state.model='generic-semi-v1';state.trailer=true}
