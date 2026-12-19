@@ -3,6 +3,7 @@
 function render(cam,paint,view){let scale=Math.min(1,800/canvas.width,600/canvas.height),width=Math.max(1,Math.round(canvas.width*scale)),height=Math.max(1,Math.round(canvas.height*scale));if(buf.width!==width||buf.height!==height){buf.width=width;buf.height=height}let im=out.createImageData(width,height),pix=im.data,depth=new Float32Array(width*height);depth.fill(Infinity);let m=cam.vp,eye=cam.eye;
 function project(x,y,z){let w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=.05)return null;let iw=1/w;return [(m[0]*x+m[4]*y+m[8]*z+m[12])*iw*width*.5+width*.5,(.5-(m[1]*x+m[5]*y+m[9]*z+m[13])*iw*.5)*height,(m[2]*x+m[6]*y+m[10]*z+m[14])*iw,iw]}
 function sample(v,u,t,weight,c){let tex=textures[v];if(!tex||weight<=0||u<0||t<0||u>1||t>1)return;let i=(Math.min(tex.height-1,Math.floor(t*tex.height))*tex.width+Math.min(tex.width-1,Math.floor(u*tex.width)))*4,a=tex.data[i+3]/255*weight;if(a===0)return;let b=1-a;c[0]=c[0]*b+tex.data[i]/255*a;c[1]=c[1]*b+tex.data[i+1]/255*a;c[2]=c[2]*b+tex.data[i+2]/255*a}
+const axleOffset=model.id==='tesla-model3-2024-highland-v1'?.0545:.0685;
 const band=(x,w)=>Math.exp(-(x/w)*(x/w));
 const light=[-.419,.761,.495],base=[0,0,0];for(let [mat,mesh] of Object.entries(model.meshes)){let p=mesh.positions,n=mesh.normals,mc=mat==='paint'?paint:model.materials[mat],isPaint=mat==='paint';for(let i=0;i<p.length;i+=9){let A=project(p[i],p[i+1],p[i+2]),B=project(p[i+3],p[i+4],p[i+5]),C=project(p[i+6],p[i+7],p[i+8]);if(!A||!B||!C)continue;let ax=A[0],ay=A[1],bx=B[0],by=B[1],cx=C[0],cy=C[1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<.00001)continue;let x0=max(0,Math.floor(min(ax,min(bx,cx)))),x1=min(width-1,Math.ceil(max(ax,max(bx,cx)))),y0=max(0,Math.floor(min(ay,min(by,cy)))),y1=min(height-1,Math.ceil(max(ay,max(by,cy))));let inv=1/den,du=(by-cy)*inv,dv=(cy-ay)*inv;
 for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-ay)*(x0+.5-cx)+(ax-cx)*(y+.5-cy))*inv;for(let x=x0;x<=x1;x++,a+=du,b+=dv){let c=1-a-b;if(a<-.00001||b<-.00001||c<-.00001)continue;let index=y*width+x,z=a*A[2]+b*B[2]+c*C[2];if(z>=depth[index])continue;depth[index]=z;let f=a*A[3],g=b*B[3],h=c*C[3],sum=1/(f+g+h);f*=sum;g*=sum;h*=sum;let px=p[i]*f+p[i+3]*g+p[i+6]*h,py=p[i+1]*f+p[i+4]*g+p[i+7]*h,pz=p[i+2]*f+p[i+5]*g+p[i+8]*h,nx=n[i]*f+n[i+3]*g+n[i+6]*h,ny=n[i+1]*f+n[i+4]*g+n[i+7]*h,nz=n[i+2]*f+n[i+5]*g+n[i+8]*h,nn=1/(Math.hypot(nx,ny,nz)||1);nx*=nn;ny*=nn;nz*=nn;base[0]=mc[0];base[1]=mc[1];base[2]=mc[2];if(isPaint){let u=px/L+.5,t=1-py/H,s=pz/W+.5;sample('left',u,t,ss(.22,.66,nz),base);sample('right',1-u,t,ss(.22,.66,-nz),base);sample('front',s,t,ss(.30,.72,-nx),base);sample('rear',1-s,t,ss(.30,.72,nx),base);sample('top',u,s,ss(.24,.70,ny),base)}let nd=nx*light[0]+ny*light[1]+nz*light[2],ex=eye[0]-px,ey=eye[1]-py,ez=eye[2]-pz,ee=1/(Math.hypot(ex,ey,ez)||1);ex*=ee;ey*=ee;ez*=ee;let spec=Math.pow(max(0,(2*nd*nx-light[0])*ex+(2*nd*ny-light[1])*ey+(2*nd*nz-light[2])*ez),isPaint?35:19)*.17,rim=Math.pow(1-max(0,nx*ex+ny*ey+nz*ez),3)*.10,shade=.48+.25*max(ny,0)+.10*max(-nz,0)+max(nd,0)*.27;let glow=spec+rim,er=0,eg=0,eb=0;if(model.make){
@@ -17,7 +18,7 @@ for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-
   shade=min(shade,top)+max(0,shade-top)*(.45+.21*neutral);
   glow=(.025*sky+.062*strip+.063*high+.029*bounce+.14*softbox+.17*coat+.089*fres)*(.52+.48*sill)*(1-.38*neutral*bright);
   const side=Math.abs(pz),shadow=band(px+.731+.12*(py-.84),.081)*band(py-.858,.15)*ss(.84,.91,side),
-   arch=Math.hypot(Math.abs(px+.0685)-1.4375,min(0,.3353-py)),
+   arch=Math.hypot(Math.abs(px+axleOffset)-1.4375,min(0,.3353-py)),
    panel=ss(.855,.906,side)*ss(-1.14,-.79,px)*(1-ss(.71,1.11,px)),
    curve=.52+.041*px-.108*px*px+.072*ry;
   let ao=(1-.14*shadow-.13*band(arch-.375,.032)*ss(.85,.898,side))*(1-panel*(.184-.06*neutral)*band(py-curve,.189));
@@ -39,16 +40,20 @@ for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-
   }else{
    const t=ss(1.27,1.46,py);er+=.012*t;eg+=.058*t;eb+=.099*t;
   }
- }else if(mat==='tail'||mat==='brightRed'||mat==='reflector'){
+ }else if(mat==='led'){
+  shade=.926+.055*sky;glow=.056*strip+.044*fres;
+ }else if(mat==='anodized'){
+  shade=.46+.55*sky+.10*diff;glow=.023*strip+.034*high+.033*fres+.127*softbox;
+ }else if(mat==='tail'||mat==='garnet'||mat==='brightRed'||mat==='reflector'){
   shade=.55+.26*sky+.12*diff+.07*bounce;glow=.07*strip+.06*high+.11*softbox+.052*fres;
  }else if(mat==='rubber'){
   shade=.59+.68*sky+.37*diff;glow=.045*strip+.026*bounce+.052*fres;
  }else if(mat==='interior'||mat==='seat'){
   shade=.42+.33*max(ny,0)+.35*diff;glow=.024*fres;
- }else if(mat==='optic'){
+ }else if(mat==='optic'||mat==='matrix'){
   shade=.29+.71*sky+.21*bounce;glow=.1*high+.17*strip+.22*softbox+.13*fres;
- }else if(mat==='cut'||mat==='rim'||mat==='chrome'||mat==='alloy'||mat==='headlamp'||mat==='satin'){
-  const rimPart=mat==='cut'||mat==='rim',power=rimPart||mat==='satin'?1:.83;
+ }else if(mat==='cut'||mat==='rim'||mat==='chrome'||mat==='alloy'||mat==='headlamp'||mat==='satin'||mat==='vane'){
+  const rimPart=mat==='cut'||mat==='rim',power=rimPart||mat==='satin'||mat==='vane'?1:.83;
   shade=power*((rimPart ? .32:.42)+.58*sky+.21*diff+.24*bounce+(mat==='cut' ? .04:0));
   glow=power*(.17*strip+.18*high+.2*softbox+.08*fres+.13*spec/.17);
  }

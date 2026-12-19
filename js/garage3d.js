@@ -16,6 +16,10 @@ function defaultDistance(){
   return (model.make?7.45:6.05)*Math.max(L/4.7,H/1.85);
 }
 function freshOrbit(){
+  if(model.id==='tesla-model3-2024-highland-v1'){
+    orbit={az:-.872,el:.178,distance:6.53,target:[0,H*.50,0]};
+    return;
+  }
   orbit={az:model.make?-.96:-.91,el:model.make?.31:.39,distance:defaultDistance(),target:[0,H*(model.make?.50:.467),0]};
 }
 function setView(v){
@@ -101,8 +105,8 @@ precision highp float;in vec3 p;in vec3 n;out vec4 outColor;uniform vec3 uColor;
 vec3 layer(vec3 base,sampler2D tex,vec2 uv,float weight){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return base;vec4 t=texture(tex,uv);return mix(base,t.rgb,t.a*weight);}
 float band(float t,float w){float v=t/w;return exp(-v*v);}
 void main(){if(uMode==2){float shade=exp(-pow(abs(p.x)/(uDims.x*.48),4.)-pow(abs(p.z)/(uDims.y*.48),4.))*.52;
-if(abs(uDims.x-4.695)<.0001){
-  vec2 delta=vec2(abs(p.x+.0685)-1.4375,abs(p.z)-.79);
+if(abs(uDims.x-4.695)<.0001||abs(uDims.x-4.72)<.0001){
+  vec2 delta=vec2(abs(p.x+(abs(uDims.x-4.72)<.0001?.0545:.0685))-1.4375,abs(p.z)-(abs(uDims.x-4.72)<.0001?.792:.79));
   shade+=.48*band(delta.x,.285)*band(delta.y,.18)+.23*band(delta.x,.5)*band(delta.y,.25);
 }
 vec2 grid=abs(fract(p.xz*1.0-.5)-.5)/max(fwidth(p.xz),vec2(.001));float line=(1.-min(min(grid.x,grid.y),1.))*.12;outColor=vec4(mix(vec3(.38,.53,.45),vec3(.015,.025,.02),clamp(shade*2.,0.,1.)),clamp(shade+line*exp(-length(p.xz)*.16),0.,.72));return;}
@@ -130,7 +134,7 @@ if(uMode>=3){
     result=base*lightness+vec3(.94,.97,1.)*reflections*(.52+.48*sill)*(1.-.38*neutral*bright);
     // Soft contact immediately below the swept mirror and in both wheel wells.
     float shadow=band((p.x+ .731) + .12*(p.y-.84),.081)*band(p.y-.858,.15)*smoothstep(.84,.91,abs(p.z));
-    float arch=length(vec2(abs(p.x+.0685)-1.4375,min(0.,.3353-p.y)));
+    float arch=length(vec2(abs(p.x+(abs(uDims.x-4.72)<.0001?.0545:.0685))-1.4375,min(0.,.3353-p.y)));
     result*=1.-.14*shadow-.13*band(arch-.375,.032)*smoothstep(.85,.898,abs(p.z));
     // A soft horizon reflection runs over the concave door skin.
     float panel=smoothstep(.855,.906,abs(p.z))*smoothstep(-1.14,-.79,p.x)*(1.-smoothstep(.71,1.11,p.x));
@@ -150,6 +154,10 @@ if(uMode>=3){
       // Pre-weight the tint so the editor can blend in the cabin while keeping the car opaque to hit testing.
       result=dot(N,eye)<0.?vec3(.025,.036,.06):result*(.49+.15*fres)+vec3(.014,.046,.085)*smoothstep(1.08,1.425,p.y);
     }
+  }else if(uMode==14){
+    result=base*(.926+.055*sky)+vec3(.056*strip+.044*fres);
+  }else if(uMode==15){
+    result=base*(.46+.55*sky+.10*diff)+vec3(.023*strip+.034*high+.033*fres+.127*softbox);
   }else if(uMode==7){
     result=base*(.55+.26*sky+.12*diff+.07*bounce)+vec3(.07*strip+.06*high+.11*softbox+.052*fres);
   }else if(uMode==8){
@@ -182,7 +190,7 @@ function selection(){overlay.clearRect(0,0,O.width,O.height);let a=active();if(v
 // Draw the same VAOs twice in a single WebGL context. Capture the small pass into
 // the corner button before the full pass so exports always contain only the car.
 // The dedicated sedan draws its glazing last over the solid cabin.
-const finish={glass:3,chrome:4,alloy:4,headlamp:4,paint:5,roof:6,tail:7,brightRed:7,reflector:7,rubber:8,interior:9,seat:9,optic:10,satin:11,cut:12,rim:13};
+const finish={glass:3,chrome:4,alloy:4,headlamp:4,paint:5,roof:6,tail:7,brightRed:7,reflector:7,rubber:8,interior:9,seat:9,optic:10,satin:11,cut:12,rim:13,matrix:10,led:14,garnet:7,anodized:15,vane:11};
 function drawGL(cameraData,width,height,ground){
   gl.viewport(0,0,width,height);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -402,5 +410,9 @@ function pngBlob(){let canvas=document.createElement('canvas');canvas.width=C.wi
 // Standard uncompressed ZIP, no external library. CRC32 for each file.
 const crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});function crc(b){let c=0xffffffff;for(let x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0}async function zip(files){let blocks=[],central=[],offset=0,enc=new TextEncoder();for(let [name,blob] of files){let n=enc.encode(name),b=new Uint8Array(await blob.arrayBuffer()),sum=crc(b),h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);h.set(n,30);blocks.push(h,b);let d=new Uint8Array(46+n.length),q=new DataView(d.buffer);q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint32(16,sum,true);q.setUint32(20,b.length,true);q.setUint32(24,b.length,true);q.setUint16(28,n.length,true);q.setUint32(42,offset,true);d.set(n,46);central.push(d);offset+=h.length+b.length}let size=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...blocks,...central,end],{type:'application/zip'})}
 async function exportBuild(all){if(exporting)return;exporting=true;let old={view,snapZoom,snapPan:[...snapPan]},buttons=[...document.querySelectorAll('button,input,select')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{status('Preparing artwork and export…');await readyImages();if(!all)download(await pngBlob(),'greenxauto-3d-'+view+'.png');else{let files=[['build.json',buildBlob()]];for(let v of V){view=v;snapZoom=1;snapPan=[0,0];render();files.push([v+'.png',await pngBlob()])}download(await zip(files),'greenxauto-3d-build.zip')}status(all?'Exported build JSON and five views.':'PNG downloaded.')}catch(e){status(e.message)}finally{view=old.view;snapZoom=old.snapZoom;snapPan=old.snapPan;buttons.forEach((b,i)=>b.disabled=disabled[i]);exporting=false;refresh(false)}}$('png3').onclick=()=>exportBuild(false);$('bundle3').onclick=()=>exportBuild(true);
+// Existing builds keep their model ID. Shared links can open either Tesla directly.
+const startVehicle=typeof location!=='undefined'?new URLSearchParams(location.search).get('vehicle'):'';
+if(startVehicle==='highland')state.model='tesla-model3-2024-highland-v1';
+if(startVehicle==='original')state.model='tesla-model3-2017-2023-v1';
 refresh();setView('orbit');
 })();
