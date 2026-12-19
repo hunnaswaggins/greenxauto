@@ -1,0 +1,86 @@
+// Node 22.13+ local integration tests. No network, email or payment account.
+import {DatabaseSync} from 'node:sqlite';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import worker from '../server/worker.mjs';
+import fleet from '../server/models.generated.mjs';
+import catalog from '../server/catalog.generated.mjs';
+const db=new DatabaseSync(':memory:');
+for(const f of ['schema','stripe-migration','receipt-migration'])db.exec(readFileSync(new URL('../server/'+f+'.sql',import.meta.url),'utf8'));
+const sql={
+  prepare(s){const st=db.prepare(s);let args=[];return {
+    bind(...v){args=v;return this},async first(){return st.get(...args)||null},
+    async run(){return {meta:st.run(...args)}},async all(){return {results:st.all(...args)}}}},
+  batch(stmts){return Promise.all(stmts.map(s=>s.run()))}
+};
+const env={ORDERS:sql,ADMIN_TOKEN:'local-test-only-'.repeat(3),STRIPE_SECRET_KEY:'sk_test_mock',STRIPE_WEBHOOK_SECRET:'whsec_mock'};
+const origin='https://preview.invalid',sent=[],tasks=[],sessions=new Map();
+globalThis.fetch=async(url,opts)=>{
+  assert(url.startsWith('https://api.stripe.com/v1/checkout/sessions'));
+  if(opts.method==='GET')return Response.json(sessions.get(url.split('/').at(-1)));
+  const data=new URLSearchParams(opts.body),id='cs_test_local'+sent.length;
+  sent.push(data);
+  const ref=data.get('client_reference_id');
+  const mock={id,metadata:{gx_order_id:ref},client_reference_id:ref,livemode:false,mode:'payment',status:'open',currency:'usd',
+    url:'https://checkout.stripe.com/testing/'+id,amount_total:Number(data.get('line_items[0][quantity]'))*Number(data.get('line_items[0][price_data][unit_amount]'))};
+  sessions.set(id,mock);
+  return Response.json(mock)
+};
+async function api(route,body,code=200){
+  const resp=await worker.fetch(new Request(origin+'/api/'+route,{method:body?'POST':'GET',headers:{origin,'content-type':'application/json'},body:body?JSON.stringify(body):undefined}),env,{waitUntil(p){tasks.push(p)}});
+  const j=await resp.json();await Promise.all(tasks.splice(0));
+  assert.equal(resp.status,code,route+' · '+(j.error||JSON.stringify(j).slice(0,140)));
+  return j
+}
+const customer={name:'Preview QA',email:'preview@example.invalid',consent:true};
+const product=catalog.find(p=>p.id==='advanced-fake-engines-v12'),stripe=catalog.find(p=>p.id==='advanced-stripes-apex-side-sweep');
+const id=product.id,views=['top','front','rear','left','right'];
+const layer={id:'design1',kind:'catalog',productId:id,view:'top',u:fleet.offered['generic-sedan-v1:'].hood[0],v:.5,width:30,rotation:90,tint:'#34ae29',manual:false,flip:false,opacity:100};
+const base={format:'gx3d-build',version:1,model:'generic-sedan-v1',paint:'#eeeeee',layers:[layer,{...layer,id:'stripe',view:'left',productId:stripe.id}]};
+const previews=Object.fromEntries(views.map(v=>[v,'data:image/jpeg;base64,/9j/2Q==']));
+const cart=process.argv[2]?JSON.parse(readFileSync(process.argv[2],'utf8')):{standalone:{[id]:1},build:{profile:{format:'gx-build-package',version:1,build:base,previews},lines:[]}};
+const order=()=>({...structuredClone(cart),requestId:crypto.randomUUID(),customer});
+const status=await api('orders/status');
+assert(status.ready&&status.receiptReady&&status.stripeReady&&status.build3d);
+const paid=order();paid.build.lines=[{productId:id,price:0,quantity:199,layerId:'design1',widthIn:1}];
+await api('orders',paid,400);
+const result=await api('stripe/checkout',paid);
+assert.equal(sent[0].get('line_items[0][quantity]'),'1');
+assert.equal(sent[0].get('line_items[0][price_data][unit_amount]'),String(product.price*100));
+assert.equal(sent[0].get('line_items[1][quantity]'),null);
+assert.equal((await api('stripe/checkout',paid)).url,result.url);
+assert.equal(sent.length,1);
+const session=sessions.get('cs_test_local0');
+session.status='complete';session.payment_status='paid';
+const receipt=data=>api('orders/receipt',Object.fromEntries(new URLSearchParams(new URL(data).hash.slice(1))));
+const success=await receipt(sent[0].get('success_url'));
+assert.equal(success.paid,true);assert.equal(success.totalCents,product.price*100);
+assert.equal(success.profile.build.model,paid.build.profile.build.model);
+assert.deepEqual(success.profile.previews,paid.build.profile.previews);
+assert.equal(success.lines.find(x=>x.productId===id).widthIn,30);
+assert.equal((await receipt(sent[0].get('success_url'))).id,paid.requestId);
+const extra=order();extra.standalone[id]=3;await api('stripe/checkout',extra);assert.equal(sent[1].get('line_items[0][quantity]'),'3');
+const doubled=order(),both=doubled.build.profile.build.layers;both.push({...both[0],id:'second'});await api('stripe/checkout',doubled);
+assert.equal(sent[2].get('line_items[0][quantity]'),'2');
+for(const action of [
+  (b,a)=>a.width=31,(b,a)=>a.u=-1,(b,a)=>a.view='left',(b,a)=>a.u=.8,(b,a)=>a.productId='nonexistent',
+  b=>b.model='unknown',b=>b.layers.push(b.layers[0]),b=>b.parked=[b.layers[0]],(b,a,p)=>delete p.previews.rear,
+  (b,a)=>a.opacity=101,(b,a)=>a.kind='text',(b,a)=>a.rotation=361,(b,a)=>a.manual='yes'
+]){
+  const invalid=order(),p=invalid.build.profile,b=p.build;
+  action(b,b.layers[0],p);await api('stripe/checkout',invalid,400);
+}
+const free=order();free.standalone={};const art=free.build.profile.build;
+art.layers=art.layers.filter(a=>a.productId!==id);
+const {productId,...shape}=layer;
+art.layers.push({...shape,id:'upload',kind:'upload',name:'Logo',src:'data:image/png;base64,iVBORw0KGgo='},
+ {...shape,id:'text',kind:'text',text:'PREVIEW'});
+const placed=await api('orders',free,201);assert((await api('orders',free)).duplicate);
+const saved=await receipt(placed.receiptUrl);assert.equal(saved.totalCents,0);assert.equal(saved.profile.build.layers.at(-1).text,'PREVIEW');
+assert.equal(saved.profile.build.layers.at(-2).src,art.layers.at(-2).src);
+const legacy=order();legacy.standalone={};legacy.build.profile.build={version:2,paint:'#111111',vehicle:'sedan',vehicleChoice:'generic/sedan',view:'left',layouts:Object.fromEntries(views.map(v=>[v,[]]))};
+legacy.build.profile.build.layouts.left.push({id:'legacy',productId:stripe.id,x:450,y:275,size:130,angle:0,opacity:100,tint:'#ff0044',flip:false});
+const old=await api('orders',legacy,201);assert.equal((await receipt(old.receiptUrl)).profile.build.version,2);
+assert.equal((await api('orders',{...order(),build:null,standalone:{[stripe.id]:2}},201)).totalCents,0);
+console.log('PASS · 3D and 2D orders, five previews, editable art, catalog-only, deduplication, server prices, quantities, invalid submissions, simulated Stripe and receipts.');
+db.close();

@@ -6,7 +6,11 @@ function add(p){if(ids.has(p.id))throw Error('Duplicate product ID: '+p.id);ids.
 for(const example of base){add(example);if(example.legacy||example.category==='Combos')continue;const dir=path.dirname(example.asset),abs=path.join(root,dir);for(const entry of fs.readdirSync(abs,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){if(!entry.isFile()||!supported.test(entry.name)||entry.name==='example.svg')continue;const stem=entry.name.replace(supported,'');const name=stem.replace(/[-_]+/g,' ').trim();const slug=stem.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(!slug)throw Error('Name the design with letters or digits: '+entry.name);const metaPath=path.join(abs,stem+'.json');const meta=fs.existsSync(metaPath)?JSON.parse(fs.readFileSync(metaPath,'utf8')):{};const physical=meta.physicalProduct===true;const price=physical?meta.price:0;const fixedSizeIn=physical?meta.fixedSizeIn:null;if(physical&&(!Number.isFinite(price)||price<=0||!Number.isInteger(price*100)||!Number.isFinite(fixedSizeIn)||fixedSizeIn<=0||fixedSizeIn>120))throw Error('Invalid physical product metadata for '+entry.name);const estimatedValue=physical?price:(meta.estimatedValue??meta.price??null);if(estimatedValue!==null&&(typeof estimatedValue!=='number'||!Number.isFinite(estimatedValue)||estimatedValue<0))throw Error('Invalid estimated value for '+entry.name);add({...example,id:example.id+'-'+slug,name:typeof meta.name==='string'?meta.name:name,price,physicalProduct:physical,fixedSizeIn,placeholder:false,description:typeof meta.description==='string'?meta.description:'Explore this design in Simulated Build. Physical product specifications and ordering are not available yet.',estimatedValue,asset:dir+'/'+entry.name,tintable:meta.tintable===true,demo:!physical,preferredView:['left','right','front','rear','top'].includes(meta.preferredView)?meta.preferredView:example.preferredView})}}
 for(const p of products)if(p.placeholder&&products.some(x=>x.collection===p.collection&&x.category===p.category&&x.physicalProduct))p.legacy=true;
 fs.rmSync(dist,{recursive:true,force:true});function copy(rel){const target=path.join(dist,rel);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,rel),target)}
-for(const f of ['favicon.ico','order-success.html','js/order-success.js','css/receipt.css','css/nav-polish.css','cart.html','orders-admin.html','css/cart.css','js/cart.js','js/cart-page.js','js/orders-admin.js','index.html','gallery.html','about.html','brand/home.css','brand/muscify-hero.webp','brand/decals.webp','brand/builder.webp','brand/tint.webp','brand/performance.webp','brand/sound.webp','garage.html','category.html','product.html','css/garage.css','css/store.css','js/store.js','js/vehicles.js','js/vehicle-picker.js','js/garage.js'])copy(f);for(const f of ['garage3d.html','css/garage3d.css','js/garage3d.js','js/gx3d-model.js','js/gx3d-software.js'])copy(f);for(const p of products)copy(p.asset);for(const v of ['sedan','sedan-two-door','suv','truck','minivan','cargo-van','wagon','convertible'])for(const angle of ['left','right','front','rear','top']){copy('vehicles/'+v+'/'+angle+'.png');copy('vehicles/'+v+'/'+angle+'-mask.png');}// Discover dedicated vehicle generations from nested folders, and publish one shared lookup.
+for(const f of ['favicon.ico','order-success.html','js/order-success.js','css/receipt.css','css/nav-polish.css','cart.html','orders-admin.html','css/cart.css','js/cart.js','js/cart-page.js','js/orders-admin.js','index.html','gallery.html','about.html','brand/home.css','brand/muscify-hero.webp','brand/decals.webp','brand/builder.webp','brand/studio3d.png','brand/tint.webp','brand/performance.webp','brand/sound.webp','garage.html','garage2d.html','category.html','product.html','css/garage.css','css/store.css','js/store.js','js/vehicles.js','js/vehicle-picker.js','js/garage.js'])copy(f);for(const f of ['garage3d.html','css/garage3d.css','js/garage3d.js','js/gx3d-model.js','js/gx3d-software.js'])copy(f);for(const p of products){
+  copy(p.asset);
+  const thumb='brand/designs/'+p.id+'.webp';
+  if(fs.existsSync(path.join(root,thumb))){copy(thumb);p.thumb=thumb}
+}for(const v of ['sedan','sedan-two-door','suv','truck','minivan','cargo-van','wagon','convertible'])for(const angle of ['left','right','front','rear','top']){copy('vehicles/'+v+'/'+angle+'.png');copy('vehicles/'+v+'/'+angle+'-mask.png');}// Discover dedicated vehicle generations from nested folders, and publish one shared lookup.
 const genericIds=['sedan','sedan-two-door','suv','truck','minivan','cargo-van','wagon','convertible'];
 const angles=['left','right','front','rear','top'];
 const models=JSON.parse(fs.readFileSync(path.join(root,'data/vehicle-library.json'),'utf8'));
@@ -21,7 +25,7 @@ console.log(models.length+' named vehicles, '+templates.length+' dedicated gener
 fs.writeFileSync(path.join(dist,'js/catalog.js'),'window.GX_CATALOG = '+JSON.stringify(products,null,2)+';\n');console.log('GreenXAuto static site built: '+products.filter(p=>!p.legacy).length+' browsable designs, '+products.filter(p=>p.legacy).length+' legacy assets for saved builds; public assets only.');
 
 // Shared site icon. Modify only the published HTML, leaving source pages intact.
-for(const file of ['index.html','gallery.html','about.html','garage.html','category.html','product.html','cart.html','orders-admin.html','order-success.html']) {
+for(const file of ['index.html','gallery.html','about.html','garage.html','garage2d.html','category.html','product.html','cart.html','orders-admin.html','order-success.html']) {
   const target=path.join(dist,file);
   let html=fs.readFileSync(target,'utf8');
   html=html.replace(/<link\b[^>]*\brel\s*=\s*["'](?:shortcut icon|icon)["'][^>]*>/gi,'');
@@ -38,9 +42,40 @@ for(const file of ['index.html','gallery.html','about.html','garage.html','categ
     if(/\bhref="cart\.html"/.test(attrs))return '<a'+navClass(attrs,'gx-nav-cart')+'>'+basket+'<span class="gx-cart-text" style="display:inline;background:none;color:inherit;min-width:0;height:auto;padding:0;font-size:inherit">Cart</span>'+(body.match(/<span\b[^>]*data-cart-count[^>]*>[\s\S]*?<\/span>/i)?.[0]||'<span data-cart-count>0</span>')+'</a>';
     return whole;
   }));
-  if(file==='garage.html')html=html.replace('<div class="workspace">','<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#253326;border:1px solid #48653b;border-radius:9px;padding:12px 16px;margin-bottom:14px"><div><b style="color:#b9ff42">NEW / SIMULATED BUILD 3D LAB</b><br><small>Try our original interactive 3D sedan. Your existing 2D builds and orders are unchanged.</small></div><a href="garage3d.html" style="background:#b9ff42;color:#15200f;padding:10px 16px;border-radius:6px;font-weight:800">Launch 3D preview ↗</a></div><div class="workspace">');
   fs.writeFileSync(target,html);
 }
 
 // Private canonical catalog for server validation; not in public dist.
 fs.mkdirSync(path.join(root,"server"),{recursive:true});fs.writeFileSync(path.join(root,"server/catalog.generated.mjs"),"export default "+JSON.stringify(products)+";\n");
+// The Worker only needs the public model identifiers and the names of valid configurations.
+const gx3=require(path.join(root,'js/gx3d-model.js'));
+const offered={};
+for(const spec of gx3.specifications){
+  for(const variant of ['',...(spec.body==='wagon'?['hatch']:spec.body==='semi'?['trailer']:[])]){
+    const cfg=gx3.resolveSpec(spec,variant?{[variant]:true}:{});
+    offered[spec.id+':'+variant]={name:cfg.name,body:spec.body,key:spec.key,make:spec.make,hood:[cfg.hood[0]/cfg.length+.5,cfg.hood[1]/cfg.width+.5]};
+  }
+}
+fs.writeFileSync(path.join(root,'server/models.generated.mjs'),'export default '+JSON.stringify({offered,models:Object.fromEntries(models.map(m=>[m.id,[m.make+' '+m.model,m.body]]))})+';\n');
+
+// Split the precomputed meshes at build time. The standalone source retains all data.
+const modelFile=path.join(dist,'js/gx3d-model.js');
+let runtime=fs.readFileSync(modelFile,'utf8');
+const fetchers=[];
+for(const [variable,ref] of [['bakedModel3','model3-original'],['highlandPayload','model3-highland'],['truckPayload','cybertruck']]){
+  const spec=gx3.specifications.find(s=>s.oemReference===ref);
+  const start=runtime.indexOf('const '+variable+'='),end=runtime.indexOf('\n',start);
+  if(!spec||start<0||end<0)throw Error('Missing 3D payload '+ref);
+  const json=runtime.slice(start+('const '+variable+'=').length,end).trim().replace(/;$/,'');
+  JSON.parse(json);
+  const file='js/'+ref+'.r12.json';
+  fs.writeFileSync(path.join(dist,file),json);
+  runtime=runtime.slice(0,start)+'let '+variable+';'+runtime.slice(end);
+  fetchers.push(JSON.stringify(spec.id)+':{url:'+JSON.stringify(file)+',ready:()=>!!'+variable+',save:x=>{'+variable+'=x}}');
+}
+const loader='const chunks={'+fetchers.join(',')+'};\n'+
+  'function needsMesh(id){return Object.hasOwn(chunks,id)&&!chunks[id].ready()}\n'+
+  'async function loadMesh(id){if(!needsMesh(id))return;const c=chunks[id];const r=await fetch(c.url,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error("Model unavailable");const payload=await r.json();if(!(payload.mesh||payload).paint?.v)throw Error("Invalid model file");c.save(payload)}\n';
+runtime=runtime.replace('const api={createSedan,',loader+'const api={needsMesh,loadMesh,createSedan,');
+fs.writeFileSync(modelFile,runtime);
+console.log('Initial model script '+Math.round(runtime.length/1024)+' KiB. Three additional meshes load on demand.');
