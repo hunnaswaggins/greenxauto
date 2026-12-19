@@ -12,7 +12,13 @@ window.GX_CART=(()=>{'use strict';
  function detach(){const c=read();c.build=null;return write(c)}
  const is3D=b=>b?.format==='gx3d-build';
  const mode=(c=read())=>!c.build?null:is3D(c.build.profile.build)?'3d':'2d';
- const editURL=(c=read())=>(mode(c)==='2d'?'garage2d.html':'garage.html')+'?category=my-cart';
+ // A saved build's format determines its original data, never the main editor route.
+ function editURL(c=read(),line=null){
+   const args=new URLSearchParams({category:'my-cart',from:'cart'});
+   if(line?.source==='build'&&line.layerId){args.set('layer',line.layerId);args.set('angle',line.view)}
+   else if(line?.source==='standalone')args.set('place',line.productId);
+   return 'garage.html?'+args
+ }
  const draftKey=m=>m==='3d'?DRAFT3:DRAFT;
  function clear(){const m=mode();if(m)discardDraft(m);localStorage.removeItem(KEY);window.dispatchEvent(new Event('gx-cart-change'))}
  function saveDraft(state){try{localStorage.setItem(draftKey(is3D(state)?'3d':'2d'),JSON.stringify(state));return true}catch{return false}}

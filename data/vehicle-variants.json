@@ -1,10 +1,40 @@
 {
   "tesla/model-3": [
-    {"id":"tesla-model3-2017-2023-v1","name":"Original","years":"2017–2023"},
-    {"id":"tesla-model3-2024-highland-v1","name":"Highland","years":"2024+"}
+    {
+      "id": "tesla-model3-2017-2023-v1",
+      "name": "Original",
+      "years": "2017–2023",
+      "classic": "tesla/model-3/2017-2023"
+    },
+    {
+      "id": "tesla-model3-2024-highland-v1",
+      "name": "Highland",
+      "years": "2024+",
+      "classic": "tesla/model-3/2024-refresh"
+    }
   ],
-  "tesla/model-s": [{"id":"tesla-model-s-refresh-v1","name":"AWD"}],
-  "tesla/model-x": [{"id":"tesla-model-x-refresh-v1","name":"AWD"}],
-  "tesla/model-y": [{"id":"tesla-model-y-juniper-v1","name":"Juniper"}],
-  "tesla/cybertruck": [{"id":"tesla-cybertruck-awd-v1","name":"AWD"}]
+  "tesla/model-s": [
+    {
+      "id": "tesla-model-s-refresh-v1",
+      "name": "AWD"
+    }
+  ],
+  "tesla/model-x": [
+    {
+      "id": "tesla-model-x-refresh-v1",
+      "name": "AWD"
+    }
+  ],
+  "tesla/model-y": [
+    {
+      "id": "tesla-model-y-juniper-v1",
+      "name": "Juniper"
+    }
+  ],
+  "tesla/cybertruck": [
+    {
+      "id": "tesla-cybertruck-awd-v1",
+      "name": "AWD"
+    }
+  ]
 }

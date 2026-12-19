@@ -1,4 +1,12 @@
-# GreenXAuto R13
+# GreenXAuto R14
+
+Choose a design and use Add to cart above Layers, below the car or in the mobile toolbar. Update cart replaces the current 3D build. Each action sends all visible layers and five previews together.
+
+Visualize in 3D opens the design attached to your cart. Edit in 3D selects the matching placement and camera. A catalog item’s View in 3D previews one copy. Extra quantities remain in the cart. Use My cart in the editor to place more graphics.
+
+For a Classic 2D order, the 3D preview uses the closest available vehicle and maps the five views to the body. Review positions and lettering before saving. A locked hood graphic uses its original physical size. If there are unsent changes, Open newer draft in 3D previews those instead. Your existing cart stays unchanged until you confirm replacing the 2D build. The Classic editor and separate 2D draft remain available. Legacy artwork and builds over 60 layers may require Classic 2D.
+
+When updating Classic templates, keep data/classic-frames.json aligned with the original rendered silhouettes. Each array gives the left, top, width and height in the Classic 1000 by 600 canvas, followed by inches per pixel.
 
 The 3D studio starts with a generic sedan seen from above. Resume draft loads the previous car and its artwork. Direct vehicle links and cart edits request the specific car they need. Double-click lettering on the body or in Layers to edit it. On touch screens, double-tap it or select Edit lettering. To recover a misplaced decal, select the row in Layers and choose Center on panel. Fixed engine decals have Reset to hood center.
 
@@ -12,7 +20,7 @@ Extract the ZIP into a new folder. Use Node.js 24 for the included tools. No pac
 
 On Windows, run Preview-Windows.cmd. On other systems run `node tools/preview.mjs` from the extracted folder. The preview builds the site and serves it at [the local studio](http://127.0.0.1:8123/garage.html). Keep the terminal open. Press Ctrl+C to stop it.
 
-Start at the catalog, add a design to the cart and use Visualize to place that item. The same decal in the cart and on the car counts once. A second placement counts as a second item. Choose an angle to edit. Drag empty space to rotate. Add build to cart captures every angle. Click a preview for a larger view. Edit build returns to the matching studio.
+Start at the catalog, add a design to the cart and use Visualize to place that item. The same decal in the cart and on the car counts once. A second placement counts as a second item. Choose an angle to edit. Drag empty space to rotate. Add to cart captures every angle. Click a preview for a larger view. Edit build returns to the matching studio.
 
 If you have a newer draft, update the cart before submitting. Discarding the newer draft returns you to the attached copy. Removing the build leaves individual catalog selections and the editor draft in place. Download the editable file for a backup. Open 3D orders with Files → Import JSON.
 

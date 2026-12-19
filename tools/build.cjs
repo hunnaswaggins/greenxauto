@@ -124,6 +124,6 @@ const variants=JSON.parse(fs.readFileSync(path.join(root,'data/vehicle-variants.
 for(const [key,versions] of Object.entries(variants)){
   if(!models.some(m=>m.id===key)||!versions.length||versions.some(v=>!gx3.specifications.some(s=>s.id===v.id&&s.make)))throw Error('Missing vehicle mapping '+key)
 }
-fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates,variants})+';\n');
+fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates,variants,classicFrames:JSON.parse(fs.readFileSync(path.join(root,'data/classic-frames.json'),'utf8'))})+';\n');
 console.log('Initial model script '+Math.round(runtime.length/1024)+' KiB. Sedan only. '+fetchers.length+' vehicle files available on demand.');
 

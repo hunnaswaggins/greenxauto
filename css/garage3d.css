@@ -150,3 +150,20 @@
 .gx3-stage.loading-model:after{content:"Loading vehicle…";pointer-events:none;position:absolute;inset:0;display:grid;place-items:center;color:white;background:#07120cb3;z-index:8;font-size:17px;font-weight:700}
 @media(max-width:620px){#finder3,#letter-modal{padding:14px}#routes3{gap:5px}#routes3 button{font-size:12px}#routes3 span{font-size:9px}#body-note3{font-size:11px}#search-tools3{grid-template-columns:1fr}#results3 button{font-size:13px;padding:9px}#results3 button small{font-size:11px}#finder3 h2{font-size:21px}#saved3{flex-wrap:wrap}}
 
+
+/* Keep the purchase action within reach while placing and adjusting artwork. */
+#layer-checkout3{position:sticky;top:8px;z-index:4;margin:0 -3px 12px;padding:10px;background:#111914;border:1px solid #415039;border-radius:10px;box-shadow:0 4px 12px #08100840}
+.layer-summary,#side-send3{display:flex;align-items:center;gap:8px}
+.layer-summary{justify-content:space-between;font-size:12px;color:#c6d2c9;line-height:1.25;margin-bottom:9px}
+#side-total3{font-size:18px;color:#f9fff7;letter-spacing:-.4px}
+#side-send3,#mobile-send3,#send3{font-weight:800;color:#121d0c;background:#b9ff42;border:1px solid #bbff58;border-radius:7px}
+#side-send3{width:100%;justify-content:center;min-height:46px;font-size:15px}
+#side-send3 svg{flex:none}
+#side-send3:hover:not(:disabled),#mobile-send3:hover:not(:disabled){background:#d1ff85}
+#side-send3:disabled,#mobile-send3:disabled,#send3:disabled{opacity:.6;cursor:default}
+#cart-hint3{display:block;text-align:center;margin-top:7px;font-size:11px;color:#c1cfc3;overflow-wrap:anywhere}
+#cart-hint3.warn3{color:#ffcf94}
+#cart-copy3{font-size:12px;line-height:1.5;color:#d9ffac;background:#26331e;border-radius:7px;margin-top:10px;padding:9px 12px}
+#mobile-send3{padding:7px 10px;font-size:13px;min-height:40px;white-space:nowrap;margin:3px;align-self:center}
+@media(max-width:950px){#layer-checkout3{position:static}.mobile-jump a{padding-inline:2px;min-width:0}.mobile-jump{align-items:center}}
+@media(max-width:440px){.mobile-jump a{font-size:11px}#mobile-send3{padding-inline:7px;font-size:12px}}

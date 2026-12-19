@@ -33,7 +33,7 @@ async function api(route,body,code=200){
   return j
 }
 const customer={name:'Preview QA',email:'preview@example.invalid',consent:true};
-const product=catalog.find(p=>p.id==='advanced-fake-engines-v12'),stripe=catalog.find(p=>p.id==='advanced-stripes-apex-side-sweep');
+const product=catalog.find(p=>p.id===(process.env.GX_CHECK_HOOD||'advanced-fake-engines-v12')),stripe=catalog.find(p=>p.id==='advanced-stripes-apex-side-sweep');
 const id=product.id,views=['top','front','rear','left','right'];
 const layer={id:'design1',kind:'catalog',productId:id,view:'top',u:fleet.offered['generic-sedan-v1:'].hood[0],v:.5,width:30,rotation:90,tint:'#34ae29',manual:false,flip:false,opacity:100};
 const base={format:'gx3d-build',version:1,model:'generic-sedan-v1',paint:'#eeeeee',layers:[layer,{...layer,id:'stripe',view:'left',productId:stripe.id}]};

@@ -481,7 +481,12 @@ const cart=window.GX_CART, q=new URLSearchParams(location.search);
 const listed=new Map((window.GX_VEHICLE_DATA?.models||[]).map(v=>[v.id,v]));
 let attached=cart.mode(),starting=true,saveTimer=null,cartTab=q.get('category')==='my-cart',captureSize=false;
 const node=(tag,content)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;return n};
-function feedback(t,bad=false){$('status3').textContent=t;$('status3').classList.toggle('warn3',bad)}
+function feedback(t,bad=false){
+  $('status3').textContent=t;$('status3').classList.toggle('warn3',bad);
+  $('cart-hint3').classList.toggle('warn3',bad);
+  if(bad)$('cart-hint3').textContent=t;
+  else if(!exporting)$('cart-hint3').textContent=state.layers.length?'Includes all layers and five views.':'Add artwork to start.'
+}
 function persist(){
   clearTimeout(saveTimer);saveTimer=null;
   if(resumeSource){
@@ -504,8 +509,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveTimer)
 function syncBasket(){
   const count=state.layers.length,parked=state.parked?.length||0;
   if($('mobile-count'))$('mobile-count').textContent=count;
-  $('send3').disabled=exporting||!count;
-  $('send3').textContent=(attached==='3d'?'Update cart':'Add build to cart')+' →';
+  const action=exporting?'Preparing…':attached==='3d'?'Update cart':'Add to cart';
+  for(const id of ['send3','side-send3','mobile-send3'])$(id).disabled=exporting||!count;
+  $('send3').textContent=action+(exporting?'':' →');
+  $('cart-action3').textContent=$('mobile-send3').textContent=action;
+  $('side-count3').textContent=count?count+' layer'+(count===1?'':'s')+' · Subtotal':'Build subtotal';
+  $('side-total3').textContent=money(state.layers.reduce((n,a)=>n+(product(a)?.price||0),0));
+  if(!$('cart-hint3').classList.contains?.('warn3'))$('cart-hint3').textContent=exporting?'Rendering five views…':count?'Includes all layers and five views.':'Add artwork to start.';
   const paid=state.layers.filter(a=>product(a)?.price>0).length;
   $('subtotal-note').textContent=count?[
     paid?paid+' priced decal'+(paid===1?'':'s'):'',
@@ -1105,7 +1115,7 @@ function validate(s){
   return base
 }
 function validateBase(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,636),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b)){b.width=fixed(b);b.view='top';if(!b.manual)hood(b,GX3DModel.resolveSpec(modelById.get(s.model),{hatch:s.hatch===true,trailer:s.trailer===true}))}}else if(a.kind==='text'){b.text=String(a.text??'TEXT').slice(0,80);if(Object.hasOwn(letteringPresets,a.productId)&&byId.get(a.productId)?.price===0)b.productId=a.productId}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,hatch:s.hatch===true,trailer:s.trailer===true&&s.model==="generic-semi-v1",paint:s.paint,layers}}
-function restore(s){let n=validate(s?.format==='gx-build-package'?s.build:s);
+function restore(s){$('cart-copy3').hidden=true;let n=validate(s?.format==='gx-build-package'?s.build:s);
 if(GX3DModel.needsMesh?.(n.model))return withMesh(n.model,()=>restore(n));mutate(()=>{state=n;selected=null});setView('top');status('3D build restored.')}$('save3').onclick=()=>{try{localStorage.setItem(saveKey,snapshot());status('Saved on this device. Export JSON for a portable backup.')}catch(e){status('Local storage is full or blocked. Export the JSON file instead.')}};$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
 function download(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}function buildBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}$('json3').onclick=()=>download(buildBlob(),'greenxauto-3d-build.json');
 async function readyImages(){let assets=state.layers.map(a=>imgFor(asset(a))?.promise).filter(Boolean);let ok=await Promise.all(assets);if(ok.some(x=>!x))throw Error('One or more artwork images are missing. Export canceled.');dirty=true;render()}
@@ -1129,11 +1139,16 @@ function buildLine(a){
 async function sendBuild(){
   if(exporting||!state.layers.length)return;
   const prior=cart.read();
-  if(cart.mode(prior)==='2d'&&!confirm('Replace the 2D build in your cart with this 3D build? Your 2D draft and catalog selections stay saved.'))return;
+  if(cart.mode(prior)==='2d'){
+    if(!confirm('Replace the 2D build in your cart with this 3D build? Your Classic 2D draft and catalog selections stay saved.'))return;
+    if(!cart.draft()&&!cart.saveDraft(prior.build.profile.build)){
+      feedback('Save your 2D design before switching. Browser storage is full.',true);return
+    }
+  }
   if(state.layers.some(a=>a.kind==='text'&&!a.text.trim())){feedback('Enter some lettering or remove the empty layer.',true);return}
   if(!persist())return;
   const old={view,snapZoom,snapPan:[...snapPan]},raw=snapshot();
-  exporting=true;$('send3').disabled=true;$('send3').textContent='Preparing views…';
+  exporting=true;syncBasket();
   const workspace=document.querySelector('.gx3-workspace');if(workspace)workspace.inert=true;
   try{
     feedback('Rendering all five views…');await readyImages();
@@ -1166,7 +1181,7 @@ async function sendBuild(){
     render();refresh(false)
   }
 }
-$('send3').onclick=sendBuild;
+for(const id of ['send3','side-send3','mobile-send3'])$(id).onclick=sendBuild;
 let resumeSource=null;
 $('previous3').onclick=()=>{
   try{
@@ -1190,11 +1205,100 @@ function resumeSaved(){
   try{
     const next=validate(saved);
     if(state.layers.length&&!confirm('Replace the open design with your previous draft?'))return;
-    offerDraft(null);state=next;history=[];future=[];selected=null;
+    $('cart-copy3').hidden=true;offerDraft(null);state=next;history=[];future=[];selected=null;
     syncModel();dirty=true;updateVehicleUI();setView('top');persist();feedback('3D draft restored.')
   }catch(e){feedback(e.message,true)}
 }
 $('resume3').onclick=resumeSaved;
+// The print preview uses a 1000 × 600 frame per view. classicFrames stores
+// [left, top, width, height, inchesPerPixel] for the visible silhouette.
+// No Classic images or extra meshes are requested by the 3D cart.
+function classicSpec(s){
+  const template=window.GX_VEHICLE_DATA.templates.find(t=>t.id===s.vehicle);
+  const nameplate=template?.modelId||s.vehicleChoice;
+  const variants=versions[nameplate]||[];
+  const dedicated=variants.find(x=>x.classic===s.vehicle)||variants[0];
+  const body=template?.body||listed.get(nameplate)?.body||s.vehicle;
+  return modelById.get(dedicated?.id)||regular.find(x=>x.body===body);
+}
+function fromClassic(s,lines,spec){
+  if(!s?.layouts||!spec)throw Error('This saved car needs the Classic 2D editor.');
+  const frames=window.GX_VEHICLE_DATA.classicFrames[s.vehicle];
+  const next={format:'gx3d-build',version:1,model:spec.id,paint:s.paint,layers:[]};
+  if(!spec.make&&listed.has(s.vehicleChoice))next.vehicleChoice=s.vehicleChoice;
+  for(const v of V){
+    for(const old of s.layouts[v]||[]){
+      const pid=old.productId,item=byId.get(pid),text=Object.hasOwn(letteringPresets,pid),upload=pid==='custom-upload';
+      if(!item&&!upload)throw Error('An older design needs the Classic 2D editor. Your cart is unchanged.');
+      const line=lines.find(l=>l.layerId===old.id&&l.view===v&&l.productId===pid);
+      const [x,y,w,h,scale]=frames?.[v]||[0,0,1000,600,.2];
+      const fallback=panelCenter(v,spec);
+      const px=Number(old.x),py=Number(old.y);
+      const estimate=(old.size||130)*scale*(text?(pid==='racing-racing'?.45:.667):1);
+      const angle=Number(old.angle)||0;
+      const a={
+        id:old.id||uid(),kind:upload?'upload':text?'text':'catalog',view:v,
+        u:Number.isFinite(px)?clamp((px-x)/w,0,1):fallback.u,
+        v:Number.isFinite(py)?clamp((py-y)/h,0,1):fallback.v,
+        rotation:((angle%360+540)%360)-180,opacity:old.opacity??100,
+        width:line?.widthIn||estimate,tint:old.tint||'#b9ff42',flip:!!old.flip,manual:false
+      };
+      if(upload){a.src=old.asset;a.name=old.name}
+      else a.productId=pid;
+      if(text)a.text=old.text??line?.text??letteringPresets[pid];
+      if(item?.fixedSizeIn){
+        if(old.engineCustom){a.manual=true;a.view='top';a.width=item.fixedSizeIn}
+        else hood(a,spec)
+      }else if((px===500&&py===330)||(v==='top'&&px===225&&py===300)){
+        Object.assign(a,fallback)
+      }
+      next.layers.push(a)
+    }
+  }
+  if(next.layers.length>60)throw Error('This build exceeds the 60-layer 3D limit. The complete design is available in Classic 2D.');
+  return validate(next)
+}
+function focusPlacement(params,preferred){
+  const a=state.layers.find(l=>l.id===params.get('layer')&&(!params.get('angle')||l.view===params.get('angle')))||
+    state.layers.find(l=>l.view===preferred)||state.layers[0];
+  selected=a?.id||null;
+  setView(a?.view||'top')
+}
+async function openCartDesign(c,params){
+  const origin=params.get('from'),draftOnly=origin==='classic-draft';
+  const source=draftOnly?cart.draft():c.build?.profile?.build;
+  const classic=source&&!cart.is3D(source);
+  const spec=classic?classicSpec(source):source?modelById.get(source.model):specs[0];
+  if(!spec||draftOnly&&!source)throw Error('This design could not be opened. Your original is still in the cart.');
+  if(GX3DModel.needsMesh(spec.id)){
+    const loaded=await withMesh(spec.id,()=>{});
+    if(!loaded)return;
+  }
+  const lines=cart.effective(c),extras=lines.filter(l=>l.source==='standalone');
+  const extra=extras.find(l=>l.productId===params.get('place'))||(!source?extras[0]:null);
+  const native=cart.draft('3d');
+  const same=source&&!classic&&!cart.dirty(c);
+  const opened=classic?fromClassic(source,draftOnly?[]:c.build.lines,spec):
+    source?validate(same&&native?native:source):{format:'gx3d-build',version:1,model:spec.id,paint:'#eceef0',layers:[]};
+  // Browsing the cart must not overwrite either draft or silently change the order.
+  const savedBefore=starting;starting=true;
+  try{
+    if(same)offerDraft(null);
+    else if(native?.layers?.length&&modelById.has(native.model))offerDraft(native);
+    state=opened;selected=null;history=[];future=[];
+    syncModel();dirty=true;updateVehicleUI();
+    focusPlacement(params,source?.view);
+    if(extra&&byId.has(extra.productId)&&countAll()<60)addProduct(byId.get(extra.productId));
+    const notice=$('cart-copy3');
+    notice.hidden=!classic&&!extra;
+    notice.textContent=classic?
+      'Previewing your '+(draftOnly?'newer 2D draft':'2D cart design')+' in 3D. Check the fit before saving. Classic 2D stays available.':
+      'Previewing one copy. Your cart quantities stay the same. Select more designs under My cart.';
+    feedback('Review each placement, then '+(attached==='3d'?'update your cart.':'choose Add to cart.'))
+  }finally{starting=savedBefore}
+}
+
+
 async function begin(){
   const prior=cart.read(),source=cart.draft('3d')||(cart.mode(prior)==='3d'?prior.build.profile.build:null);
   const v=q.get('vehicle'),p=byId.get(q.get('product')),alias={y:'model-y',juniper:'model-y',modely:'model-y',x:'model-x',modelx:'model-x',s:'model-s',models:'model-s',cybertruck:'tesla-cybertruck-awd-v1',original:'tesla-model3-2017-2023-v1',highland:'tesla-model3-2024-highland-v1',hatchback:'wagon',hatch:'wagon',trailer:'semi'};
@@ -1202,6 +1306,14 @@ async function begin(){
   freshOrbit();updateVehicleUI();setView('top');starting=false;
   $('stage3').dataset.ready='true';
   $('boot41').hidden=true;
+  if(cartTab&&!spec&&!p&&!prior.build&&!cart.effective(prior).length&&!source?.layers?.length&&Object.values(cart.draft()?.layouts||{}).some(a=>a.length))q.set('from','classic-draft');
+  if(cartTab&&!spec&&!p&&(prior.build||cart.effective(prior).length||q.get('from')==='classic-draft')){
+    if(q.get('from')==='classic-draft')cartTab=false;
+    renderCatalog();
+    try{await openCartDesign(prior,q)}
+    catch(err){feedback(err.message||'This design could not open in 3D. Your cart is unchanged.',true)}
+    return
+  }
   if(source&&modelById.has(source.model)&&Array.isArray(source.layers)){
     offerDraft(source);
     if(!spec&&(cartTab||q.get('resume')==='1'||p)){

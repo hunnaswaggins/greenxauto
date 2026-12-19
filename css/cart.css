@@ -12,3 +12,7 @@
 #view-full::backdrop{background:#020704cf}
 #view-full>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 #view-full img{display:block;width:min(90vw,1000px);max-height:75vh;object-fit:contain}
+
+#open-classic{font-size:13px;text-decoration:underline;color:#b9c8b6;padding:8px 4px}
+#open-classic[hidden]{display:none}
+.gx-row .gx-visual{display:inline-block;margin-top:6px;color:#c8ff77;white-space:nowrap}
