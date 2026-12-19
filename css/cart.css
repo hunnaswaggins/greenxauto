@@ -5,3 +5,10 @@
 #free-consent[hidden],#paid-notice[hidden],#cost-note[hidden],#cart-estimate[hidden]{display:none!important}.gx-checkout-disclosure{font-size:12px;line-height:1.55;margin:12px 0}
 
 #preview-email-option[hidden]{display:none!important}.gx-row>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:7px}.gx-row>div:last-child strong{white-space:nowrap}.gx-row>div:last-child label{font-size:12px;color:#a5afa5}.gx-row>div:last-child .outline{white-space:nowrap}.gx-box #submit-order{width:100%;justify-content:center}
+
+#build-previews figure button{background:#121b16;padding:0;cursor:zoom-in;border-radius:6px;border:1px solid #445549;width:100%;overflow:hidden}
+#build-previews figure button:hover{border-color:#b9ff42}
+#view-full{background:#131e18;color:white;border:1px solid #475b4b;border-radius:12px;padding:12px;max-width:min(96vw,1100px)}
+#view-full::backdrop{background:#020704cf}
+#view-full>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#view-full img{display:block;width:min(90vw,1000px);max-height:75vh;object-fit:contain}
