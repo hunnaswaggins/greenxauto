@@ -1,4 +1,8 @@
-# GreenXAuto R12
+# GreenXAuto R13
+
+The 3D studio starts with a generic sedan seen from above. Resume draft loads the previous car and its artwork. Direct vehicle links and cart edits request the specific car they need. Double-click lettering on the body or in Layers to edit it. On touch screens, double-tap it or select Edit lettering. To recover a misplaced decal, select the row in Layers and choose Center on panel. Fixed engine decals have Reset to hood center.
+
+Choose Find your car for the 520-entry directory. Search by make or model and choose Original or Highland under Tesla Model 3. Use Sub-models to switch generations later. The Generic Body Styles button opens only the 11 body styles. Add future variants in data/vehicle-variants.json and rebuild the site.
 
 The storefront now opens the 3D studio at /garage.html. Existing /garage3d.html links retain their query and redirect there. Use 2D opens /garage2d.html. Each editor stores a separate draft in the browser. The cart accepts one editable build at a time, plus individual designs.
 
@@ -17,7 +21,7 @@ The local server has no order endpoint. The separate Offline HTML is a single-fi
 ## Update the existing Cloudflare project
 
 1. Keep a backup of the deployed version. Merge this source into a staging copy. Preserve any newer products or site-specific changes, the actual Wrangler configuration, database bindings and secrets. The example is supplied under a different filename so it cannot overwrite the working configuration.
-2. Run `node tools/build.cjs`. It replaces dist, generates the browser catalog, splits three large models into on-demand JSON assets and generates both server modules. Use `node tools/check-commerce.mjs` to exercise both kinds of order and mocked Stripe sessions against in-memory SQLite.
+2. Run `node tools/build.cjs`. It replaces dist, generates the browser catalog, writes 16 vehicle files loaded on demand and generates both server modules. Run `node tools/check-models.cjs` to verify the directory and compare every on-demand shape with its source geometry. Use `node tools/check-commerce.mjs` to exercise both kinds of order and mocked Stripe sessions against in-memory SQLite.
 3. Serve only dist as public assets. Use server/worker.mjs as the Worker and deploy it with the new assets in the same release. Keep the ASSETS and ORDERS bindings, the API routing and the existing ADMIN_TOKEN. A static-only deployment supports the cart but cannot accept orders. Do not publish the project root or server files as static content.
 4. Existing installations with orders, order_rate, stripe_checkouts and order_receipts need no schema change. For a fresh staging install, adapt wrangler.example.jsonc, bind a staging D1 database as ORDERS, apply server/schema.sql, server/stripe-migration.sql and server/receipt-migration.sql in order, and configure ADMIN_TOKEN as a secret of at least 32 characters. Leave credentials out of source control.
 5. Check /api/orders/status for ready, receiptReady and build3d. Test a free preview and download its five views. Verify a Classic 2D build as well. For paid flow testing use only Stripe sandbox credentials and the existing webhook setup. Check stripeReady before testing. The Worker requires a test secret and webhook secret. No live payment support was enabled. Test email delivery remains restricted by the existing mail configuration.
