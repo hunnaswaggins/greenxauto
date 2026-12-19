@@ -41,3 +41,10 @@
  #orbit3>span{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){#stage3 #orbit3{transition:none}}
+
+.gx3-config{grid-column:1/-1;display:flex;align-items:center;gap:9px 20px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #37483c;padding-top:9px;margin-top:4px}
+.gx3-config[hidden]{display:none}
+.gx3-config span{color:#c2cdc5;flex:1 1 180px;font-size:13px;line-height:1.4}
+#config3{background:#b9ff42;color:#12200e;border:1px solid #b9ff42;border-radius:7px;padding:9px 15px;min-height:40px;cursor:pointer;font-size:13px;font-weight:800}
+#config3:hover{background:#d2ff82}
+#config3:focus-visible{outline:2px solid white;outline-offset:3px}
