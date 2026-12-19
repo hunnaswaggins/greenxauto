@@ -1,0 +1,31 @@
+# GreenXAuto R12
+
+The storefront now opens the 3D studio at /garage.html. Existing /garage3d.html links retain their query and redirect there. Use 2D opens /garage2d.html. Each editor stores a separate draft in the browser. The cart accepts one editable build at a time, plus individual designs.
+
+## Try the site locally
+
+Extract the ZIP into a new folder. Use Node.js 24 for the included tools. No package installation is needed.
+
+On Windows, run Preview-Windows.cmd. On other systems run `node tools/preview.mjs` from the extracted folder. The preview builds the site and serves it at [the local studio](http://127.0.0.1:8123/garage.html). Keep the terminal open. Press Ctrl+C to stop it.
+
+Start at the catalog, add a design to the cart and use Visualize to place that item. The same decal in the cart and on the car counts once. A second placement counts as a second item. Choose an angle to edit. Drag empty space to rotate. Add build to cart captures every angle. Click a preview for a larger view. Edit build returns to the matching studio.
+
+If you have a newer draft, update the cart before submitting. Discarding the newer draft returns you to the attached copy. Removing the build leaves individual catalog selections and the editor draft in place. Download the editable file for a backup. Open 3D orders with Files → Import JSON.
+
+The local server has no order endpoint. The separate Offline HTML is a single-file demo of the 3D editor and local cart. Use the full site to switch between 2D and 3D.
+
+## Update the existing Cloudflare project
+
+1. Keep a backup of the deployed version. Merge this source into a staging copy. Preserve any newer products or site-specific changes, the actual Wrangler configuration, database bindings and secrets. The example is supplied under a different filename so it cannot overwrite the working configuration.
+2. Run `node tools/build.cjs`. It replaces dist, generates the browser catalog, splits three large models into on-demand JSON assets and generates both server modules. Use `node tools/check-commerce.mjs` to exercise both kinds of order and mocked Stripe sessions against in-memory SQLite.
+3. Serve only dist as public assets. Use server/worker.mjs as the Worker and deploy it with the new assets in the same release. Keep the ASSETS and ORDERS bindings, the API routing and the existing ADMIN_TOKEN. A static-only deployment supports the cart but cannot accept orders. Do not publish the project root or server files as static content.
+4. Existing installations with orders, order_rate, stripe_checkouts and order_receipts need no schema change. For a fresh staging install, adapt wrangler.example.jsonc, bind a staging D1 database as ORDERS, apply server/schema.sql, server/stripe-migration.sql and server/receipt-migration.sql in order, and configure ADMIN_TOKEN as a secret of at least 32 characters. Leave credentials out of source control.
+5. Check /api/orders/status for ready, receiptReady and build3d. Test a free preview and download its five views. Verify a Classic 2D build as well. For paid flow testing use only Stripe sandbox credentials and the existing webhook setup. Check stripeReady before testing. The Worker requires a test secret and webhook secret. No live payment support was enabled. Test email delivery remains restricted by the existing mail configuration.
+6. Run the hosted editor on a phone and desktop. Check vehicle loading, the cart, browser back, export and order receipts before moving from staging to production.
+
+## Scope
+
+The directory has 520 named entries. Six dedicated Tesla options and eleven generic bodies provide the 17 selectable models. Other makes use a labeled body reference. The 3D and 2D placement coordinates differ, so layers stay in their original editor. Hidden trailer or tractor layers stay in the local draft and are excluded from the order. Check real dimensions and fit before printing. Custom art and lettering are digital previews. The six existing fixed-size hood designs use catalog pricing. The remaining catalog includes free examples.
+
+No subscriptions or access restrictions are active. For a future standalone version, allow free Classic 2D and use server-side plan checks for 3D access and assets. Hiding a button alone would leave public files accessible.
+
