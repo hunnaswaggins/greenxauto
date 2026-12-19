@@ -21,7 +21,7 @@ for(const a of angles){copy(rel+'/'+a+'.png');copy(rel+'/'+a+'-mask.png');}templ
 discoverVehicles(path.join(root,'vehicles'));
 models.sort((a,b)=>a.make.localeCompare(b.make)||a.model.localeCompare(b.model));templates.sort((a,b)=>a.id.localeCompare(b.id));
 fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates})+';\n');
-console.log(models.length+' named vehicles, '+templates.length+' dedicated generations.');
+console.log(models.length+' named vehicles, '+templates.length+' Classic 2D generations.');
 fs.writeFileSync(path.join(dist,'js/catalog.js'),'window.GX_CATALOG = '+JSON.stringify(products,null,2)+';\n');console.log('GreenXAuto static site built: '+products.filter(p=>!p.legacy).length+' browsable designs, '+products.filter(p=>p.legacy).length+' legacy assets for saved builds; public assets only.');
 
 // Shared site icon. Modify only the published HTML, leaving source pages intact.
@@ -48,7 +48,8 @@ for(const file of ['index.html','gallery.html','about.html','garage.html','garag
 // Private canonical catalog for server validation; not in public dist.
 fs.mkdirSync(path.join(root,"server"),{recursive:true});fs.writeFileSync(path.join(root,"server/catalog.generated.mjs"),"export default "+JSON.stringify(products)+";\n");
 // The Worker only needs the public model identifiers and the names of valid configurations.
-const gx3=require(path.join(root,'js/gx3d-model.js'));
+const road=require('./road-cars.cjs');
+const gx3=road.sourceModels();
 const offered={};
 for(const spec of gx3.specifications){
   for(const variant of ['',...(spec.body==='wagon'?['hatch']:spec.body==='semi'?['trailer']:[])]){
@@ -76,15 +77,18 @@ for(const [variable,ref] of [['bakedModel3','model3-original'],['highlandPayload
 
 // Preserve the inexpensive shared geometry routines. Ship just the initial
 // sedan's shape. The other procedural cars receive their profile on demand.
-const profiles=gx3.specifications.filter(s=>!['model3-original','model3-highland','cybertruck'].includes(s.oemReference));
+const profiles=gx3.specifications.filter(s=>!s.batch16&&!['model3-original','model3-highland','cybertruck'].includes(s.oemReference));
 const lite=s=>{
+  if(s.batch16){const {id,key,make,body,name,generation,branding,length,width,height,wheelbase,hood,hoodDepth,studio,batch16,edit}=s;
+    return {id,key,make,body,name,generation,branding,length,width,height,wheelbase,hood,hoodDepth,studio,batch16,edit}}
   if(s.key==='sedan')return s;
   const {id,key,name,body,make,branding,length,width,height,wheelbase,hood,hoodDepth,semi,generation,signature,studio}=s;
   return {id,key,name,body,make,branding,length,width,height,wheelbase,hood,hoodDepth,semi,generation,signature,studio};
 };
-for(const s of profiles){
+runtime=road.extend(runtime,lite);
+for(const s of [...profiles,...road.definitions]){
   if(s.key==='sedan')continue;
-  const file='js/profile-'+s.key+'.r13.json',id=JSON.stringify(s.id);
+  const file='js/profile-'+s.key+(s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
   const record={spec:s};
   if(s.body==='wagon')record.hatch=gx3.resolveSpec(s,{hatch:true});
   fs.writeFileSync(path.join(dist,file),JSON.stringify(record));
@@ -125,5 +129,6 @@ for(const [key,versions] of Object.entries(variants)){
   if(!models.some(m=>m.id===key)||!versions.length||versions.some(v=>!gx3.specifications.some(s=>s.id===v.id&&s.make)))throw Error('Missing vehicle mapping '+key)
 }
 fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates,variants,classicFrames:JSON.parse(fs.readFileSync(path.join(root,'data/classic-frames.json'),'utf8'))})+';\n');
+console.log(gx3.specifications.filter(x=>x.make).length+' dedicated 3D versions.');
 console.log('Initial model script '+Math.round(runtime.length/1024)+' KiB. Sedan only. '+fetchers.length+' vehicle files available on demand.');
 

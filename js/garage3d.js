@@ -588,7 +588,7 @@ function findVehicles(){
   const all=document.createDocumentFragment();
   for(const m of found){
     const sub=versions[m.id]||[],s=sub.length?modelById.get(sub[0].id):regular.find(x=>x.body===m.body);
-    const notes=sub.length>1?sub.length+' sub-models →':sub.length?'Dedicated 3D':s?genericName(s)+' reference':'No body mapping';
+    const notes=sub.length>1?sub.length+' sub-models →':sub.length?s?.batch16?'Dedicated 3D · '+sub[0].years+' '+sub[0].name:'Dedicated 3D':s?genericName(s)+' reference':'No body mapping';
     const current=(state.vehicleChoice||parentById.get(model.id))===m.id;
     all.append(row(m.make+' '+m.model,notes,!!sub.length,current,()=>{
       if(sub.length>1)variantsFor(m.id);
@@ -731,6 +731,12 @@ function layerName(a){return a.kind==='text'?a.text:a.kind==='upload'?a.name:pro
 function panelCenter(v,body=model){
   const L=body.length,H=body.height,model=body;
   if(v==='top')return {u:model.hood[0]/L+.5,v:.5};
+  if(model.edit){
+    const [x,y,front,rear,frontZ=0,rearZ=0]=model.edit;
+    if(v==='front')return {u:.5+frontZ/model.width,v:1-front/H};
+    if(v==='rear')return {u:.5-rearZ/model.width,v:1-rear/H};
+    return {u:v==='right'?1-x/L:x/L,v:1-y/H}
+  }
   if(model.signature){
     if(v==='front')return {u:.5,v:1-({ 'model-y':.562,'model-x':.637,'model-s':.478 }[model.key])/H};
     if(v==='rear')return {u:.5,v:1-({ 'model-y':.602,'model-x':.562,'model-s':.401 }[model.key])/H};

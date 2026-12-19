@@ -1,8 +1,29 @@
-# GreenXAuto R15
+# GreenXAuto R16
+
+Merge the changed files into the R15 **source root**, alongside your existing garage.html. Keep all subfolders intact. Rebuild with `node tools/build.cjs` and publish the Worker with the updated assets. The build also updates the private order model list. No database migration is needed from R15.
+
+## New dedicated models
+
+Use Find your car or open the corresponding /garage.html?vehicle= link below. The first view remains the generic sedan when no vehicle is specified. Each new body is generated from a small profile when selected. The website does not need the separate GLB exports.
+
+| Model | Year and version | Link parameter |
+|---|---|---|
+| Ford F-150 | 2023 Lariat SuperCrew 4×4, 5.5 ft bed | f150 |
+| Chevrolet Silverado 1500 | 2023 RST Crew Cab 4×4, short bed | silverado |
+| Ford Mustang | 2024 GT Fastback | mustang |
+| Dodge Challenger | 2023 R/T | challenger |
+| Jeep Wrangler | 2023 Rubicon, two doors, hardtop | wrangler |
+| Honda Civic | 2023 Sport Sedan | civic |
+| Toyota Camry | 2023 SE | camry |
+| Chevrolet Corvette | 2023 Stingray Coupe | corvette |
+
+Each is an original, badge-free visualization. The length, wheelbase and height use nominal reference measurements. Panel lines, surfaces, overhang split, seating and trim are approximations. Check print boundaries and measurements on the real vehicle. Vents, glass, trim and the spare mask artwork. Engine graphics start over the hood, including the front luggage lid on the mid-engine Corvette.
+
+The profiles live in tools/road-cars.cjs. The build inserts tools/coachwork.js and tools/forged.js into the geometry library. Keep the R15 js/gx3d-model.js source file. Only the build writes the browser version in dist.
+
+## Studio and cart
 
 Click a design to add it to the current view. In free orbit the closest of the five views opens for editing. Dropping on a paintable surface uses that spot. Engine graphics always start centered on the hood. Drag, rotate, flip or choose another panel immediately. Reset to hood center restores the starting position. The catalog print size and price stay the same.
-
-Deploy the updated Worker with the rebuilt site so checkout accepts engine placements on other panels.
 
 Choose a design and use Add to cart above Layers, below the car or in the mobile toolbar. Update cart replaces the current 3D build. Each action sends all visible layers and five previews together.
 
@@ -33,7 +54,7 @@ The local server has no order endpoint. The separate Offline HTML is a single-fi
 ## Update the existing Cloudflare project
 
 1. Keep a backup of the deployed version. Merge this source into a staging copy. Preserve any newer products or site-specific changes, the actual Wrangler configuration, database bindings and secrets. The example is supplied under a different filename so it cannot overwrite the working configuration.
-2. Run `node tools/build.cjs`. It replaces dist, generates the browser catalog, writes 16 vehicle files loaded on demand and generates both server modules. Run `node tools/check-models.cjs` to verify the directory and compare every on-demand shape with its source geometry. Use `node tools/check-commerce.mjs` to exercise both kinds of order and mocked Stripe sessions against in-memory SQLite.
+2. Run `node tools/build.cjs`. It replaces dist, generates the browser catalog, writes 24 vehicle files loaded on demand and generates both server modules. Run `node tools/check-models.cjs` to verify the directory and compare every on-demand shape with its source geometry. Use `node tools/check-commerce.mjs` to exercise both kinds of order and mocked Stripe sessions against in-memory SQLite.
 3. Serve only dist as public assets. Use server/worker.mjs as the Worker and deploy it with the new assets in the same release. Keep the ASSETS and ORDERS bindings, the API routing and the existing ADMIN_TOKEN. A static-only deployment supports the cart but cannot accept orders. Do not publish the project root or server files as static content.
 4. Existing installations with orders, order_rate, stripe_checkouts and order_receipts need no schema change. For a fresh staging install, adapt wrangler.example.jsonc, bind a staging D1 database as ORDERS, apply server/schema.sql, server/stripe-migration.sql and server/receipt-migration.sql in order, and configure ADMIN_TOKEN as a secret of at least 32 characters. Leave credentials out of source control.
 5. Check /api/orders/status for ready, receiptReady and build3d. Test a free preview and download its five views. Verify a Classic 2D build as well. For paid flow testing use only Stripe sandbox credentials and the existing webhook setup. Check stripeReady before testing. The Worker requires a test secret and webhook secret. No live payment support was enabled. Test email delivery remains restricted by the existing mail configuration.
@@ -41,7 +62,7 @@ The local server has no order endpoint. The separate Offline HTML is a single-fi
 
 ## Scope
 
-The directory has 520 named entries. Six dedicated Tesla options and eleven generic bodies provide the 17 selectable models. Other makes use a labeled body reference. The 3D and 2D placement coordinates differ, so layers stay in their original editor. Hidden trailer or tractor layers stay in the local draft and are excluded from the order. Check real dimensions and fit before printing. Custom art and lettering are digital previews. The six existing fixed-size hood designs use catalog pricing. The remaining catalog includes free examples.
+The directory has 520 named entries. Fourteen dedicated versions and eleven generic bodies provide 25 selectable models. Other nameplates use a labeled body reference. The 3D and 2D placement coordinates differ, so layers stay in their original editor. Hidden trailer or tractor layers stay in the local draft and are excluded from the order. Check real dimensions and fit before printing. Custom art and lettering are digital previews. The six existing fixed-size hood designs use catalog pricing. The remaining catalog includes free examples.
 
 No subscriptions or access restrictions are active. For a future standalone version, allow free Classic 2D and use server-side plan checks for 3D access and assets. Hiding a button alone would leave public files accessible.
 

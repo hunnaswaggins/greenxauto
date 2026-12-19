@@ -36,5 +36,61 @@
       "id": "tesla-cybertruck-awd-v1",
       "name": "AWD"
     }
+  ],
+  "ford/f-150": [
+    {
+      "id": "ford-f-150-2023-v1",
+      "name": "Lariat SuperCrew 4×4",
+      "years": "2023"
+    }
+  ],
+  "chevrolet/silverado-1500": [
+    {
+      "id": "chevrolet-silverado-1500-2023-v1",
+      "name": "RST Crew Cab 4×4",
+      "years": "2023"
+    }
+  ],
+  "ford/mustang": [
+    {
+      "id": "ford-mustang-2024-v1",
+      "name": "GT Fastback",
+      "years": "2024"
+    }
+  ],
+  "dodge/challenger": [
+    {
+      "id": "dodge-challenger-2023-v1",
+      "name": "R/T",
+      "years": "2023"
+    }
+  ],
+  "jeep/wrangler": [
+    {
+      "id": "jeep-wrangler-2023-v1",
+      "name": "Rubicon 2-door",
+      "years": "2023"
+    }
+  ],
+  "honda/civic": [
+    {
+      "id": "honda-civic-2023-v1",
+      "name": "Sport Sedan",
+      "years": "2023"
+    }
+  ],
+  "toyota/camry": [
+    {
+      "id": "toyota-camry-2023-v1",
+      "name": "SE",
+      "years": "2023"
+    }
+  ],
+  "chevrolet/corvette": [
+    {
+      "id": "chevrolet-corvette-2023-v1",
+      "name": "Stingray Coupe",
+      "years": "2023"
+    }
   ]
 }

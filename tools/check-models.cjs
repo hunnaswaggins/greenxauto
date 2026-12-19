@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),site=path.join(root,'dist');
-const source=require('../js/gx3d-model.js'),live=require('../dist/js/gx3d-model.js');
+const source=require('./road-cars.cjs').sourceModels(),live=require('../dist/js/gx3d-model.js');
 function read(file){return fs.readFileSync(path.join(site,file),'utf8')}
 const directory=JSON.parse(read('js/vehicle-library.js').split(' = ')[1].replace(/;\s*$/,''));
 const generic=live.specifications.filter(s=>!s.make);
@@ -48,6 +48,24 @@ async function test(){
       const a=source.createVehicle(s.id,options),b=live.createVehicle(s.id,options);
       assert.deepEqual(b.meshes,a.meshes,s.id+' rendered mesh mismatch');
       assert.deepEqual(b.hood,a.hood);
+      if(s.batch16){
+        const parent=directory.models.find(m=>m.id===b.parent);
+        assert(parent&&parent.body===b.body&&directory.variants[b.parent].some(v=>v.id===s.id));
+        assert.equal(b.branding,'badge-free');
+        assert(Math.abs(b.ax[1]-b.ax[0]-b.wheelbase)<1e-6);
+        assert(b.meshes.paint && b.meshes.glass && b.meshes.rubber);
+        let minX=Infinity,maxX=-Infinity,low=Infinity,high=-Infinity;
+        for(const part of Object.values(b.meshes)){
+          const {positions:p,normals:n,uv}=part;
+          assert(p.length%9===0 && n.length===p.length && uv.length===p.length*2/3);
+          for(let i=0;i<p.length;i+=3){
+            minX=Math.min(minX,p[i]);maxX=Math.max(maxX,p[i]);
+            low=Math.min(low,p[i+1]);high=Math.max(high,p[i+1]);
+            assert(Number.isFinite(p[i+2])&&Math.abs(Math.hypot(n[i],n[i+1],n[i+2])-1)<.001);
+          }
+        }
+        assert(Math.abs(maxX-minX-b.length)<.001&&Math.abs(low)<.001&&Math.abs(high-b.height)<.001,s.name);
+      }
       count++
     }
   }

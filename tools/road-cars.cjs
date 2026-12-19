@@ -1,0 +1,80 @@
+'use strict';
+// R16. Distances in metres measured from the front bumper. Axles, tires,
+// roof stations, belt line and side openings are specified for each body.
+// edit = door centre x/y, front height, rear height, front/rear offsets.
+const fs=require('node:fs'), path=require('node:path');
+const definitions=[];
+function car(key,parent,year,version,L,W,H,wb,front,rad,tire,rim,hood,edit,style) {
+ const vehicle=require('../data/vehicle-library.json').find(m=>m.id===parent);
+ const {make,model,body}=vehicle;
+ const id=parent.replace('/','-')+'-'+year+'-v1';
+ definitions.push({id,parent,key,make,name:make+' '+model+' · '+version+' · '+year,generation:String(year),version,
+  body,studio:true,branding:'badge-free',batch16:true,length:L,width:W,height:H,wheelbase:wb,ax:[front,front+wb],
+  r:rad,tw:tire,rim,hood:[+(hood-L/2).toFixed(6),0],hoodDepth:hood*1.35,edit,...style});
+}
+car('f150','ford/f-150',2023,'Lariat SuperCrew 4×4',5.885,2.029,1.961,3.693,.956,.409,.275,.254,.841,[2.085,.803,1.247,.875],{
+ pickup:true,bed:3.945,doors:4,wheels:6,g:.344,arch:.098,bend:.127,roll:.049,tuck:.077,
+ deck:[[0,1.279],[.29,1.328],[1.22,1.354],[1.59,1.347],[1.99,1.33],[2.32,1.377],[3.8,1.397],[3.95,1.4],[5.885,1.405]],
+ roofline:[[1.61,1.347],[1.926,1.706],[2.107,1.898],[2.22,1.945],[2.56,1.961],[3.46,1.96],[3.671,1.946],[3.759,1.893],[3.844,1.42],[3.85,1.397]],
+ rise:2.13,slope:3.76,seat:2.386,aperture:[1.717,3.621],breaks:[2.659],door:3.808
+});
+car('silverado','chevrolet/silverado-1500',2023,'RST Crew Cab 4×4',5.890,2.062,1.918,3.744,.946,.411,.275,.254,.815,[2.07,.83,1.25,.935],{
+ pickup:true,bed:3.895,doors:4,wheels:6,g:.342,arch:.098,bend:.17,roll:.077,tuck:.1,
+ deck:[[0,1.301],[.324,1.368],[1.175,1.399],[1.612,1.369],[2.074,1.348],[3.56,1.391],[4.485,1.426],[5.89,1.411]],
+ roofline:[[1.542,1.373],[1.871,1.696],[2.056,1.866],[2.164,1.9],[2.73,1.918],[3.41,1.914],[3.61,1.896],[3.686,1.853],[3.823,1.391]],
+ rise:2.082,slope:3.676,seat:2.336,aperture:[1.683,3.597],breaks:[2.597],door:3.772
+});
+car('mustang','ford/mustang',2024,'GT Fastback',4.811,1.915,1.397,2.718,.961,.349,.255,.2413,.836,[2.291,.532,.393,.656],{
+ sport:true,doors:2,wheels:5,g:.143,arch:.034,bend:.218,roll:.077,tuck:.172,
+ deck:[[0,.803],[.234,.852],[.942,.913],[1.574,.935],[1.754,.929],[2.448,.923],[3.149,.96],[3.541,1.01],[4.267,1.019],[4.67,1.013],[4.811,1.005]],
+ roofline:[[1.713,.93],[1.993,1.107],[2.327,1.304],[2.501,1.367],[2.813,1.397],[3.02,1.392],[3.358,1.335],[3.832,1.169],[4.277,1.019]],
+ rise:2.412,slope:3.278,seat:2.515,aperture:[1.923,3.665],breaks:[2.961],door:2.961
+});
+car('challenger','dodge/challenger',2023,'R/T',5.027,1.923,1.465,2.946,.969,.363,.245,.254,.85,[2.324,.556,.481,.632],{
+ sport:true,doors:2,wheels:5,g:.156,arch:.038,bend:.15,roll:.059,tuck:.119,
+ deck:[[0,.857],[.32,.889],[1.133,.94],[1.632,.975],[2.419,.986],[3.032,1.001],[3.32,1.056],[3.902,1.066],[4.535,1.053],[5.027,1.039]],
+ roofline:[[1.702,.976],[2.04,1.241],[2.274,1.403],[2.473,1.45],[2.884,1.465],[3.252,1.449],[3.514,1.393],[3.904,1.192],[4.206,1.06]],
+ rise:2.312,slope:3.481,seat:2.594,aperture:[1.893,3.593],breaks:[3.034],door:3.034
+});
+car('wrangler','jeep/wrangler',2023,'Rubicon 2-door',4.232,1.875,1.87,2.459,.754,.416,.285,.216,.84,[1.98,.814,1.194,.94,0,.514],{
+ clad:true,doors:2,wheels:5,g:.359
+});
+car('civic','honda/civic',2023,'Sport Sedan',4.674,1.801,1.415,2.736,.929,.323,.235,.229,.72,[1.961,.524,.492,.42],{
+ doors:4,wheels:5,g:.142,arch:.043,bend:.261,roll:.062,tuck:.137,
+ deck:[[0,.777],[.284,.821],[.961,.884],[1.461,.92],[2.318,.927],[3.431,.975],[3.995,1.02],[4.534,1.021],[4.674,.995]],
+ roofline:[[1.408,.917],[1.784,1.174],[2.049,1.335],[2.256,1.392],[2.611,1.415],[2.89,1.408],[3.187,1.366],[3.587,1.216],[4.013,1.02]],
+ rise:2.143,slope:3.241,seat:2.127,aperture:[1.574,3.644],breaks:[2.539,3.357],door:3.423
+});
+car('camry','toyota/camry',2023,'SE',4.895,1.839,1.445,2.825,.988,.33,.235,.229,.735,[2.026,.519,.712,.423],{
+ doors:4,wheels:5,g:.145,arch:.041,bend:.304,roll:.076,tuck:.161,
+ deck:[[0,.762],[.18,.817],[.928,.912],[1.464,.941],[1.876,.945],[2.498,.964],[3.387,1.027],[4.06,1.073],[4.651,1.054],[4.895,1.014]],
+ roofline:[[1.478,.941],[1.931,1.238],[2.177,1.376],[2.376,1.425],[2.728,1.445],[3.013,1.433],[3.293,1.383],[3.795,1.205],[4.108,1.073]],
+ rise:2.256,slope:3.368,seat:2.246,aperture:[1.673,3.815],breaks:[2.627,3.49],door:3.587
+});
+car('corvette','chevrolet/corvette',2023,'Stingray Coupe',4.630,1.933,1.234,2.722,1.037,.346,.305,.254,.644,[1.992,.477,.431,.625],{
+ exotic:true,sport:true,doors:2,wheels:5,g:.114,arch:.028,bend:.383,roll:.081,tuck:.207,
+ deck:[[0,.553],[.316,.611],[.919,.733],[1.233,.809],[1.652,.808],[2.471,.852],[2.936,.922],[3.29,.992],[3.93,1.001],[4.429,.97],[4.63,.964]],
+ roofline:[[1.208,.805],[1.648,1.037],[1.94,1.181],[2.092,1.22],[2.32,1.234],[2.616,1.217],[2.791,1.189],[3.379,1.06],[3.939,1.001]],
+ rise:1.971,slope:2.739,seat:2.233,aperture:[1.504,2.987],breaks:[],door:2.762
+});
+// The build composes local sources only. The browser runs plain external JS,
+// with no eval, templates or remote model dependencies.
+function replaceOne(src,marker,next){
+ const i=src.indexOf(marker);
+ if(i<0||i!==src.lastIndexOf(marker))throw Error('R16 geometry kernel mismatch at '+marker);
+ return src.slice(0,i)+next+src.slice(i+marker.length);
+}
+function extend(src,format=s=>s){
+ const reg='const specifications=[...fleet.specs,...fleet.signature,';
+ const draw='if(s.signature)sculpt();else if(semi)tractor();else road();';
+ src=replaceOne(src,reg,reg+'...'+JSON.stringify(definitions.map(format))+',');
+ src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.batch16)coachwork();else '+draw);
+ const rim='if(s.rim){\n  // Stock wheels.';
+ return replaceOne(src,rim,fs.readFileSync(path.join(__dirname,'forged.js'),'utf8')+'\n'+rim);
+}
+function sourceModels(){
+ const source=extend(fs.readFileSync(path.join(__dirname,'../js/gx3d-model.js'),'utf8'));
+ return require('node:vm').runInThisContext('(function(module){'+source+'\nreturn module.exports})',{filename:'R16-geometry.js'})({exports:{}});
+}
+module.exports={definitions,extend,sourceModels};
+
