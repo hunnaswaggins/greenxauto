@@ -16,6 +16,10 @@ function defaultDistance(){
   return (model.make?7.45:6.05)*Math.max(L/4.7,H/1.85);
 }
 function freshOrbit(){
+  if(model.id==='tesla-cybertruck-awd-v1'){
+    orbit={az:-.835,el:.204,distance:7.68,target:[0,H*.495,0]};
+    return;
+  }
   if(model.id==='tesla-model3-2024-highland-v1'){
     orbit={az:-.872,el:.178,distance:6.53,target:[0,H*.50,0]};
     return;
@@ -105,12 +109,17 @@ precision highp float;in vec3 p;in vec3 n;out vec4 outColor;uniform vec3 uColor;
 vec3 layer(vec3 base,sampler2D tex,vec2 uv,float weight){if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return base;vec4 t=texture(tex,uv);return mix(base,t.rgb,t.a*weight);}
 float band(float t,float w){float v=t/w;return exp(-v*v);}
 void main(){if(uMode==2){float shade=exp(-pow(abs(p.x)/(uDims.x*.48),4.)-pow(abs(p.z)/(uDims.y*.48),4.))*.52;
+if(abs(uDims.x-5.6829)<.0001){
+  vec2 d=vec2(abs(p.x+.14565)-1.8175,abs(p.z)-.886);
+  shade+=.63*band(d.x,.305)*band(d.y,.19)+.27*band(d.x,.6)*band(d.y,.34);
+}
 if(abs(uDims.x-4.695)<.0001||abs(uDims.x-4.72)<.0001){
   vec2 delta=vec2(abs(p.x+(abs(uDims.x-4.72)<.0001?.0545:.0685))-1.4375,abs(p.z)-(abs(uDims.x-4.72)<.0001?.792:.79));
   shade+=.48*band(delta.x,.285)*band(delta.y,.18)+.23*band(delta.x,.5)*band(delta.y,.25);
 }
 vec2 grid=abs(fract(p.xz*1.0-.5)-.5)/max(fwidth(p.xz),vec2(.001));float line=(1.-min(min(grid.x,grid.y),1.))*.12;outColor=vec4(mix(vec3(.38,.53,.45),vec3(.015,.025,.02),clamp(shade*2.,0.,1.)),clamp(shade+line*exp(-length(p.xz)*.16),0.,.72));return;}
 vec3 N=normalize(n),base=uColor;float L=uDims.x,W=uDims.y,H=uDims.z;float x=p.x/L+.5,z=p.z/W+.5,y=1.-p.y/H;
+if(uMode==17)base=layer(base,uTop,vec2(x,z),1.);
 if(uMode==1||uMode==5){base=layer(base,uLeft,vec2(x,y),smoothstep(.22,.66,N.z));base=layer(base,uRight,vec2(1.-x,y),smoothstep(.22,.66,-N.z));base=layer(base,uFront,vec2(z,y),smoothstep(.30,.72,-N.x));base=layer(base,uRear,vec2(1.-z,y),smoothstep(.30,.72,N.x));base=layer(base,uTop,vec2(x,z),smoothstep(.24,.70,N.y));}
 vec3 light=normalize(vec3(-.55,1.,.65)),eye=normalize(uEye-p);float diff=max(dot(N,light),0.);float hemi=.48+.25*max(N.y,0.)+.10*max(-N.z,0.);float spec=pow(max(dot(reflect(-light,N),eye),0.),uMode==1?35.:19.);float rim=pow(1.-max(dot(N,eye),0.),3.)*.10;vec3 result=base*(hemi+diff*.27)+vec3(spec*.17+rim);
 
@@ -122,7 +131,39 @@ if(uMode>=3){
   float softbox=band(R.y-.77,.16)*band(R.x+.40,.38);
   float bounce=band(R.y+.43,.22);
   float high=band(R.y-.19-.04*R.z,.068);
-  if(uMode==5){
+  if(uMode==17){
+    result=base*(.78+.12*sky+.13*diff)+vec3(.028*strip+.018*fres);
+  }else if(uMode==5&&abs(L-5.6829)<.0001){
+    // Anisotropic satin grain with soft, broad studio reflections across flat steel.
+    float side=abs(N.z),Z=abs(p.z);
+    float horizon=R.y+.037*p.x-.07*R.x+.022*p.z;
+    float window=band(horizon-.235,.31);
+    float shade=.483+.115*diff+.06*N.y+.206*sky+.11*window+.083*bounce;
+    float silver=1.-smoothstep(.08,.45,max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b)));
+    float pattern=sin(2350.*p.y+11.*p.x+4.*p.z)+.37*sin(3115.*p.y+5.*p.z);
+    float grain=pattern*.009*smoothstep(.0,.9,side)*silver;
+    float post=band(R.x-.19*R.z+.15,.37);
+    float sweep=band(R.y+.17-.06*R.x,.105);
+    float env=.044*sky+.072*strip+.076*high+.105*fres+.09*softbox+.052*post+.032*window+.055*sweep;
+    float fade=.74+.26*smoothstep(.29,.73,p.y);
+    float arch=abs(abs(p.x+.14565)-1.8175);
+    float archTop=min(1.055,1.568-1.645*arch);
+    float ao=1.-.25*band(max(arch-.58,p.y-archTop),.057)*smoothstep(.87,.97,Z);
+    ao*=1.-.19*band(p.x+1.36,.139)*band(p.y-1.10,.125)*side;
+    float ambient=.045*band(p.x+1.7,.83)*side+.075*band(p.x-2.12,.90)*side;
+    float broad=band(p.y-.75-.05*p.x-.24*eye.y+.076*R.x,.275);
+    float roofPlane=smoothstep(.2,.83,N.y);
+    float roofLight=band(p.z-.7*eye.z-.13*p.x,.95)*roofPlane;
+    float cap=band(p.z+.21*R.z+.35,.73)*(1.-side);
+
+    float brush=grain*clamp(1.-330.*fwidth(p.y),0.,1.);
+    float metal=.467+.064*diff+.154*sky+.084*window+.102*ambient+.037*bounce;
+    metal+=.083*post+.188*broad-.065*roofLight+.085*cap+.04*R.x;
+    metal+=.04*side*band(p.x+1.69,.64)-.033*band(p.x+1.,.55)+.03*band(p.x-.89,.82);
+    float value=mix(shade+ambient,metal+brush,silver);
+    result=(base*vec3(1.,.99,.972)*value+vec3(.938,.976,1.)*env*mix(.67,.52,silver))*fade*ao;
+    if(dot(eye,N)<-.01)result*=.24;
+  }else if(uMode==5){
     float coat=pow(max(dot(R,light),0.),76.);
     float sill=smoothstep(.09,.45,p.y);
     float lightness=(.435+.125*diff+.085*max(N.y,0.)+.267*sky+.079*bounce+.067*strip+.12*(1.-N.x)*.5)*(.68+.32*sill);
@@ -190,7 +231,7 @@ function selection(){overlay.clearRect(0,0,O.width,O.height);let a=active();if(v
 // Draw the same VAOs twice in a single WebGL context. Capture the small pass into
 // the corner button before the full pass so exports always contain only the car.
 // The dedicated sedan draws its glazing last over the solid cabin.
-const finish={glass:3,chrome:4,alloy:4,headlamp:4,paint:5,roof:6,tail:7,brightRed:7,reflector:7,rubber:8,interior:9,seat:9,optic:10,satin:11,cut:12,rim:13,matrix:10,led:14,garnet:7,anodized:15,vane:11};
+const finish={glass:3,chrome:4,alloy:4,headlamp:4,paint:5,roof:6,tail:7,brightRed:7,reflector:7,rubber:8,interior:9,seat:9,optic:10,satin:11,cut:12,rim:13,matrix:10,led:14,garnet:7,anodized:15,vane:11,tread:8,tonneau:17,lightbar:14,turn:14};
 function drawGL(cameraData,width,height,ground){
   gl.viewport(0,0,width,height);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -283,7 +324,18 @@ function queue(){if(!queued){queued=true;requestAnimationFrame(render)}}new Resi
 function options(el,items){el.replaceChildren();for(let [value,name] of items){let o=document.createElement('option');o.value=value;o.textContent=name;el.append(o)}}function unique(a){return [...new Set(a)]}
 function updateCategories(){let c=$('collection3').value;options($('category3'),[['all','All categories'],...unique(catalog.filter(p=>c==='all'||p.collection===c).map(p=>p.category)).map(c=>[c,c])]);renderCatalog()}
 function renderCatalog(){let c=$('collection3').value,k=$('category3').value,s=$('search3').value.toLowerCase().trim(),a=catalog.filter(p=>(c==='all'||p.collection===c)&&(k==='all'||p.category===k)&&(!s||(p.name+' '+p.category+' '+p.collection).toLowerCase().includes(s)));let div=$('products3');div.replaceChildren();$('catalog-count').textContent=a.length;for(let p of a){let b=document.createElement('button');b.className='gx3-product';b.title=p.description||p.name;let im=document.createElement('img');im.src=p.asset;im.alt='';im.loading='lazy';let n=document.createElement('b');n.textContent=(p.placeholder?p.category+' · ':'')+p.name;let price=document.createElement('small');price.textContent=p.physicalProduct?money(p.price):'Free preview';b.append(im,n,price);b.onclick=()=>addProduct(p);div.append(b)}if(!a.length){let p=document.createElement('p');p.className='gx3-empty';p.textContent='No matching designs.';div.append(p)}}
-function layerName(a){return a.kind==='text'?a.text:a.kind==='upload'?a.name:product(a)?.name||'Catalog decal'}function initLayer(kind,v){return {id:uid(),kind,view:v,u:.5,v:v==='top'?.5:.57,width:26,rotation:0,opacity:100,tint:'#b9ff42',flip:false,manual:false}}function hood(a,m=model){a.view='top';a.u=m.hood[0]/m.length+.5;a.v=m.hood[1]/m.width+.5;a.rotation=90;a.manual=false;a.width=fixed(a)||30}
+function layerName(a){return a.kind==='text'?a.text:a.kind==='upload'?a.name:product(a)?.name||'Catalog decal'}
+// Put free artwork on a visible panel when a projection is first selected.
+// Fixed-size engine products always use the model's dedicated hood anchor.
+function panelCenter(v){
+  if(model.id==='tesla-cybertruck-awd-v1'){
+    if(v==='top')return {u:4.62/L,v:.5};
+    if(v==='rear')return {u:.5,v:1-.944/H};
+    if(v==='front')return {u:.5,v:1-.818/H};
+  }
+  return {u:.5,v:v==='top'?.5:.57};
+}
+function initLayer(kind,v){return {id:uid(),kind,view:v,...panelCenter(v),width:26,rotation:0,opacity:100,tint:'#b9ff42',flip:false,manual:false}}function hood(a,m=model){a.view='top';a.u=m.hood[0]/m.length+.5;a.v=m.hood[1]/m.width+.5;a.rotation=90;a.manual=false;a.width=fixed(a)||30}
 function addProduct(p){if(state.layers.length>=60){status('Maximum 60 layers in this prototype.');return}let v=V.includes(p.preferredView)?p.preferredView:'left',a={...initLayer('catalog',v),productId:p.id};if(p.fixedSizeIn)hood(a);mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);status(p.name+' added. '+(locked(a)?'Hood placement locked.'+(modelById.get(state.model).hoodDepth<.762?' Short hood: check projected coverage.':''):'Drag or adjust the layer.'))}
 function addText(){if(state.layers.length>=60)return;let a={...initLayer('text',view==='orbit'?'left':view),text:'GREENXAUTO',width:34};mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);$('text3').focus();$('text3').select();status('Lettering added. Edit the text on the right.')}
 function refresh(mark=true){if(syncModel())updateVehicleUI();if(mark)dirty=true;let a=active();if(!a)selected=null;let list=$('layers3');list.replaceChildren();$('layers-count').textContent=state.layers.length;for(let x of [...state.layers].reverse()){let b=document.createElement('button');b.className='gx3-layer'+(x.id===selected?' active':'');let ico=document.createElement('span');ico.textContent=x.kind==='text'?'T':x.kind==='upload'?'↑':'◇';let name=document.createElement('span');name.textContent=layerName(x);let meta=document.createElement('small');meta.textContent=label(x.view)+' · '+(locked(x)?'Locked · ':'')+Math.round(x.width)+' in';name.append(meta);b.append(ico,name);b.onclick=()=>{selected=x.id;setView(x.view)};list.append(b)}if(!state.layers.length){let p=document.createElement('p');p.className='gx3-empty';p.textContent='No layers yet. Select a decal or add lettering.';list.append(p)}$('edit3').hidden=!a;$('paint3').value=state.paint;$('undo3').disabled=!history.length;$('redo3').disabled=!future.length;let sum=state.layers.reduce((n,x)=>n+(product(x)?.price||0),0);$('total3').textContent=money(sum);$('subtotal-note').textContent=state.layers.length+' layer'+(state.layers.length!==1?'s':'')+' · previews are free';if(a){let p=product(a),l=locked(a),f=!!fixed(a);$('name3').textContent=layerName(a);$('footprint3').textContent='≈ '+a.width.toFixed(1)+' × '+(a.width/imageAspect(a)).toFixed(1)+' in projected';$('lock3').hidden=!f;$('unlock3').textContent=l?'Manual adjustment':'Lock placement';$('layer-view3').value=a.view;$('layer-view3').disabled=f;$('size3').value=a.width;$('size3').disabled=f;$('rotation3').value=a.rotation;$('rotation3').disabled=l;$('opacity3').value=a.opacity;$('tint3').value=a.tint;$('tint3').disabled=!(a.kind==='text'||p?.tintable);$('flip3').disabled=l;$('text-group').hidden=a.kind!=='text';if(document.activeElement!==$('text3'))$('text3').value=a.text||'';$('size-value3').textContent=a.width.toFixed(1)+' in';$('rotation-value3').textContent=a.rotation+'°';$('opacity-value3').textContent=a.opacity+'%';$('up3').disabled=state.layers.indexOf(a)===state.layers.length-1;$('down3').disabled=state.layers.indexOf(a)===0}queue()}
@@ -292,7 +344,7 @@ options($('collection3'),[['all','All collections'],...unique(catalog.map(p=>p.c
 for(let h of ['#eceef0','#20262a','#d12b36','#2864c5','#a4d34c','#b9a28b']){let b=document.createElement('button');b.style.background=h;b.title='Paint '+h;b.setAttribute('aria-label',b.title);b.onclick=()=>mutate(()=>state.paint=h);$('swatches').append(b)}
 function slider(id,fn){let el=$(id);el.addEventListener('pointerdown',()=>sliderOld=snapshot());el.addEventListener('focus',()=>{if(sliderOld===null)sliderOld=snapshot()});el.oninput=()=>{if(sliderOld===null)sliderOld=snapshot();fn(el.value);refresh()};function finish(){if(sliderOld!==null){record(sliderOld);sliderOld=null;refresh(false)}}el.onchange=finish;el.onblur=finish}
 slider('paint3',v=>state.paint=v);slider('size3',v=>{let a=active();if(a&&!fixed(a))a.width=+v});slider('rotation3',v=>{let a=active();if(a&&!locked(a))a.rotation=+v});slider('opacity3',v=>{let a=active();if(a)a.opacity=+v});slider('tint3',v=>{let a=active();if(a)a.tint=v});slider('text3',v=>{let a=active();if(a?.kind==='text')a.text=v.slice(0,80)});
-$('layer-view3').onchange=e=>{let a=active();if(a&&!fixed(a)){mutate(()=>{a.view=e.target.value;a.u=.5;a.v=a.view==='top'?.5:.57});setView(a.view)}};$('unlock3').onclick=()=>{let a=active();if(fixed(a))mutate(()=>a.manual=!a.manual)};$('hood3').onclick=()=>{let a=active();if(fixed(a)){mutate(()=>hood(a));setView('top')}};$('flip3').onclick=()=>{let a=active();if(a&&!locked(a))mutate(()=>a.flip=!a.flip)};$('duplicate3').onclick=()=>{let a=active();if(a&&state.layers.length<60)mutate(()=>{let b={...a,id:uid()};if(!locked(b))b.u=clamp(b.u+.04,0,1);state.layers.push(b);selected=b.id})};$('delete3').onclick=()=>mutate(()=>{state.layers=state.layers.filter(a=>a.id!==selected);selected=null});function shift(n){let a=active(),i=state.layers.indexOf(a),j=i+n;if(i>=0&&j>=0&&j<state.layers.length)mutate(()=>{[state.layers[i],state.layers[j]]=[state.layers[j],state.layers[i]]})}$('up3').onclick=()=>shift(1);$('down3').onclick=()=>shift(-1);$('undo3').onclick=()=>{if(history.length){future.push(snapshot());state=JSON.parse(history.pop());refresh()}};$('redo3').onclick=()=>{if(future.length){history.push(snapshot());state=JSON.parse(future.pop());refresh()}};$('clear3').onclick=()=>{if(state.layers.length&&confirm('Remove every layer from this 3D build?'))mutate(()=>{state.layers=[];selected=null})};
+$('layer-view3').onchange=e=>{let a=active();if(a&&!fixed(a)){mutate(()=>{a.view=e.target.value;Object.assign(a,panelCenter(a.view))});setView(a.view)}};$('unlock3').onclick=()=>{let a=active();if(fixed(a))mutate(()=>a.manual=!a.manual)};$('hood3').onclick=()=>{let a=active();if(fixed(a)){mutate(()=>hood(a));setView('top')}};$('flip3').onclick=()=>{let a=active();if(a&&!locked(a))mutate(()=>a.flip=!a.flip)};$('duplicate3').onclick=()=>{let a=active();if(a&&state.layers.length<60)mutate(()=>{let b={...a,id:uid()};if(!locked(b))b.u=clamp(b.u+.04,0,1);state.layers.push(b);selected=b.id})};$('delete3').onclick=()=>mutate(()=>{state.layers=state.layers.filter(a=>a.id!==selected);selected=null});function shift(n){let a=active(),i=state.layers.indexOf(a),j=i+n;if(i>=0&&j>=0&&j<state.layers.length)mutate(()=>{[state.layers[i],state.layers[j]]=[state.layers[j],state.layers[i]]})}$('up3').onclick=()=>shift(1);$('down3').onclick=()=>shift(-1);$('undo3').onclick=()=>{if(history.length){future.push(snapshot());state=JSON.parse(history.pop());refresh()}};$('redo3').onclick=()=>{if(future.length){history.push(snapshot());state=JSON.parse(future.pop());refresh()}};$('clear3').onclick=()=>{if(state.layers.length&&confirm('Remove every layer from this 3D build?'))mutate(()=>{state.layers=[];selected=null})};
 function loadImageFile(file){if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 12 MB.');return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{let f=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/png'))}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Image could not be decoded.'))};im.src=url})}
 $('upload3').onchange=async e=>{try{let f=e.target.files[0];if(!f||state.layers.length>=60)return;let src=await loadImageFile(f),a={...initLayer('upload',view==='orbit'?'left':view),src,name:f.name.slice(0,100)};mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);status('Artwork imported.')}catch(e){status(e.message)}finally{$('upload3').value=''}};
 function point(e){let r=C.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}function hit(u,v){let d=domain(view);for(let a of [...state.layers].reverse()){if(a.view!==view)continue;let x=(u-a.u)*d[0],y=(v-a.v)*d[1],t=-rad(a.rotation),rx=x*Math.cos(t)-y*Math.sin(t),ry=x*Math.sin(t)+y*Math.cos(t);if(Math.abs(rx)<=a.width*.0254/2+.025&&Math.abs(ry)<=a.width*.0254/imageAspect(a)/2+.025)return a}return null}
@@ -412,6 +464,7 @@ const crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88
 async function exportBuild(all){if(exporting)return;exporting=true;let old={view,snapZoom,snapPan:[...snapPan]},buttons=[...document.querySelectorAll('button,input,select')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{status('Preparing artwork and export…');await readyImages();if(!all)download(await pngBlob(),'greenxauto-3d-'+view+'.png');else{let files=[['build.json',buildBlob()]];for(let v of V){view=v;snapZoom=1;snapPan=[0,0];render();files.push([v+'.png',await pngBlob()])}download(await zip(files),'greenxauto-3d-build.zip')}status(all?'Exported build JSON and five views.':'PNG downloaded.')}catch(e){status(e.message)}finally{view=old.view;snapZoom=old.snapZoom;snapPan=old.snapPan;buttons.forEach((b,i)=>b.disabled=disabled[i]);exporting=false;refresh(false)}}$('png3').onclick=()=>exportBuild(false);$('bundle3').onclick=()=>exportBuild(true);
 // Existing builds keep their model ID. Shared links can open either Tesla directly.
 const startVehicle=typeof location!=='undefined'?new URLSearchParams(location.search).get('vehicle'):'';
+if(startVehicle==='cybertruck')state.model='tesla-cybertruck-awd-v1';
 if(startVehicle==='highland')state.model='tesla-model3-2024-highland-v1';
 if(startVehicle==='original')state.model='tesla-model3-2017-2023-v1';
 refresh();setView('orbit');

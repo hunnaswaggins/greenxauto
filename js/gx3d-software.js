@@ -6,12 +6,28 @@ function sample(v,u,t,weight,c){let tex=textures[v];if(!tex||weight<=0||u<0||t<0
 const axleOffset=model.id==='tesla-model3-2024-highland-v1'?.0545:.0685;
 const band=(x,w)=>Math.exp(-(x/w)*(x/w));
 const light=[-.419,.761,.495],base=[0,0,0];for(let [mat,mesh] of Object.entries(model.meshes)){let p=mesh.positions,n=mesh.normals,mc=mat==='paint'?paint:model.materials[mat],isPaint=mat==='paint';for(let i=0;i<p.length;i+=9){let A=project(p[i],p[i+1],p[i+2]),B=project(p[i+3],p[i+4],p[i+5]),C=project(p[i+6],p[i+7],p[i+8]);if(!A||!B||!C)continue;let ax=A[0],ay=A[1],bx=B[0],by=B[1],cx=C[0],cy=C[1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<.00001)continue;let x0=max(0,Math.floor(min(ax,min(bx,cx)))),x1=min(width-1,Math.ceil(max(ax,max(bx,cx)))),y0=max(0,Math.floor(min(ay,min(by,cy)))),y1=min(height-1,Math.ceil(max(ay,max(by,cy))));let inv=1/den,du=(by-cy)*inv,dv=(cy-ay)*inv;
-for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-ay)*(x0+.5-cx)+(ax-cx)*(y+.5-cy))*inv;for(let x=x0;x<=x1;x++,a+=du,b+=dv){let c=1-a-b;if(a<-.00001||b<-.00001||c<-.00001)continue;let index=y*width+x,z=a*A[2]+b*B[2]+c*C[2];if(z>=depth[index])continue;depth[index]=z;let f=a*A[3],g=b*B[3],h=c*C[3],sum=1/(f+g+h);f*=sum;g*=sum;h*=sum;let px=p[i]*f+p[i+3]*g+p[i+6]*h,py=p[i+1]*f+p[i+4]*g+p[i+7]*h,pz=p[i+2]*f+p[i+5]*g+p[i+8]*h,nx=n[i]*f+n[i+3]*g+n[i+6]*h,ny=n[i+1]*f+n[i+4]*g+n[i+7]*h,nz=n[i+2]*f+n[i+5]*g+n[i+8]*h,nn=1/(Math.hypot(nx,ny,nz)||1);nx*=nn;ny*=nn;nz*=nn;base[0]=mc[0];base[1]=mc[1];base[2]=mc[2];if(isPaint){let u=px/L+.5,t=1-py/H,s=pz/W+.5;sample('left',u,t,ss(.22,.66,nz),base);sample('right',1-u,t,ss(.22,.66,-nz),base);sample('front',s,t,ss(.30,.72,-nx),base);sample('rear',1-s,t,ss(.30,.72,nx),base);sample('top',u,s,ss(.24,.70,ny),base)}let nd=nx*light[0]+ny*light[1]+nz*light[2],ex=eye[0]-px,ey=eye[1]-py,ez=eye[2]-pz,ee=1/(Math.hypot(ex,ey,ez)||1);ex*=ee;ey*=ee;ez*=ee;let spec=Math.pow(max(0,(2*nd*nx-light[0])*ex+(2*nd*ny-light[1])*ey+(2*nd*nz-light[2])*ez),isPaint?35:19)*.17,rim=Math.pow(1-max(0,nx*ex+ny*ey+nz*ez),3)*.10,shade=.48+.25*max(ny,0)+.10*max(-nz,0)+max(nd,0)*.27;let glow=spec+rim,er=0,eg=0,eb=0;if(model.make){
+for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-ay)*(x0+.5-cx)+(ax-cx)*(y+.5-cy))*inv;for(let x=x0;x<=x1;x++,a+=du,b+=dv){let c=1-a-b;if(a<-.00001||b<-.00001||c<-.00001)continue;let index=y*width+x,z=a*A[2]+b*B[2]+c*C[2];if(z>=depth[index])continue;depth[index]=z;let f=a*A[3],g=b*B[3],h=c*C[3],sum=1/(f+g+h);f*=sum;g*=sum;h*=sum;let px=p[i]*f+p[i+3]*g+p[i+6]*h,py=p[i+1]*f+p[i+4]*g+p[i+7]*h,pz=p[i+2]*f+p[i+5]*g+p[i+8]*h,nx=n[i]*f+n[i+3]*g+n[i+6]*h,ny=n[i+1]*f+n[i+4]*g+n[i+7]*h,nz=n[i+2]*f+n[i+5]*g+n[i+8]*h,nn=1/(Math.hypot(nx,ny,nz)||1);nx*=nn;ny*=nn;nz*=nn;base[0]=mc[0];base[1]=mc[1];base[2]=mc[2];if(mat==='tonneau')sample('top',px/L+.5,pz/W+.5,1,base);if(isPaint){let u=px/L+.5,t=1-py/H,s=pz/W+.5;sample('left',u,t,ss(.22,.66,nz),base);sample('right',1-u,t,ss(.22,.66,-nz),base);sample('front',s,t,ss(.30,.72,-nx),base);sample('rear',1-s,t,ss(.30,.72,nx),base);sample('top',u,s,ss(.24,.70,ny),base)}let nd=nx*light[0]+ny*light[1]+nz*light[2],ex=eye[0]-px,ey=eye[1]-py,ez=eye[2]-pz,ee=1/(Math.hypot(ex,ey,ez)||1);ex*=ee;ey*=ee;ez*=ee;let spec=Math.pow(max(0,(2*nd*nx-light[0])*ex+(2*nd*ny-light[1])*ey+(2*nd*nz-light[2])*ez),isPaint?35:19)*.17,rim=Math.pow(1-max(0,nx*ex+ny*ey+nz*ez),3)*.10,shade=.48+.25*max(ny,0)+.10*max(-nz,0)+max(nd,0)*.27;let glow=spec+rim,er=0,eg=0,eb=0;if(model.make){
  const ne=nx*ex+ny*ey+nz*ez,rx=2*ne*nx-ex,ry=2*ne*ny-ey,rz=2*ne*nz-ez,
   sky=ss(-.12,.40,ry),diff=max(nd,0),fres=(1-clamp(ne,0,1))**4,
   strip=band(ry-.48-.07*rx,.19),softbox=band(ry-.77,.16)*band(rx+.40,.38),
   bounce=band(ry+.43,.22),high=band(ry-.19-.04*rz,.068);
- if(isPaint){
+ if(mat==='tonneau'){
+  shade=.78+.12*sky+.13*diff;glow=.028*strip+.018*fres;
+ }else if(isPaint&&model.id==='tesla-cybertruck-awd-v1'){
+  const side=Math.abs(nz),Z=Math.abs(pz),win=band(ry+.037*px-.07*rx+.022*pz-.235,.31),
+  arch=Math.abs(Math.abs(px+.14565)-1.8175),archTop=min(1.055,1.568-1.645*arch);
+  let factor=(.74+.26*ss(.29,.73,py))*(1-.25*band(max(arch-.58,py-archTop),.057)*ss(.87,.97,Z));
+  factor*=1-.19*band(px+1.36,.139)*band(py-1.10,.125)*side;
+  if(ne<-.01)factor*=.24;
+  shade=(.483+.115*diff+.06*ny+.206*sky+.11*win+.083*bounce+.045*band(px+1.7,.83)*side+.075*band(px-2.12,.90)*side)*factor;
+  const silver=1-ss(.08,.45,max(base[0],max(base[1],base[2]))-min(base[0],min(base[1],base[2])));
+  glow=(.044*sky+.072*strip+.076*high+.105*fres+.09*softbox+.052*band(rx-.19*rz+.15,.37)+.032*win+.055*band(ry+.17-.06*rx,.105))*factor*(.67+.33*silver);
+  const broad=band(py-.75-.05*px-.24*ey+.076*rx,.275),roofLight=band(pz-.7*ez-.13*px,.95)*ss(.2,.83,ny),cap=band(pz+.21*rz+.35,.73)*(1-side);
+  const metal=.467+.064*diff+.154*sky+.084*win+.037*bounce+.083*band(rx-.19*rz+.15,.37)+.188*broad-.065*roofLight+.085*cap+.04*rx+.04*side*band(px+1.69,.64)-.033*band(px+1.,.55)+.03*band(px-.89,.82);
+  shade=shade*(1-silver)+factor*metal*silver;
+  glow*=1-.48*silver;
+  er=-.062*glow;eg=-.024*glow-.01*base[1]*shade;eb=-.028*base[2]*shade;
+ }else if(isPaint){
   const coat=max(0,rx*light[0]+ry*light[1]+rz*light[2])**76,sill=ss(.09,.45,py);
   shade=(.43+.125*diff+.085*max(ny,0)+.267*sky+.079*bounce+.067*strip+.06*(1-nx))*(.68+.32*sill);
   const bright=max(base[0],max(base[1],base[2])),neutral=1-ss(.12,.55,bright-min(base[0],min(base[1],base[2]))),top=.97-.25*neutral;
@@ -40,13 +56,13 @@ for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-
   }else{
    const t=ss(1.27,1.46,py);er+=.012*t;eg+=.058*t;eb+=.099*t;
   }
- }else if(mat==='led'){
+ }else if(mat==='led'||mat==='lightbar'||mat==='turn'){
   shade=.926+.055*sky;glow=.056*strip+.044*fres;
  }else if(mat==='anodized'){
   shade=.46+.55*sky+.10*diff;glow=.023*strip+.034*high+.033*fres+.127*softbox;
  }else if(mat==='tail'||mat==='garnet'||mat==='brightRed'||mat==='reflector'){
   shade=.55+.26*sky+.12*diff+.07*bounce;glow=.07*strip+.06*high+.11*softbox+.052*fres;
- }else if(mat==='rubber'){
+ }else if(mat==='rubber'||mat==='tread'){
   shade=.59+.68*sky+.37*diff;glow=.045*strip+.026*bounce+.052*fres;
  }else if(mat==='interior'||mat==='seat'){
   shade=.42+.33*max(ny,0)+.35*diff;glow=.024*fres;
