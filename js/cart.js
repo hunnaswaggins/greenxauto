@@ -17,7 +17,7 @@ window.GX_CART=(()=>{'use strict';
    const args=new URLSearchParams({category:'my-cart',from:'cart'});
    if(line?.source==='build'&&line.layerId){args.set('layer',line.layerId);args.set('angle',line.view)}
    else if(line?.source==='standalone')args.set('place',line.productId);
-   return 'garage.html?'+args
+   return window.GX_EDITOR.page+'?'+args
  }
  const draftKey=m=>m==='3d'?DRAFT3:DRAFT;
  function clear(){const m=mode();if(m)discardDraft(m);localStorage.removeItem(KEY);window.dispatchEvent(new Event('gx-cart-change'))}

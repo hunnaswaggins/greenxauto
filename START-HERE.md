@@ -1,6 +1,14 @@
-# GreenXAuto R16
+# GreenXAuto R16.1
 
-Merge the changed files into the R15 **source root**, alongside your existing garage.html. Keep all subfolders intact. Rebuild with `node tools/build.cjs` and publish the Worker with the updated assets. The build also updates the private order model list. No database migration is needed from R15.
+Merge this mobile patch into the R16 **source root**, alongside your existing garage.html. Keep all subfolders intact. Rebuild with `node tools/build.cjs` and publish the Worker with the updated assets. The build also updates the private order model list. This patch has no database changes.
+
+## Mobile access
+
+Phones, tablets, touch-first devices without hover and browser windows up to 767 CSS pixels wide use Classic 2D. The other desktop layout starts in 3D and retains the 2D link. Orientation changes keep the open editor and its draft. The mode is picked on page load.
+
+Both /garage.html and /garage3d.html forward mobile visits to /garage2d.html. The build inlines js/builder-mode.js before startup. Classic uses a matching nameplate or its 2D body style when available. Existing 3D orders can still be reviewed, downloaded and checked out on mobile. Editing 3D layers requires the desktop editor. The saved designs for the two editors remain separate.
+
+After the build, run `node tools/check-mobile.cjs` to check the published entry points. Test a product page, an item in the cart and a direct builder link on a phone before publishing.
 
 ## New dedicated models
 
@@ -37,7 +45,7 @@ The 3D studio starts with a generic sedan seen from above. Resume draft loads th
 
 Choose Find your car for the 520-entry directory. Search by make or model and choose Original or Highland under Tesla Model 3. Use Sub-models to switch generations later. The Generic Body Styles button opens only the 11 body styles. Add future variants in data/vehicle-variants.json and rebuild the site.
 
-The storefront now opens the 3D studio at /garage.html. Existing /garage3d.html links retain their query and redirect there. Use 2D opens /garage2d.html. Each editor stores a separate draft in the browser. The cart accepts one editable build at a time, plus individual designs.
+On desktop, the storefront opens the 3D studio at /garage.html. Existing /garage3d.html links retain their query and redirect there. Use 2D opens /garage2d.html. Each editor stores a separate draft in the browser. The cart accepts one editable build at a time, plus individual designs.
 
 ## Try the site locally
 

@@ -24,10 +24,19 @@ fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA
 console.log(models.length+' named vehicles, '+templates.length+' Classic 2D generations.');
 fs.writeFileSync(path.join(dist,'js/catalog.js'),'window.GX_CATALOG = '+JSON.stringify(products,null,2)+';\n');console.log('GreenXAuto static site built: '+products.filter(p=>!p.legacy).length+' browsable designs, '+products.filter(p=>p.legacy).length+' legacy assets for saved builds; public assets only.');
 
+// Apply one mobile policy to every storefront entry point. Inline the decision
+// before the page loads its editor so direct links work without a second fetch.
+const editorMode=fs.readFileSync(path.join(root,'js/builder-mode.js'),'utf8');
+const modeTag='<script>'+editorMode+'</script><style>html.gx-mobile [data-desktop-only],#edit-attached[hidden]{display:none!important}</style>';
 // Shared site icon. Modify only the published HTML, leaving source pages intact.
-for(const file of ['index.html','gallery.html','about.html','garage.html','garage2d.html','category.html','product.html','cart.html','orders-admin.html','order-success.html']) {
+for(const file of ['index.html','gallery.html','about.html','garage.html','garage3d.html','garage2d.html','category.html','product.html','cart.html','orders-admin.html','order-success.html']) {
   const target=path.join(dist,file);
   let html=fs.readFileSync(target,'utf8');
+  if(file!=='orders-admin.html'){
+    if(!html.includes('</title>'))throw Error('Missing title in '+file);
+    html=html.replace('</title>',()=>'</title>'+modeTag);
+    html=html.replace(/(src="js\/(?:cart|cart-page|store|garage|vehicle-library)\.js)(?:\?v=[^"]*)?"/g,'$1?v=r161"');
+  }
   html=html.replace(/<link\b[^>]*\brel\s*=\s*["'](?:shortcut icon|icon)["'][^>]*>/gi,'');
   if(!/<\/head>/i.test(html))throw Error('Missing head in '+file);
   html=html.replace(/<\/head>/i,'<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2"><link rel="stylesheet" href="css/nav-polish.css?v=1"></head>');
@@ -128,7 +137,18 @@ const variants=JSON.parse(fs.readFileSync(path.join(root,'data/vehicle-variants.
 for(const [key,versions] of Object.entries(variants)){
   if(!models.some(m=>m.id===key)||!versions.length||versions.some(v=>!gx3.specifications.some(s=>s.id===v.id&&s.make)))throw Error('Missing vehicle mapping '+key)
 }
-fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates,variants,classicFrames:JSON.parse(fs.readFileSync(path.join(root,'data/classic-frames.json'),'utf8'))})+';\n');
+// Resolve shared vehicle links with just the Classic directory, no 3D runtime.
+const classicLinks={};
+for(const spec of gx3.specifications){
+  const parent=Object.keys(variants).find(k=>variants[k].some(v=>v.id===spec.id));
+  const classic=parent&&(variants[parent].find(v=>v.id===spec.id).classic||templates.find(t=>t.modelId===parent)?.id);
+  const choice=classic||parent||(genericIds.includes(spec.body)?'generic/'+spec.body:null);
+  if(!choice)continue;
+  for(const key of [spec.key,spec.id,parent])if(key&&!classicLinks[key])classicLinks[key]=choice;
+}
+Object.assign(classicLinks,{original:classicLinks['tesla-model3-2017-2023-v1'],highland:classicLinks['tesla-model3-2024-highland-v1'],cybertruck:classicLinks['tesla/cybertruck']});
+for(const key of ['x','y','s'])classicLinks[key]=classicLinks['model'+key]=classicLinks['model-'+key];
+fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates,variants,classicLinks,classicFrames:JSON.parse(fs.readFileSync(path.join(root,'data/classic-frames.json'),'utf8'))})+';\n');
 console.log(gx3.specifications.filter(x=>x.make).length+' dedicated 3D versions.');
 console.log('Initial model script '+Math.round(runtime.length/1024)+' KiB. Sedan only. '+fetchers.length+' vehicle files available on demand.');
 
