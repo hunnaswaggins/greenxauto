@@ -63,7 +63,7 @@ const extra=order();extra.standalone[id]=3;await api('stripe/checkout',extra);as
 const doubled=order(),both=doubled.build.profile.build.layers;both.push({...both[0],id:'second'});await api('stripe/checkout',doubled);
 assert.equal(sent[2].get('line_items[0][quantity]'),'2');
 for(const action of [
-  (b,a)=>a.width=31,(b,a)=>a.u=-1,(b,a)=>a.view='left',(b,a)=>a.u=.8,(b,a)=>a.productId='nonexistent',
+  (b,a)=>a.width=31,(b,a)=>a.u=-1,(b,a)=>Object.assign(a,{view:'left',manual:false}),(b,a)=>Object.assign(a,{u:.8,manual:false}),(b,a)=>a.productId='nonexistent',
   b=>b.model='unknown',b=>b.layers.push(b.layers[0]),b=>b.parked=[b.layers[0]],(b,a,p)=>delete p.previews.rear,
   (b,a)=>a.opacity=101,(b,a)=>a.kind='text',(b,a)=>a.rotation=361,(b,a)=>a.manual='yes'
 ]){
@@ -82,5 +82,20 @@ const legacy=order();legacy.standalone={};legacy.build.profile.build={version:2,
 legacy.build.profile.build.layouts.left.push({id:'legacy',productId:stripe.id,x:450,y:275,size:130,angle:0,opacity:100,tint:'#ff0044',flip:false});
 const old=await api('orders',legacy,201);assert.equal((await receipt(old.receiptUrl)).profile.build.version,2);
 assert.equal((await api('orders',{...order(),build:null,standalone:{[stripe.id]:2}},201)).totalCents,0);
+// Custom engine placements retain catalog price and dimensions on every panel.
+for(const view of views){
+  db.exec('SAVEPOINT angle_case');
+  const manual=order();
+  Object.assign(manual.build.profile.build.layers[0],{manual:true,u:.47,v:.59,rotation:-28,view});
+  await api('stripe/checkout',manual);
+  assert.equal(sent.at(-1).get('line_items[0][price_data][unit_amount]'),String(product.price*100));
+  const classic=structuredClone(legacy);classic.requestId=crypto.randomUUID();
+  classic.build.profile.build.layouts.left=[];
+  classic.build.profile.build.layouts[view].push({...legacy.build.profile.build.layouts.left[0],productId:id,engineCustom:true});
+  await api('stripe/checkout',classic);
+  assert.equal(sent.at(-1).get('line_items[0][price_data][unit_amount]'),String(product.price*100))
+  db.exec('ROLLBACK TO angle_case; RELEASE angle_case');
+}
+console.log('PASS · Custom engine placements in five views, both editors.');
 console.log('PASS · 3D and 2D orders, five previews, editable art, catalog-only, deduplication, server prices, quantities, invalid submissions, simulated Stripe and receipts.');
 db.close();

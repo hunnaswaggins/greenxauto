@@ -1,10 +1,14 @@
-# GreenXAuto R14
+# GreenXAuto R15
+
+Click a design to add it to the current view. In free orbit the closest of the five views opens for editing. Dropping on a paintable surface uses that spot. Engine graphics always start centered on the hood. Drag, rotate, flip or choose another panel immediately. Reset to hood center restores the starting position. The catalog print size and price stay the same.
+
+Deploy the updated Worker with the rebuilt site so checkout accepts engine placements on other panels.
 
 Choose a design and use Add to cart above Layers, below the car or in the mobile toolbar. Update cart replaces the current 3D build. Each action sends all visible layers and five previews together.
 
 Visualize in 3D opens the design attached to your cart. Edit in 3D selects the matching placement and camera. A catalog item’s View in 3D previews one copy. Extra quantities remain in the cart. Use My cart in the editor to place more graphics.
 
-For a Classic 2D order, the 3D preview uses the closest available vehicle and maps the five views to the body. Review positions and lettering before saving. A locked hood graphic uses its original physical size. If there are unsent changes, Open newer draft in 3D previews those instead. Your existing cart stays unchanged until you confirm replacing the 2D build. The Classic editor and separate 2D draft remain available. Legacy artwork and builds over 60 layers may require Classic 2D.
+For a Classic 2D order, the 3D preview uses the closest available vehicle and maps the five views to the body. Review positions and lettering before saving. Engine graphics keep their original print size. If there are unsent changes, Open newer draft in 3D previews those instead. Your existing cart stays unchanged until you confirm replacing the 2D build. The Classic editor and separate 2D draft remain available. Legacy artwork and builds over 60 layers may require Classic 2D.
 
 When updating Classic templates, keep data/classic-frames.json aligned with the original rendered silhouettes. Each array gives the left, top, width and height in the Classic 1000 by 600 canvas, followed by inches per pixel.
 
