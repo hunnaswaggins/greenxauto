@@ -162,6 +162,11 @@ if(uMode>=3){
     metal+=.04*side*band(p.x+1.69,.64)-.033*band(p.x+1.,.55)+.03*band(p.x-.89,.82);
     float value=mix(shade+ambient,metal+brush,silver);
     result=(base*vec3(1.,.99,.972)*value+vec3(.938,.976,1.)*env*mix(.67,.52,silver))*fade*ao;
+    // Broad vertical reflection across the folded stainless powergate.
+    float frontPanel=smoothstep(.80,.94,-N.x)*(1.-smoothstep(.18,.29,abs(N.y)));
+    float wing=smoothstep(.12,.37,side)*frontPanel;
+    result*=1.-wing*(.088+.035*band(R.z,.52));
+    result+=vec3(.028,.030,.032)*frontPanel*band(R.z-.4*R.x,.37);
     if(dot(eye,N)<-.01)result*=.24;
   }else if(uMode==5){
     float coat=pow(max(dot(R,light),0.),76.);

@@ -26,7 +26,10 @@ for(let y=y0;y<=y1;y++){let a=((by-cy)*(x0+.5-cx)+(cx-bx)*(y+.5-cy))*inv,b=((cy-
   const metal=.467+.064*diff+.154*sky+.084*win+.037*bounce+.083*band(rx-.19*rz+.15,.37)+.188*broad-.065*roofLight+.085*cap+.04*rx+.04*side*band(px+1.69,.64)-.033*band(px+1.,.55)+.03*band(px-.89,.82);
   shade=shade*(1-silver)+factor*metal*silver;
   glow*=1-.48*silver;
-  er=-.062*glow;eg=-.024*glow-.01*base[1]*shade;eb=-.028*base[2]*shade;
+  const frontPanel=ss(.80,.94,-nx)*(1-ss(.18,.29,Math.abs(ny))),wing=ss(.12,.37,side)*frontPanel;
+  const reflectance=1-wing*(.088+.035*band(rz,.52)),shine=frontPanel*band(rz-.4*rx,.37);
+  shade*=reflectance;glow*=reflectance;
+  er=-.062*glow+.028*shine;eg=-.024*glow-.01*base[1]*shade+.030*shine;eb=-.028*base[2]*shade+.032*shine;
  }else if(isPaint){
   const coat=max(0,rx*light[0]+ry*light[1]+rz*light[2])**76,sill=ss(.09,.45,py);
   shade=(.43+.125*diff+.085*max(ny,0)+.267*sky+.079*bounce+.067*strip+.06*(1-nx))*(.68+.32*sill);
