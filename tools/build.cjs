@@ -68,14 +68,62 @@ for(const [variable,ref] of [['bakedModel3','model3-original'],['highlandPayload
   if(!spec||start<0||end<0)throw Error('Missing 3D payload '+ref);
   const json=runtime.slice(start+('const '+variable+'=').length,end).trim().replace(/;$/,'');
   JSON.parse(json);
-  const file='js/'+ref+'.r12.json';
+  const file='js/'+ref+'.r13.json';
   fs.writeFileSync(path.join(dist,file),json);
   runtime=runtime.slice(0,start)+'let '+variable+';'+runtime.slice(end);
   fetchers.push(JSON.stringify(spec.id)+':{url:'+JSON.stringify(file)+',ready:()=>!!'+variable+',save:x=>{'+variable+'=x}}');
 }
-const loader='const chunks={'+fetchers.join(',')+'};\n'+
-  'function needsMesh(id){return Object.hasOwn(chunks,id)&&!chunks[id].ready()}\n'+
-  'async function loadMesh(id){if(!needsMesh(id))return;const c=chunks[id];const r=await fetch(c.url,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error("Model unavailable");const payload=await r.json();if(!(payload.mesh||payload).paint?.v)throw Error("Invalid model file");c.save(payload)}\n';
+
+// Preserve the inexpensive shared geometry routines. Ship just the initial
+// sedan's shape. The other procedural cars receive their profile on demand.
+const profiles=gx3.specifications.filter(s=>!['model3-original','model3-highland','cybertruck'].includes(s.oemReference));
+const lite=s=>{
+  if(s.key==='sedan')return s;
+  const {id,key,name,body,make,branding,length,width,height,wheelbase,hood,hoodDepth,semi,generation,signature,studio}=s;
+  return {id,key,name,body,make,branding,length,width,height,wheelbase,hood,hoodDepth,semi,generation,signature,studio};
+};
+for(const s of profiles){
+  if(s.key==='sedan')continue;
+  const file='js/profile-'+s.key+'.r13.json',id=JSON.stringify(s.id);
+  const record={spec:s};
+  if(s.body==='wagon')record.hatch=gx3.resolveSpec(s,{hatch:true});
+  fs.writeFileSync(path.join(dist,file),JSON.stringify(record));
+  fetchers.push(id+':{url:'+JSON.stringify(file)+',ready:()=>loaded.has('+id+'),save:x=>{if(x?.spec?.id!=='+id+')throw Error("Wrong vehicle");Object.assign(registry.get('+id+'),x.spec);if(x.hatch)Object.assign(fleet.variant(registry.get('+id+'),{hatch:true}),x.hatch);loaded.add('+id+')}}');
+}
+const a=runtime.indexOf('const signature=['),b=runtime.indexOf('function variant(spec,opt');
+if(a<0||b<a)throw Error('Missing body generator');
+const hatch=gx3.resolveSpec(profiles.find(s=>s.body==='wagon'),{hatch:true});
+runtime=runtime.slice(0,a)+'const signature='+JSON.stringify(profiles.filter(s=>s.signature).map(lite))+
+  ',specs='+JSON.stringify(profiles.filter(s=>!s.signature).map(lite))+
+  ',hatch='+JSON.stringify({...lite(hatch),hatch:true})+';\n'+runtime.slice(b);
+const loader='const loaded=new Set(),pending=new Map(),chunks={'+fetchers.join(',')+'};\n'+
+String.raw`function needsMesh(id){return Object.hasOwn(chunks,id)&&!chunks[id].ready()}
+async function loadMesh(id){
+  if(!needsMesh(id))return;
+  if(pending.has(id))return pending.get(id);
+  const c=chunks[id],controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+  const request=(async()=>{
+    const packed=document.getElementById('data-'+c.url);
+    let data;
+    if(packed)data=JSON.parse(packed.textContent);
+    else{
+      const r=await fetch(c.url,{signal:controller.signal});
+      if(!r.ok)throw Error('Model unavailable');
+      data=await r.json();
+    }
+    if(!data?.spec&&!(data?.mesh||data)?.paint?.v)throw Error('Invalid geometry');
+    c.save(data)
+  })();
+  pending.set(id,request);
+  try{await request}finally{clearTimeout(timer);pending.delete(id)}
+}
+`;
 runtime=runtime.replace('const api={createSedan,',loader+'const api={needsMesh,loadMesh,createSedan,');
 fs.writeFileSync(modelFile,runtime);
-console.log('Initial model script '+Math.round(runtime.length/1024)+' KiB. Three additional meshes load on demand.');
+const variants=JSON.parse(fs.readFileSync(path.join(root,'data/vehicle-variants.json'),'utf8'));
+for(const [key,versions] of Object.entries(variants)){
+  if(!models.some(m=>m.id===key)||!versions.length||versions.some(v=>!gx3.specifications.some(s=>s.id===v.id&&s.make)))throw Error('Missing vehicle mapping '+key)
+}
+fs.writeFileSync(path.join(dist,'js/vehicle-library.js'),'window.GX_VEHICLE_DATA = '+JSON.stringify({models,templates,variants})+';\n');
+console.log('Initial model script '+Math.round(runtime.length/1024)+' KiB. Sedan only. '+fetchers.length+' vehicle files available on demand.');
+

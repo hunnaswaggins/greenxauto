@@ -1,3 +1,4 @@
+import vehicles from './models.generated.mjs';
 import catalog from './catalog.generated.mjs';
 const products=new Map(catalog.map(p=>[p.id,p]));
 const views=['left','right','front','rear','top'];
@@ -9,8 +10,78 @@ const image=(v,types='png|jpeg|webp')=>typeof v==='string'&&new RegExp('^data:im
 const finite=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 function configured(env){return !!env.ORDERS&&typeof env.ADMIN_TOKEN==='string'&&env.ADMIN_TOKEN.length>=32;}
 async function boundedJSON(req){if(!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))throw fail('JSON required.',415);if(Number(req.headers.get('content-length'))>1600000)throw fail('Order is too large.',413);const reader=req.body?.getReader();if(!reader)throw fail('Missing order.');let n=0;const parts=[];while(true){const {value,done}=await reader.read();if(done)break;n+=value.length;if(n>1600000){await reader.cancel();throw fail('Order is too large.',413)}parts.push(value)}const bytes=new Uint8Array(n);let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.length}try{return JSON.parse(new TextDecoder().decode(bytes))}catch{throw fail('Invalid order JSON.')}}
+// Rebuild quantities, product IDs, prices and fixed sizes from trusted data.
+// Preview art is retained once per placement, alongside the native editable state.
+function normalize3D(input,paid,lines,used){
+  const p=input.profile,b=p.build;
+  const color=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+  if(p.format!=='gx-build-package'||p.version!==1||b.version!==1||!text(b.model,100)||
+     !color(b.paint)||!Array.isArray(b.layers)||!b.layers.length||b.layers.length>60||
+     (b.parked!==undefined&&(!Array.isArray(b.parked)||b.parked.length))||
+     ![b.trailer,b.hatch].every(v=>v===undefined||typeof v==='boolean')||b.trailer&&b.hatch)
+    throw fail('Invalid 3D build. Open the editor and send it again.');
+  const spec=vehicles.offered[b.model+':'+(b.trailer?'trailer':b.hatch?'hatch':'')];
+  if(!spec)throw fail('Unknown vehicle configuration.');
+  const build={format:'gx3d-build',version:1,model:b.model,paint:b.paint,hatch:!!b.hatch,trailer:!!b.trailer,layers:[]};
+  let vehicleLabel=spec.name;
+  if(b.vehicleChoice!==undefined){
+    const choice=text(b.vehicleChoice,200);
+    const ref=choice&&Object.hasOwn(vehicles.models,choice)&&vehicles.models[choice];
+    if(!ref||ref[1]!==spec.body||spec.make)throw fail('Invalid vehicle reference.');
+    build.vehicleChoice=choice;vehicleLabel=ref[0]+' · '+spec.name+' reference';
+  }
+  const previews={};
+  for(const v of views){
+    const value=p.previews?.[v];
+    if(!image(value,'jpeg')||value.length>450000)throw fail('Include all five JPEG views.');
+    previews[v]=value;
+  }
+  const ids=new Set();
+  for(const a of b.layers){
+    if(!a||!text(a.id,120)||ids.has(a.id)||!views.includes(a.view)||!['catalog','text','upload'].includes(a.kind)
+       ||!finite(a.u,0,1)||!finite(a.v,0,1)||!finite(a.width,2,636)||!finite(a.rotation,-180,180)||
+       !finite(a.opacity,10,100)||!color(a.tint)||typeof a.flip!=='boolean'||typeof a.manual!=='boolean')
+      throw fail('Invalid 3D placement.');
+    ids.add(a.id);
+    const {id,kind,view,u,v,width,rotation,opacity,tint,flip,manual}=a;
+    const layer={id,kind,view,u,v,width,rotation,opacity,tint,flip,manual};
+    let prod,productId,name,category;
+    if(kind==='catalog'){
+      prod=products.get(a.productId);
+      if(!prod||prod.legacy||prod.category==='Combos')throw fail('Unknown 3D catalog item.');
+      if(!paid&&prod.price>0)throw fail('Use Stripe checkout for priced items.');
+      if(prod.fixedSizeIn&&(width!==prod.fixedSizeIn||view!=='top'||
+        (!manual&&(Math.abs(u-spec.hood[0])>.0001||Math.abs(v-spec.hood[1])>.0001||rotation!==90))))
+        throw fail('Check the engine decal size and hood placement.');
+      productId=layer.productId=prod.id;name=prod.name;category=prod.category;
+      used.set(productId,(used.get(productId)||0)+1);
+    }else{
+      if(a.productId!==undefined){
+        if(kind!=='text'||!['simple-names','business-name','racing-racing'].includes(a.productId))throw fail('Unexpected product for custom artwork.');
+        prod=products.get(a.productId);
+        if(!prod||prod.legacy||prod.price!==0)throw fail('Unknown lettering design.');
+        layer.productId=prod.id;
+        used.set(prod.id,(used.get(prod.id)||0)+1);
+      }
+      category='Custom preview';
+      if(kind==='text'){
+        if(!text(a.text,80))throw fail('Fill in the lettering or remove it.');
+        productId=prod?.id||'custom-lettering';name=prod?.category||'Lettering';layer.text=a.text;
+      }else{
+        if(!image(a.src))throw fail('Invalid image format.');
+        productId='custom-upload';layer.src=a.src;name=layer.name=text(a.name,100)||'Artwork';
+      }
+    }
+    build.layers.push(layer);
+    const hint=Array.isArray(input.lines)?input.lines.find(l=>l?.layerId===id)?.heightIn:null;
+    const h=prod?.fixedSizeIn??(finite(hint,.01,10000)?hint:null);
+    lines.push({source:'build',productId,layerId:id,view,name,category,quantity:1,unitPriceCents:Math.round((prod?.price||0)*100),
+      estimatedValue:prod?.estimatedValue??null,text:layer.text??null,tint,widthIn:h===null?null:width,heightIn:h,areaSqFt:h===null?null:width*h/144});
+  }
+  return {format:'gx-build-package',version:1,vehicleLabel,build,previews};
+}
 function normalize(body,paid=false){if(!body||!uuid(body.requestId))throw fail('Invalid order reference.');const c=body.customer||{},name=text(c.name,120),email=text(c.email,254),notes=text(c.notes||'',2000);if(!name||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||notes===null||c.consent!==true)throw fail('Enter valid contact details and accept the order terms.');const standalone=body.standalone;if(!standalone||typeof standalone!=='object'||Array.isArray(standalone)||Object.keys(standalone).length>250)throw fail('Invalid cart.');const lines=[],used=new Map();let profile=null;
- if(body.build){const p=body.build.profile,b=p?.build;if(p?.format!=='gx-build-package'||p.version!==1||b?.version!==2||!b.layouts||!views.includes(b.view)||!text(b.vehicle,200)||!text(b.vehicleChoice,200)||!/^#[0-9a-f]{6}$/i.test(b.paint||''))throw fail('Invalid build file.');if(!p.previews||!views.every(v=>image(p.previews[v],'jpeg')&&p.previews[v].length<=450000))throw fail('All five preview images are required.');const ids=new Set();for(const view of views){if(!Array.isArray(b.layouts[view]))throw fail('Missing build view.');for(const a of b.layouts[view]){if(lines.length>=250||!a||!text(a.id,80)||ids.has(a.id))throw fail('Invalid or duplicate build layer.');ids.add(a.id);const prod=products.get(a.productId),custom=a.productId==='custom-upload';if(!prod&&!custom)throw fail('Unknown product in build. Refresh the catalog.');if(custom&&!image(a.asset))throw fail('Unsupported custom artwork.');if(!paid&&prod&&prod.price!==0)throw fail('Use Stripe checkout for priced items.');if(!finite(a.x,0,1000)||!finite(a.y,0,600)||!finite(a.size,30,700)||!finite(a.angle,-180,180)||!finite(a.opacity,10,100)||!/^#[0-9a-f]{6}$/i.test(a.tint||'')||typeof a.flip!=='boolean'||(a.text!==undefined&&text(a.text,80)===null))throw fail('Invalid build layer settings.');const hint=Array.isArray(body.build.lines)?body.build.lines.find(l=>l.layerId===a.id&&l.view===view):null;const w=prod?.fixedSizeIn??(finite(hint?.widthIn,0,1000)?hint.widthIn:null),h=prod?.fixedSizeIn??(finite(hint?.heightIn,0,1000)?hint.heightIn:null);if(prod?.fixedSizeIn&&view!=='top')throw fail('Fixed engine decals must be on the overhead view.');lines.push({source:'build',productId:a.productId,layerId:a.id,view,name:prod?.name||text(a.name,80)||'Uploaded design',category:prod?.category||'Custom upload',quantity:1,unitPriceCents:Math.round((prod?.price||0)*100),estimatedValue:prod?.estimatedValue??null,text:a.text??null,tint:a.tint,widthIn:w,heightIn:h,areaSqFt:w!==null&&h!==null?w*h/144:null});used.set(a.productId,(used.get(a.productId)||0)+1);}}if(!lines.length)throw fail('Empty build.');profile=p;}
+ if(body.build?.profile?.build?.format==='gx3d-build'){profile=normalize3D(body.build,paid,lines,used)}else if(body.build){const p=body.build.profile,b=p?.build;if(p?.format!=='gx-build-package'||p.version!==1||b?.version!==2||!b.layouts||!views.includes(b.view)||!text(b.vehicle,200)||!text(b.vehicleChoice,200)||!/^#[0-9a-f]{6}$/i.test(b.paint||''))throw fail('Invalid build file.');if(!p.previews||!views.every(v=>image(p.previews[v],'jpeg')&&p.previews[v].length<=450000))throw fail('All five preview images are required.');const ids=new Set();for(const view of views){if(!Array.isArray(b.layouts[view]))throw fail('Missing build view.');for(const a of b.layouts[view]){if(lines.length>=250||!a||!text(a.id,80)||ids.has(a.id))throw fail('Invalid or duplicate build layer.');ids.add(a.id);const prod=products.get(a.productId),custom=a.productId==='custom-upload';if(!prod&&!custom)throw fail('Unknown product in build. Refresh the catalog.');if(custom&&!image(a.asset))throw fail('Unsupported custom artwork.');if(!paid&&prod&&prod.price!==0)throw fail('Use Stripe checkout for priced items.');if(!finite(a.x,0,1000)||!finite(a.y,0,600)||!finite(a.size,30,700)||!finite(a.angle,-180,180)||!finite(a.opacity,10,100)||!/^#[0-9a-f]{6}$/i.test(a.tint||'')||typeof a.flip!=='boolean'||(a.text!==undefined&&text(a.text,80)===null))throw fail('Invalid build layer settings.');const hint=Array.isArray(body.build.lines)?body.build.lines.find(l=>l.layerId===a.id&&l.view===view):null;const w=prod?.fixedSizeIn??(finite(hint?.widthIn,0,1000)?hint.widthIn:null),h=prod?.fixedSizeIn??(finite(hint?.heightIn,0,1000)?hint.heightIn:null);if(prod?.fixedSizeIn&&view!=='top')throw fail('Fixed engine decals must be on the overhead view.');lines.push({source:'build',productId:a.productId,layerId:a.id,view,name:prod?.name||text(a.name,80)||'Uploaded design',category:prod?.category||'Custom upload',quantity:1,unitPriceCents:Math.round((prod?.price||0)*100),estimatedValue:prod?.estimatedValue??null,text:a.text??null,tint:a.tint,widthIn:w,heightIn:h,areaSqFt:w!==null&&h!==null?w*h/144:null});used.set(a.productId,(used.get(a.productId)||0)+1);}}if(!lines.length)throw fail('Empty build.');profile=p;}
  for(const [id,requested] of Object.entries(standalone)){const prod=products.get(id);if(!paid&&prod?.price>0)throw fail('Use Stripe checkout for priced items.');if(!prod||prod.legacy||!Number.isInteger(requested)||requested<1||requested>250)throw fail('Invalid catalog item. Refresh your cart.');const quantity=Math.max(0,requested-(used.get(id)||0));if(quantity)lines.push({source:'standalone',productId:id,name:prod.name,category:prod.category,quantity,unitPriceCents:Math.round(prod.price*100),widthIn:prod.fixedSizeIn??null,heightIn:prod.fixedSizeIn??null,estimatedValue:prod.estimatedValue??null});}
  const count=lines.reduce((n,l)=>n+l.quantity,0);if(count<1||count>250)throw fail('Order must contain 1–250 decals.');const totalCents=lines.reduce((n,l)=>n+l.quantity*l.unitPriceCents,0);if(paid&&totalCents<=0)throw fail('Use free preview ordering for this cart.');const payload={version:1,kind:paid?'stripe_test_order':'free_test_order',customer:{name,email,notes,consent:true,emailPreview:c.emailPreview===true},currency:'USD',totalCents,lines,profile};const encoded=JSON.stringify(payload);if(new TextEncoder().encode(encoded).length>1500000)throw fail('Build exceeds order storage limit. Export your build and reduce uploaded art size.',413);return {encoded,count,totalCents,lines};}
 async function sha(s){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(buf)].map(n=>n.toString(16).padStart(2,'0')).join('')}
@@ -44,7 +115,7 @@ async function finalize(env,ctx,session,origin){const id=session.metadata?.gx_or
 async function paymentResult(req,env,ctx,u){if(!await stripeReady(env))throw fail('Stripe checkout unavailable.',503);const sid=u.searchParams.get('session_id');if(!validSession(sid))throw fail('Invalid checkout session.');const row=await env.ORDERS.prepare('SELECT id,state,total_cents FROM stripe_checkouts WHERE session_id=?').bind(sid).first();if(!row)throw fail('Checkout not found.',404);const session=await stripe(env,'checkout/sessions/'+sid);const paid=await finalize(env,ctx,session,u.origin);return json({paid,id:row.id,totalCents:row.total_cents,test:true});}
 async function webhook(req,env,ctx,origin){if(!await stripeReady(env))throw fail('Stripe webhook not configured.',503);const h=req.headers.get('Stripe-Signature')||'',parts=h.split(','),t=parts.find(x=>x.startsWith('t='))?.slice(2),sigs=parts.filter(x=>x.startsWith('v1=')).map(x=>x.slice(3));if(!/^\d+$/.test(t||'')||Math.abs(Date.now()/1000-Number(t))>300||!sigs.length)throw fail('Invalid webhook signature.',400);if(Number(req.headers.get('content-length'))>500000)throw fail('Webhook too large.',413);const raw=await req.text();if(raw.length>500000)throw fail('Webhook too large.',413);const encoder=new TextEncoder(),key=await crypto.subtle.importKey('raw',encoder.encode(env.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['verify']);let ok=false;for(const sig of sigs){if(!/^[0-9a-f]{64}$/i.test(sig))continue;if(await crypto.subtle.verify('HMAC',key,Uint8Array.from(sig.match(/../g),x=>parseInt(x,16)),encoder.encode(t+'.'+raw)))ok=true;}if(!ok)throw fail('Invalid webhook signature.',400);const event=JSON.parse(raw);if(event.livemode!==false)return json({ignored:true});if(['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)){const sid=event.data?.object?.id;if(!validSession(sid))throw fail('Invalid session.');const session=await stripe(env,'checkout/sessions/'+sid);if(!uuid(session.metadata?.gx_order_id))return json({ignored:true});await finalize(env,ctx,session,origin);}return json({received:true});}
 export default {async fetch(req,env,ctx){const u=new URL(req.url),path=u.pathname;if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);try{
- if(path==='/api/orders/status'&&req.method==='GET'){if(!configured(env))return json({ready:false});try{await env.ORDERS.prepare('SELECT id FROM orders LIMIT 1').first();await env.ORDERS.prepare('SELECT bucket FROM order_rate LIMIT 1').first();return json({ready:true,stripeReady:await stripeReady(env)&&await receiptsReady(env),receiptReady:await receiptsReady(env)})}catch{return json({ready:false})}}
+ if(path==='/api/orders/status'&&req.method==='GET'){if(!configured(env))return json({ready:false});try{await env.ORDERS.prepare('SELECT id FROM orders LIMIT 1').first();await env.ORDERS.prepare('SELECT bucket FROM order_rate LIMIT 1').first();return json({ready:true,build3d:true,stripeReady:await stripeReady(env)&&await receiptsReady(env),receiptReady:await receiptsReady(env)})}catch{return json({ready:false})}}
  if(!configured(env))return json({error:'Ordering database is not configured.'},503);const db=env.ORDERS;
  if(path==='/api/orders/receipt'&&req.method==='POST')return await receiptResult(req,env,ctx,u);
  if(path==='/api/stripe/webhook'&&req.method==='POST')return await webhook(req,env,ctx,u.origin);

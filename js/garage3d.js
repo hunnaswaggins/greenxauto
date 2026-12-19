@@ -1,10 +1,10 @@
-/* GreenXAuto 3D Lab v1. Native WebGL2, original model, five live projected design maps. */
+/* GreenXAuto 3D builder. Native WebGL2, original model, five live projected design maps. */
 (()=>{'use strict';const $=id=>document.getElementById(id),C=$('render3'),O=$('overlay3'),overlay=O.getContext('2d'),gl=C.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
 let model=GX3DModel.createSedan();const specs=GX3DModel.specifications,modelById=new Map(specs.map(s=>[s.id,s]));const V=['left','right','top','front','rear'],catalog=(window.GX_CATALOG||[]).filter(p=>!p.legacy&&p.category!=='Combos'),byId=new Map(catalog.map(p=>[p.id,p]));let L=model.length,W=model.width,H=model.height;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rad=x=>x*Math.PI/180,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,b)=>a.map(v=>v*b),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),color=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'}),label=v=>v==='top'?'Overhead':v[0].toUpperCase()+v.slice(1),domain=v=>v==='top'?[L,W]:v==='front'||v==='rear'?[W,H]:[L,H];
 let state={format:'gx3d-build',version:1,model:model.id,paint:'#eceef0',layers:[]},selected=null,view='orbit',orbit={az:-.91,el:.39,distance:6.05,target:[0,.70,0]},snapZoom=1,snapPan=[0,0],cam=null,history=[],future=[],dirty=true,queued=false,drag=null,sliderOld=null,exporting=false;const pointers=new Map(),cache=new Map(),textureMaps={};let textureError=false;
-const status=s=>$('status3').textContent=s;const snapshot=()=>JSON.stringify(state),active=()=>state.layers.find(x=>x.id===selected),product=a=>a&&byId.get(a.productId),fixed=a=>product(a)?.fixedSizeIn||0,locked=a=>!!fixed(a)&&!a.manual,saveKey='gx3d-build-v1';
+const status=s=>feedback(s);const snapshot=()=>JSON.stringify(state),active=()=>state.layers.find(x=>x.id===selected),product=a=>a&&byId.get(a.productId),fixed=a=>product(a)?.fixedSizeIn||0,locked=a=>!!fixed(a)&&!a.manual,saveKey='gx3d-build-v1';
 function record(old=snapshot()){if(old===snapshot())return;history.push(old);if(history.length>30)history.shift();future=[]}function mutate(fn){let old=snapshot();fn();record(old);refresh()}
 
 function matrixMul(a,b){let o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[i*4+j]+=a[k*4+j]*b[i*4+k];return o}function look(eye,target,up){let f=norm(sub(target,eye)),r=norm(cross(f,up)),u=cross(r,f);return {r,u,f,m:new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1])}}
@@ -36,11 +36,11 @@ function freshOrbit(){
   orbit={az:model.make?-.96:-.91,el:model.make?.31:.39,distance:defaultDistance(),target:[0,H*(model.make?.50:.467),0]};
 }
 function setView(v){
-  view=v;snapZoom=1;snapPan=[0,0];
+  view=v;C.style.cursor='grab';snapZoom=1;snapPan=[0,0];
   document.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.camera===v)));
   $('camera-label').textContent=v==='orbit'?'3D / FREE ORBIT':label(v).toUpperCase()+' / LOCKED EDIT';
   $('gesture').textContent=v==='orbit'?'Drag to rotate · Wheel to zoom · Shift-drag to pan':'Drag artwork to edit · Drag background to orbit';
-  refresh(false);
+  drawNow();refreshControls();
 }
 function projectCamera(eye,target,up,projection,w,h){
   const b=look(eye,target,up);
@@ -275,7 +275,7 @@ for(let x of ['uVP','uEye','uChassis','uColor','uMode','uDims','uLeft','uRight',
 const textureCap=(gl?Math.min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048):3072);
 for(let i=0;i<V.length;i++){let v=V[i],d=domain(v),c=document.createElement('canvas');c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));let tex=null;if(gl){tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,c.width,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(loc['u'+v[0].toUpperCase()+v.slice(1)],i);}textureMaps[v]={c,ctx:c.getContext('2d',{willReadFrequently:!gl}),tex,i}}
 if(!gl){try{software=GX3DSoftware.createSoftware(C,model);document.querySelector('.live-dot').textContent='● SOFTWARE 3D';}catch(e){console.error(e);$('gl-error').hidden=false;return}}
-function syncModel(){if(state.model===model.id&&!!model.trailer===!!(model.semi&&state.trailer)&&!!model.hatch===!!(model.body==='wagon'&&state.hatch))return false;model=GX3DModel.createVehicle(state.model,state);L=model.length;W=model.width;H=model.height;if(gl){for(let a of meshes){gl.deleteVertexArray(a.vao);for(let b of a.buffers)gl.deleteBuffer(b)}meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));gl.uniform3f(loc.uDims,L,W,H);}else software=GX3DSoftware.createSoftware(C,model);for(let v of V){let d=domain(v),t=textureMaps[v];t.c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));t.c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));}freshOrbit();snapZoom=1;snapPan=[0,0];dirty=true;return true;}
+function syncModel(){if(state.model===model.id&&!!model.trailer===!!(model.semi&&state.trailer)&&!!model.hatch===!!(model.body==='wagon'&&state.hatch))return false;model=GX3DModel.createVehicle(state.model,state);L=model.length;W=model.width;H=model.height;if(gl){for(let a of meshes){gl.deleteVertexArray(a.vao);for(let b of a.buffers)gl.deleteBuffer(b)}meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));gl.uniform3f(loc.uDims,L,W,H);}else software=GX3DSoftware.createSoftware(C,model);for(let v of V){let d=domain(v),t=textureMaps[v];t.key=null;t.c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));t.c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));}freshOrbit();snapZoom=1;snapPan=[0,0];dirty=true;return true;}
 function updateVehicleUI(){let s=model;
  const button=$('config3'),info=$('option-info3'),cfg=$('build-config3');
  cfg.hidden=!(s.semi||s.body==='wagon');
@@ -287,13 +287,92 @@ function updateVehicleUI(){let s=model;
    button.textContent=s.hatch?'Switch to wagon':'Switch to hatchback';
    info.textContent=s.hatch?'Compact hatchback · Short rear overhang':'Five-door wagon · Extended roof and rails';
  }
-$('body3').value=s.id;$('vehicle-name3').textContent=s.name;$('vehicle-dim3').textContent=`${s.make?'Independent model-specific reference · ':''}${s.length.toFixed(2)} m long · ${s.width.toFixed(2)} m wide · ${s.height.toFixed(2)} m high · illustrative`;$('hood-note3').textContent=s.hoodDepth<.762?'Short hood: fixed 30 in artwork may extend beyond the paintable hood. Preview only; verify fitment.':'30 in fixed-size engine decal · centered on hood.';}
-function asset(a){return a.kind==='upload'?a.src:product(a)?.asset}function imgFor(src){if(!src)return null;if(cache.has(src))return cache.get(src);let im=new Image();let promise=new Promise(resolve=>{im.onload=()=>{dirty=true;refresh(false);resolve(true)};im.onerror=()=>{textureError=true;status('An artwork image could not be loaded.');resolve(false)}});cache.set(src,{im,promise});im.src=src;return cache.get(src)}function imageAspect(a){if(a.kind==='text')return Math.max(1.7,Math.min(16,(a.text||'TEXT').length*.63));if(fixed(a))return 1;let im=imgFor(asset(a))?.im;return im?.naturalWidth?im.naturalWidth/im.naturalHeight:1}
-function paintMaps(){textureError=false;for(let v of V){let {c,ctx,tex,i}=textureMaps[v],d=domain(v),ppm=c.width/d[0];ctx.clearRect(0,0,c.width,c.height);for(let a of state.layers.filter(a=>a.view===v)){let w=a.width*.0254*ppm,h=w/imageAspect(a);ctx.save();ctx.translate(a.u*c.width,a.v*c.height);ctx.rotate(rad(a.rotation));ctx.scale(a.flip?-1:1,1);ctx.globalAlpha=a.opacity/100;if(a.kind==='text'){ctx.fillStyle=a.tint;ctx.font='900 '+Math.max(2,h*.80)+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.text||'TEXT',0,0,w)}else{let im=imgFor(asset(a))?.im;if(im?.complete&&im.naturalWidth){if(product(a)?.tintable){let t=document.createElement('canvas');t.width=Math.max(1,Math.ceil(w));t.height=Math.max(1,Math.ceil(h));let q=t.getContext('2d');q.drawImage(im,0,0,t.width,t.height);q.globalCompositeOperation='source-in';q.fillStyle=a.tint;q.fillRect(0,0,t.width,t.height);ctx.drawImage(t,-w/2,-h/2,w,h)}else ctx.drawImage(im,-w/2,-h/2,w,h)}}ctx.restore()}if(gl){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}}if(software)software.sync(textureMaps);dirty=false}
+$('vehicle-name3').textContent=s.name;$('vehicle-dim3').textContent=`${s.make?'Independent model-specific reference · ':''}${s.length.toFixed(2)} m long · ${s.width.toFixed(2)} m wide · ${s.height.toFixed(2)} m high · illustrative`;$('hood-note3').textContent=s.hoodDepth<.762?'Short hood: fixed 30 in artwork may extend beyond the paintable hood. Preview only; verify fitment.':'30 in fixed-size engine decal · centered on hood.';}
+function asset(a){return a.kind==='text'?null:a.kind==='upload'?a.src:product(a)?.asset}
+let loadedSequence=0;
+function imgFor(src){
+  if(!src)return null;
+  if(cache.has(src))return cache.get(src);
+  const entry={im:null,stamp:0,failed:false};
+  cache.set(src,entry);
+  entry.promise=new Promise(resolve=>{
+    function request(retry){
+      const im=new Image();entry.im=im;
+      im.onload=()=>{
+        entry.stamp=++loadedSequence;resolve(true);
+        if(state.layers.some(x=>asset(x)===src||product(x)?.thumb===src)){
+          dirty=true;queue();refresh(false)
+        }
+      };
+      im.onerror=()=>{
+        if(!retry&&!src.startsWith('data:')){request(true);return}
+        entry.failed=true;resolve(false);
+        if(state.layers.some(x=>asset(x)===src)){
+          textureError=true;dirty=true;queue();
+          feedback('A decal failed to load. Select it in Layers to retry.',true)
+        }
+      };
+      im.src=retry?src+(src.includes('?')?'&':'?')+'gxretry=1':src
+    }
+    request(false)
+  });
+  return entry
+}
+function artFor(a){
+  const src=asset(a);
+  if(!src)return null;
+  const original=imgFor(src);
+  if(original.stamp)return original;
+  const thumb=product(a)?.thumb;
+  if(thumb&&thumb!==src)return imgFor(thumb);
+  return original
+}
+function imageAspect(a){
+  if(a.kind==='text')return Math.max(1.7,Math.min(16,(a.text||'TEXT').length*.63));
+  if(fixed(a))return 1;
+  const im=artFor(a)?.im;
+  return im?.naturalHeight?Math.max(.01,im.naturalWidth/im.naturalHeight):1
+}
+function paintMaps(){
+  textureError=false;
+  const changed={};
+  for(const viewId of V){
+    const target=textureMaps[viewId],{c,ctx,tex,i}=target,ppm=c.width/domain(viewId)[0];
+    const batch=state.layers.filter(a=>a.view===viewId).map(a=>[a,artFor(a)]);
+    const key=JSON.stringify(batch.map(([a,art])=>[a.id,a.kind,a.productId,a.u,a.v,a.rotation,a.width,a.tint,a.text,a.flip,a.opacity,art?.stamp]));
+    if(target.key===key)continue;
+    ctx.clearRect(0,0,c.width,c.height);
+    for(const [a,art] of batch){
+      const w=a.width*.0254*ppm,h=w/imageAspect(a);
+      ctx.save();
+      try{
+        ctx.translate(a.u*c.width,a.v*c.height);ctx.rotate(rad(a.rotation));ctx.scale(a.flip?-1:1,1);
+        ctx.globalAlpha=a.opacity/100;
+        if(a.kind==='text'){
+          ctx.fillStyle=a.tint;ctx.font='900 '+Math.max(2,h*.80)+'px system-ui, sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.text||'TEXT',0,0,w)
+        }else if(art?.stamp&&art.im?.naturalWidth){
+          if(product(a)?.tintable){
+            const scale=Math.min(1,2048/Math.max(w,h));
+            const t=document.createElement('canvas');t.width=Math.max(1,Math.ceil(w*scale));t.height=Math.max(1,Math.ceil(h*scale));
+            const g=t.getContext('2d');g.drawImage(art.im,0,0,t.width,t.height);g.globalCompositeOperation='source-in';
+            g.fillStyle=a.tint;g.fillRect(0,0,t.width,t.height);ctx.drawImage(t,-w/2,-h/2,w,h)
+          }else ctx.drawImage(art.im,-w/2,-h/2,w,h)
+        }
+      }catch(err){console.error('Artwork render failed',err);textureError=true;feedback('Artwork could not be drawn. Reselect this layer to retry.',true)}
+      finally{ctx.restore()}
+    }
+    if(gl){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}
+    target.key=key;changed[viewId]=target
+  }
+  if(software&&Object.keys(changed).length)software.sync(changed);
+  dirty=false
+}
+
 function world(v,u,t){let x=(u-.5)*L,z=(u-.5)*W,y=(1-t)*H;return v==='top'?[x,H/2,(t-.5)*W]:v==='left'?[x,y,0]:v==='right'?[-x,y,0]:v==='front'?[0,y,z]:[0,y,-z]}
 function screenToUV(x,y){let p=add(cam.target,add(mul(cam.r,(x/C.clientWidth-.5)*cam.w),mul(cam.u,(.5-y/C.clientHeight)*cam.h)));return view==='top'?[p[0]/L+.5,p[2]/W+.5]:view==='left'?[p[0]/L+.5,1-p[1]/H]:view==='right'?[.5-p[0]/L,1-p[1]/H]:view==='front'?[p[2]/W+.5,1-p[1]/H]:[.5-p[2]/W,1-p[1]/H]}
 function screenPoint(p){let d=sub(p,cam.target);return [(dot(d,cam.r)/cam.w+.5)*O.width,(.5-dot(d,cam.u)/cam.h)*O.height]}
-function selection(){overlay.clearRect(0,0,O.width,O.height);let a=active();if(view==='orbit'||!a||a.view!==view)return;let p=screenPoint(world(view,a.u,a.v)),w=a.width*.0254/cam.w*O.width,h=a.width*.0254/imageAspect(a)/cam.h*O.height;overlay.save();overlay.translate(...p);overlay.rotate(rad(a.rotation));overlay.strokeStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.lineWidth=1.7*Math.min(devicePixelRatio||1,2);overlay.setLineDash([7,4]);overlay.strokeRect(-w/2,-h/2,w,h);overlay.setLineDash([]);for(let x of [-w/2,w/2])for(let y of [-h/2,h/2]){overlay.fillStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.fillRect(x-3,y-3,6,6)}overlay.restore()}
+function selection(){overlay.clearRect(0,0,O.width,O.height);let a=active();if(view==='orbit'||!a||a.view!==view)return;let p=screenPoint(world(view,a.u,a.v)),w=a.width*.0254/cam.w*O.width,h=a.width*.0254/imageAspect(a)/cam.h*O.height;overlay.save();overlay.translate(...p);overlay.rotate(rad(a.rotation));overlay.strokeStyle=locked(a)?'#f4d69a':'#b9ff42';overlay.lineWidth=1.7*Math.min(devicePixelRatio||1,2);overlay.setLineDash([7,4]);overlay.strokeRect(-w/2,-h/2,w,h);overlay.setLineDash([]);for(let x of [-w/2,w/2])for(let y of [-h/2,h/2]){overlay.fillStyle=locked(a)?'#f4d69a':'#b9ff42';if(!fixed(a)){let r=4*Math.min(devicePixelRatio||1,2);overlay.fillRect(x-r,y-r,r*2,r*2)}}overlay.restore()}
 // Draw the same VAOs twice in a single WebGL context. Capture the small pass into
 // the corner button before the full pass so exports always contain only the car.
 // The dedicated sedan draws its glazing last over the solid cabin.
@@ -360,6 +439,7 @@ let miniFailed=false;
 function render(){
   queued=false;
   let dpr=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.round(C.clientWidth*dpr)),h=Math.max(1,Math.round(C.clientHeight*dpr));
+  if(captureSize){w=captureSize==='small'?640:960;h=captureSize==='small'?360:540}
   if(C.width!==w||C.height!==h){C.width=O.width=w;C.height=O.height=h}
   if(dirty){paintMaps();if(gl)lastMini=''}
   cam=camera();
@@ -387,14 +467,253 @@ function isBackground(p){
   }catch(err){return false}
 }
 
-function queue(){if(!queued){queued=true;requestAnimationFrame(render)}}new ResizeObserver(queue).observe(C);C.addEventListener('webglcontextlost',e=>{e.preventDefault();$('gl-error').hidden=false;status('Graphics context lost. Save if possible and reload the page.');});
+function queue(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(()=>{if(queued)render()})
+}
+function drawNow(){queued=false;render()}
+new ResizeObserver(queue).observe(C);C.addEventListener('webglcontextlost',e=>{e.preventDefault();$('gl-error').hidden=false;status('Graphics context lost. Save if possible and reload the page.');});
 function options(el,items){el.replaceChildren();for(let [value,name] of items){let o=document.createElement('option');o.value=value;o.textContent=name;el.append(o)}}function unique(a){return [...new Set(a)]}
 function updateCategories(){let c=$('collection3').value;options($('category3'),[['all','All categories'],...unique(catalog.filter(p=>c==='all'||p.collection===c).map(p=>p.category)).map(c=>[c,c])]);renderCatalog()}
-function renderCatalog(){let c=$('collection3').value,k=$('category3').value,s=$('search3').value.toLowerCase().trim(),a=catalog.filter(p=>(c==='all'||p.collection===c)&&(k==='all'||p.category===k)&&(!s||(p.name+' '+p.category+' '+p.collection).toLowerCase().includes(s)));let div=$('products3');div.replaceChildren();$('catalog-count').textContent=a.length;for(let p of a){let b=document.createElement('button');b.className='gx3-product';b.title=p.description||p.name;let im=document.createElement('img');im.src=p.asset;im.alt='';im.loading='lazy';let n=document.createElement('b');n.textContent=(p.placeholder?p.category+' · ':'')+p.name;let price=document.createElement('small');price.textContent=p.physicalProduct?money(p.price):'Free preview';b.append(im,n,price);b.onclick=()=>addProduct(p);div.append(b)}if(!a.length){let p=document.createElement('p');p.className='gx3-empty';p.textContent='No matching designs.';div.append(p)}}
+// The studio keeps its own native draft. Cart snapshots include visible layers only.
+const cart=window.GX_CART, q=new URLSearchParams(location.search);
+const listed=new Map((window.GX_VEHICLE_DATA?.models||[]).map(v=>[v.id,v]));
+let attached=cart.mode(),starting=true,saveTimer=null,cartTab=q.get('category')==='my-cart',captureSize=false;
+const node=(tag,content)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;return n};
+function feedback(t,bad=false){$('status3').textContent=t;$('status3').classList.toggle('warn3',bad)}
+function persist(){
+  clearTimeout(saveTimer);saveTimer=null;
+  if(resumeSource){
+    if(!state.layers.length){$('draft3').textContent='Previous draft available';return true}
+    try{localStorage.setItem('gx3d-previous-draft',JSON.stringify(resumeSource))}
+    catch{feedback('Could not back up the previous draft. Export a copy before continuing.',true);return false}
+    offerDraft(null)
+  }
+  const ok=cart.saveDraft(state);
+  $('draft3').textContent=ok?'✓ Saved on this device':'Draft storage unavailable';
+  if(!ok)feedback('Storage is full or blocked. Export your build to keep a backup.',true);
+  return ok;
+}
+function scheduleDraft(){
+  if(starting||exporting)return;
+  clearTimeout(saveTimer);$('draft3').textContent='Saving…';saveTimer=setTimeout(persist,140);
+}
+window.addEventListener('pagehide',()=>{if(saveTimer)persist()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveTimer)persist()});
+function syncBasket(){
+  const count=state.layers.length,parked=state.parked?.length||0;
+  if($('mobile-count'))$('mobile-count').textContent=count;
+  $('send3').disabled=exporting||!count;
+  $('send3').textContent=(attached==='3d'?'Update cart':'Add build to cart')+' →';
+  const paid=state.layers.filter(a=>product(a)?.price>0).length;
+  $('subtotal-note').textContent=count?[
+    paid?paid+' priced decal'+(paid===1?'':'s'):'',
+    count>paid?(count-paid)+' preview only':'',
+    '5 views included',parked?parked+' hidden layer'+(parked===1?'':'s')+' excluded':''
+  ].filter(Boolean).join(' · '):'Choose a graphic or add lettering to preview your build.';
+}
+// The searchable directory contains one row per make/model. Render variants
+// are keyed separately, so adding a generation does not duplicate the parent.
+const versions=window.GX_VEHICLE_DATA?.variants||{},parentById=new Map();
+for(const [id,rows] of Object.entries(versions))for(const row of rows)parentById.set(row.id,id);
+const regular=specs.filter(s=>!s.make),normalizeName=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const directory=Array.from(listed.values(),m=>({...m,index:normalizeName(m.make+' '+m.model)}));
+const genericName=s=>s.body==='wagon'?'Wagon / Hatchback':s.name.split(' · ')[0];
+const finder=$('finder3'),searchField=$('query3'),makePicker=$('makes3'),results=$('results3');
+options(makePicker,[['','All makes'],...unique(directory.map(m=>m.make)).map(m=>[m,m])]);
+function reference(s=state){const ref=listed.get(s.vehicleChoice);return ref?ref.make+' '+ref.model:''}
+function showRef(){
+  const ref=reference(),parent=parentById.get(model.id),sub=versions[parent]||[];
+  $('vehicle-name3').textContent=ref||model.name.replace(' · R6','');
+  $('find3').setAttribute('aria-pressed',String(!!(ref||parent)));
+  $('generic3').setAttribute('aria-pressed',String(!(ref||parent)));
+  $('variants3').hidden=sub.length<2;
+  if(sub.length>1)$('variants3').textContent='Sub-models · '+sub.find(x=>x.id===model.id).name+' ▾';
+  $('body-note3').textContent=ref?'Shown on the '+model.name+' reference. Check dimensions on your car.':parent?'Dedicated 3D model · Check dimensions before ordering.':'Pick a make and model or choose from '+regular.length+' generic bodies.';
+  if(ref&&model.body==='wagon')$('option-info3').textContent='Using '+model.name+' as a visual reference.';
+}
+function jumpTo(id){
+  if(window.matchMedia?.('(max-width:950px)').matches)$(id).scrollIntoView({block:'start',behavior:'smooth'});
+}
+function finderMode(kind,title,caption,note){
+  results.className=kind;results.replaceChildren();results.scrollTop=0;
+  $('finder-title').textContent=title;$('finder-caption').textContent=caption;
+  $('finder-note').textContent=note;
+  $('search-tools3').hidden=$('reset-search3').hidden=kind!=='cars';
+  if(!finder.open)finder.showModal();
+}
+function row(title,subtitle,dedicated,chosen,fn){
+  const b=node('button'),info=node('small',subtitle);
+  if(dedicated)info.className='exact';
+  b.type='button';b.append(node('span',title),info);
+  if(chosen)b.setAttribute('aria-current','true');
+  b.onclick=fn;
+  return b;
+}
+function chooseBody(s,choice){
+  finder.close();
+  if(!s){feedback('This vehicle has no body mapping yet. Choose a generic body style.',true);return}
+  pickBody(s,choice)
+}
+function variantsFor(id){
+  const m=listed.get(id),sub=versions[id];
+  if(!m||!sub?.length)return;
+  finderMode('variants',m.make+' '+m.model,'SUB-MODELS','Choose the version to load. Your paint and layers carry over.');
+  $('matches3').textContent='Choose a sub-model';
+  for(const v of sub)results.append(row(v.name,v.years||'',true,v.id===model.id,()=>chooseBody(modelById.get(v.id))));
+  const back=node('button','← Back to vehicle list');back.type='button';back.onclick=()=>openDirectory(false);results.append(back);
+}
+function findVehicles(){
+  const term=normalizeName(searchField.value),make=makePicker.value;
+  const found=directory.filter(m=>(!make||m.make===make)&&m.index.includes(term));
+  results.replaceChildren();
+  const all=document.createDocumentFragment();
+  for(const m of found){
+    const sub=versions[m.id]||[],s=sub.length?modelById.get(sub[0].id):regular.find(x=>x.body===m.body);
+    const notes=sub.length>1?sub.length+' sub-models →':sub.length?'Dedicated 3D':s?genericName(s)+' reference':'No body mapping';
+    const current=(state.vehicleChoice||parentById.get(model.id))===m.id;
+    all.append(row(m.make+' '+m.model,notes,!!sub.length,current,()=>{
+      if(sub.length>1)variantsFor(m.id);
+      else chooseBody(s,sub.length?undefined:m.id)
+    }));
+  }
+  results.append(all);
+  if(!found.length)results.append(node('p','No matching cars. Try a different spelling or clear the make filter.'));
+  results.scrollTop=0;
+  $('matches3').textContent=found.length+' of '+directory.length+' vehicles';
+}
+function openDirectory(reset=true){
+  finderMode('cars','Find your car','VEHICLE DIRECTORY','A reference uses a similar body style. Dedicated cars use their own geometry.');
+  if(reset){searchField.value='';makePicker.value=''}
+  findVehicles();searchField.focus()
+}
+$('find3').onclick=()=>openDirectory();
+$('reset-search3').onclick=()=>openDirectory();
+$('variants3').onclick=()=>variantsFor(parentById.get(state.model));
+$('generic3').onclick=()=>{
+  finderMode('bodies','Generic Body Styles','BODY LIBRARY','Switch between wagon and hatchback or attach a semi trailer in the studio.');
+  $('matches3').textContent=regular.length+' body styles';
+  for(const s of regular)results.append(row(genericName(s),s.name.split(' · ')[1]||s.body,false,!state.vehicleChoice&&model.id===s.id,()=>chooseBody(s)))
+};
+searchField.oninput=findVehicles;makePicker.onchange=findVehicles;
+$('close3').onclick=()=>finder.close();
+
+$('files3').onclick=()=>{$('more3').hidden=!$('more3').hidden;$('files3').setAttribute('aria-expanded',String(!$('more3').hidden))};
+function switchShelf(on){cartTab=on;$('search3').value='';$('products3').scrollTop=0;renderCatalog()}
+$('mine3').onclick=()=>switchShelf(true);$('all3').onclick=()=>switchShelf(false);
+window.addEventListener('gx-cart-change',()=>{attached=cart.mode();syncBasket();if(cartTab)renderCatalog()});
+window.addEventListener('pageshow',e=>{if(e.persisted){attached=cart.mode();cart.badge();syncBasket();if(cartTab)renderCatalog()}});
+function renderCatalog(){
+  $('all3').setAttribute('aria-pressed',String(!cartTab));$('mine3').setAttribute('aria-pressed',String(cartTab));
+  $('filters3').hidden=cartTab;
+  const c=$('collection3').value,k=$('category3').value,search=$('search3').value.toLowerCase().trim();
+  const counts=new Map();
+  if(cartTab)for(const l of cart.effective())counts.set(l.productId,(counts.get(l.productId)||0)+l.quantity);
+  const a=catalog.filter(p=>(cartTab?counts.has(p.id):((c==='all'||p.collection===c)&&(k==='all'||p.category===k)))&&
+    (!search||(p.name+' '+p.category+' '+p.collection).toLowerCase().includes(search)))
+    .sort((a,b)=>Number(!!b.price)-Number(!!a.price)||Number(!!a.placeholder)-Number(!!b.placeholder));
+  const div=$('products3');div.replaceChildren();$('catalog-count').textContent=a.length;
+  for(const p of a){
+    const b=node('button');b.className='gx3-product';b.title='Place '+p.name+' · '+p.category;
+    const im=node('img');im.src=p.thumb||p.asset;im.alt='';im.loading='lazy';im.draggable=false;
+    const n=node('b',(p.placeholder?p.category+' · ':'')+p.name);
+    const price=node('small',(p.price?money(p.price)+(p.fixedSizeIn?' · '+p.fixedSizeIn+'″':''):p.placeholder?'Sample · Free':'Free preview')+(cartTab?' · '+counts.get(p.id)+' in cart':''));
+    if(p.price)price.className='sell';b.append(im,n,price);
+    b.draggable=true;b.ondragstart=e=>{e.dataTransfer.setData('application/x-gx-product',p.id);e.dataTransfer.effectAllowed='copy'};
+    b.ondragend=()=>$('stage3').classList.remove('drop3');
+    b.onclick=()=>{addProduct(p);jumpTo('studio')};div.append(b);
+  }
+  if(!a.length){const p=node('p',cartTab&&!search?'No catalog items here yet. Custom art is in Layers.':'No matching designs.');p.className='gx3-empty';div.append(p)}
+}
+C.addEventListener('dragover',e=>{
+  if(exporting||!Array.from(e.dataTransfer.types).includes('application/x-gx-product'))return;
+  e.preventDefault();e.dataTransfer.dropEffect='copy';$('stage3').classList.add('drop3')
+});
+C.addEventListener('dragleave',()=>$('stage3').classList.remove('drop3'));
+C.addEventListener('drop',e=>{
+  e.preventDefault();$('stage3').classList.remove('drop3');if(exporting)return;
+  const p=byId.get(e.dataTransfer.getData('application/x-gx-product'));if(!p)return;
+  const pos=point(e);
+  if(p.fixedSizeIn||!cam){addProduct(p);return}
+  const surface=surfaceAt(pos);
+  const plane=view==='orbit'&&surface?[...V].sort((a,b)=>surface.direction[b]-surface.direction[a])[0]:view;
+  if(plane!=='orbit'&&validPanel(surface,plane)){
+    const [u,v]=surface.uv[plane];addProduct(p,{view:plane,u:clamp(u,0,1),v:clamp(v,0,1)})
+  }else{
+    addProduct(p);status('That spot is outside a paintable panel. Placed the design on its default panel.')
+  }
+});
+// Intersect the displayed triangles at the pointer using homogeneous screen
+// coordinates. This handles the orthographic/perspective transition too.
+function surfaceAt(point){
+  if(!cam)return null;
+  const mx=point[0]/C.clientWidth*2-1,my=1-point[1]/C.clientHeight*2,M=cam.vp;
+  const a=M[0]-mx*M[3],b=M[4]-mx*M[7],c=M[8]-mx*M[11],d=M[12]-mx*M[15];
+  const e=M[1]-my*M[3],f=M[5]-my*M[7],g=M[9]-my*M[11],h=M[13]-my*M[15];
+  let best=Infinity,hit=null;
+  for(const [material,mesh] of Object.entries(model.meshes)){
+    const p=mesh.positions,n=mesh.normals;
+    for(let j=0;j<p.length;j+=9){
+      const x0=p[j],y0=p[j+1],z0=p[j+2],x1=p[j+3],y1=p[j+4],z1=p[j+5],x2=p[j+6],y2=p[j+7],z2=p[j+8];
+      const X=a*x0+b*y0+c*z0+d,U=a*x1+b*y1+c*z1+d,R=a*x2+b*y2+c*z2+d;
+      if((X>0&&U>0&&R>0)||(X<0&&U<0&&R<0))continue;
+      const Y=e*x0+f*y0+g*z0+h,T=e*x1+f*y1+g*z1+h,S=e*x2+f*y2+g*z2+h;
+      const A=U*S-R*T,B=R*Y-X*S,D=X*T-U*Y,den=A+B+D;
+      if(!den||A/den<0||B/den<0||D/den<0)continue;
+      const at=(l,m,k)=>(l*A+m*B+k*D)/den;
+      const x=at(x0,x1,x2),y=at(y0,y1,y2),z=at(z0,z1,z2),w=M[3]*x+M[7]*y+M[11]*z+M[15];
+      if(w<=0)continue;
+      const depth=(M[2]*x+M[6]*y+M[10]*z+M[14])/w;
+      if(depth<-1||depth>1||depth>=best)continue;
+      best=depth;
+      const normal=k=>at(n[j+k],n[j+3+k],n[j+6+k]);
+      const nx=normal(0),ny=normal(1),nz=normal(2);
+      hit={material,uv:{left:[.5+x/L,1-y/H],right:[.5-x/L,1-y/H],front:[.5+z/W,1-y/H],rear:[.5-z/W,1-y/H],top:[.5+x/L,.5+z/W]},
+        direction:{left:nz,right:-nz,top:ny,front:-nx,rear:nx}}
+    }
+  }
+  return hit
+}
+function validPanel(surface,v){
+  return surface&&((surface.material==='tonneau'&&v==='top')||
+    (['paint','boxPanel'].includes(surface.material)&&surface.direction[v]>.33&&!(surface.material==='boxPanel'&&v==='front')))
+}
+function orbitText(p){
+  if(!state.layers.some(a=>a.kind==='text'))return null;
+  const s=surfaceAt(p);if(!s)return null;
+  for(const v of [...V].sort((a,b)=>s.direction[b]-s.direction[a])){
+    if(!validPanel(s,v))continue;
+    const found=hit(...s.uv[v],v,true);if(found)return found
+  }
+  return null
+}
+function editAtPoint(p){
+  if(!cam||exporting)return;
+  const a=view==='orbit'?orbitText(p):hit(...screenToUV(...p),view,true);
+  if(a)openLetter(a)
+}
+C.addEventListener('dblclick',e=>{e.preventDefault();editAtPoint(point(e))});
+
+function handleAt(p){
+  const a=active();if(!a||a.view!==view||fixed(a)||!cam)return null;
+  const center=screenPoint(world(view,a.u,a.v));
+  const dx=p[0]-center[0]*C.clientWidth/O.width,dy=p[1]-center[1]*C.clientHeight/O.height;
+  const th=rad(a.rotation),x=dx*Math.cos(th)+dy*Math.sin(th),y=dy*Math.cos(th)-dx*Math.sin(th);
+  const hw=a.width*.0254/cam.w*C.clientWidth/2,hh=hw/imageAspect(a);
+  if(Math.hypot(Math.abs(x)-hw,Math.abs(y)-hh)>11)return null;
+  return {mode:'scale',id:a.id,width:a.width,center:[p[0]-dx,p[1]-dy],dist:Math.max(1,Math.hypot(dx,dy)),old:snapshot()}
+}
+C.addEventListener('pointermove',e=>{
+  if(view==='orbit'||!cam||drag||exporting) return;
+  C.style.cursor=handleAt(point(e))?'nwse-resize':hit(...screenToUV(...point(e)))?'move':'grab'
+});
 function layerName(a){return a.kind==='text'?a.text:a.kind==='upload'?a.name:product(a)?.name||'Catalog decal'}
 // Put free artwork on a visible panel when a projection is first selected.
 // Fixed-size engine products always use the model's dedicated hood anchor.
-function panelCenter(v){
+function panelCenter(v,body=model){
+  const L=body.length,H=body.height,model=body;
+  if(v==='top')return {u:model.hood[0]/L+.5,v:.5};
   if(model.signature){
     if(v==='front')return {u:.5,v:1-({ 'model-y':.562,'model-x':.637,'model-s':.478 }[model.key])/H};
     if(v==='rear')return {u:.5,v:1-({ 'model-y':.602,'model-x':.562,'model-s':.401 }[model.key])/H};
@@ -411,16 +730,15 @@ function panelCenter(v){
       return {u:v==='right'?1-at/L:at/L,v:1-level/H}
     }
     if(v==='front'){
-      const nose=model.pickup?.581:model.cargo?.578:model.key==='suv'?.511:model.key==='supercar'?.345:model.key==='minivan'?.422:.381;
+      const nose=({'truck':.368,'truck-regular':.35,'cargo-van':.91,'suv':.52,'supercar':.413,'minivan':.422,'wagon':.395})[model.key]??.379;
       return {u:.5,v:1-nose/H}
     }
     if(v==='rear'){
-      const rear=model.pickup?.864:model.cargo?1.73:model.key==='supercar'?.428:model.key==='suv'?.345:.328;
+      const rear=model.pickup?.864:model.cargo?1.73:model.key==='supercar'?.365:model.key==='suv'?.522:.328;
       return {u:.5,v:1-rear/H}
     }
   }
   if(model.studio){
-    if(v==='top')return {u:model.hood[0]/L+.5,v:.5};
     if(v==='left'||v==='right'){
       const pos=model.trailer?13.24:model.semi?3.09:model.cargo?3.25:model.pickup?2.113:model.key==='supercar'?2.25:L*.474;
       const height=model.trailer?2.669:model.semi?1.34:model.cargo?1.786:model.pickup?.814:model.key==='supercar'?.51:model.g+.298*H;
@@ -430,11 +748,11 @@ function panelCenter(v){
     if(model.semi)return {u:.5,v:v==='rear'?.398:.158}
   }
   if(model.id==='tesla-cybertruck-awd-v1'){
-    if(v==='top')return {u:4.62/L,v:.5};
     if(v==='rear')return {u:.5,v:1-.944/H};
     if(v==='front')return {u:.5,v:1-.818/H};
   }
-  return {u:.5,v:v==='top'?.5:.57};
+  if(v==='front'||v==='rear')return {u:.5,v:1-(v==='front'?.502:.475)/H};
+  return {u:.5,v:.57};
 }
 function countAll(){return state.layers.length+(state.parked||[]).length}
 function remapRig(from,to){
@@ -456,6 +774,15 @@ function remapRig(from,to){
   state.parked=parked;
 }
 const resolve=spec=>GX3DModel.resolveSpec(spec,state);
+// Keep default placements attached to the corresponding panel when changing
+// cars. Leave custom placements where the designer put them.
+function fitLayers(next){
+  for(const a of state.layers){
+    if(locked(a)){hood(a,next);continue}
+    const from=panelCenter(a.view);
+    if(Math.abs(a.u-from.u)<1e-6&&Math.abs(a.v-from.v)<1e-6)Object.assign(a,panelCenter(a.view,next))
+  }
+}
 $('config3').onclick=()=>{
   if(exporting||(!model.semi&&model.body!=='wagon'))return;
   const key=model.semi?'trailer':'hatch';
@@ -463,35 +790,162 @@ $('config3').onclick=()=>{
     state[key]=!state[key];
     const next=resolve(modelById.get(model.id));
     if(model.semi)remapRig(model,next);
-    else for(let a of state.layers)if(locked(a))hood(a,next);
+    else fitLayers(next);
     selected=null
   });
-  setView('orbit');
+  setView(view);
   status(model.semi?(model.trailer?'Trailer attached. Select a side to design on the box.':'Trailer detached. Reattach it to restore its artwork.'):model.name+' selected.')
 };
-function pickBody(next){
-  if(!next||next.id===state.model||exporting)return;
+// Load the selected shape before switching. A failed request leaves the current design intact.
+async function withMesh(id,done){
+  const pane=document.querySelector('.gx3-workspace');
+  if(pane)pane.inert=true;$('stage3').classList.add('loading-model');
+  feedback('Loading '+modelById.get(id).name+'…');
+  $('camera-label').textContent='LOADING VEHICLE…';
+  try{await GX3DModel.loadMesh(id)}
+  catch{
+    
+    $('camera-label').textContent=view==='orbit'?'3D / FREE ORBIT':label(view).toUpperCase()+' / LOCKED EDIT';
+    feedback('That model could not load. Check your connection and try again. Your current draft is unchanged.',true);
+    return false
+  }finally{if(pane)pane.inert=false;$('stage3').classList.remove('loading-model')}
+  done();return true;
+}
+function pickBody(next,choice){
+  if(!next||exporting)return;if(next.id===state.model&&choice===state.vehicleChoice){showRef();return}
+  if(GX3DModel.needsMesh?.(next.id))return withMesh(next.id,()=>pickBody(next,choice));
   mutate(()=>{
-    if(model.trailer){state.trailer=false;remapRig(model,resolve(modelById.get(model.id)))}
+    if(model.trailer&&next.id!==state.model){state.trailer=false;remapRig(model,resolve(modelById.get(model.id)))}
+    if(next.id!==state.model)state.hatch=false;
     state.model=next.id;
-    for(let a of state.layers)if(locked(a))hood(a,resolve(next));
+    if(choice)state.vehicleChoice=choice;else delete state.vehicleChoice;
+    fitLayers(resolve(next));
     selected=null
   });
-  setView('orbit');status(model.name+' selected. Review placement on the new body.'+(model.hoodDepth<.762&&state.layers.some(a=>fixed(a))?' Short hood may clip engine artwork.':''))
+  setView(view);status(model.name+' selected. Review placement on the new body.'+(model.hoodDepth<.762&&state.layers.some(a=>fixed(a))?' Short hood may clip engine artwork.':''))
 }
 function initLayer(kind,v){return {id:uid(),kind,view:v,...panelCenter(v),width:26,rotation:0,opacity:100,tint:'#b9ff42',flip:false,manual:false}}function hood(a,m=model){a.view='top';a.u=m.hood[0]/m.length+.5;a.v=m.hood[1]/m.width+.5;a.rotation=90;a.manual=false;a.width=fixed(a)||30}
-function addProduct(p){if(countAll()>=60){status('Maximum 60 layers in this prototype.');return}let v=V.includes(p.preferredView)?p.preferredView:'left',a={...initLayer('catalog',v),productId:p.id};if(p.fixedSizeIn)hood(a);mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);status(p.name+' added. '+(locked(a)?'Hood placement locked.'+(model.hoodDepth<.762?' Short hood: check projected coverage.':''):'Drag or adjust the layer.'))}
-function addText(){if(countAll()>=60)return;let a={...initLayer('text',view==='orbit'?'left':view),text:'GREENXAUTO',width:model.trailer&&['left','right','orbit'].includes(view)?144:34};mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);$('text3').focus();$('text3').select();status('Lettering added. Edit the text on the right.')}
-function refresh(mark=true){if(syncModel())updateVehicleUI();if(mark)dirty=true;let a=active();if(!a)selected=null;let list=$('layers3');list.replaceChildren();$('layers-count').textContent=state.layers.length;for(let x of [...state.layers].reverse()){let b=document.createElement('button');b.className='gx3-layer'+(x.id===selected?' active':'');let ico=document.createElement('span');ico.textContent=x.kind==='text'?'T':x.kind==='upload'?'↑':'◇';let name=document.createElement('span');name.textContent=layerName(x);let meta=document.createElement('small');meta.textContent=label(x.view)+' · '+(locked(x)?'Locked · ':'')+Math.round(x.width)+' in';name.append(meta);b.append(ico,name);b.onclick=()=>{selected=x.id;setView(x.view)};list.append(b)}if(!state.layers.length){let p=document.createElement('p');p.className='gx3-empty';p.textContent='No layers yet. Select a decal or add lettering.';list.append(p)}$('edit3').hidden=!a;$('paint3').value=state.paint;$('undo3').disabled=!history.length;$('redo3').disabled=!future.length;let sum=state.layers.reduce((n,x)=>n+(product(x)?.price||0),0);$('total3').textContent=money(sum);$('subtotal-note').textContent=state.layers.length+' layer'+(state.layers.length!==1?'s':'')+' · previews are free';if(a){let p=product(a),l=locked(a),f=!!fixed(a);$('name3').textContent=layerName(a);$('footprint3').textContent='≈ '+a.width.toFixed(1)+' × '+(a.width/imageAspect(a)).toFixed(1)+' in projected';$('lock3').hidden=!f;$('unlock3').textContent=l?'Manual adjustment':'Lock placement';$('layer-view3').value=a.view;$('layer-view3').disabled=f;$('size3').max=Math.max(model.trailer?636:120,a.width);$('size3').value=a.width;$('size3').disabled=f;$('rotation3').value=a.rotation;$('rotation3').disabled=l;$('opacity3').value=a.opacity;$('tint3').value=a.tint;$('tint3').disabled=!(a.kind==='text'||p?.tintable);$('flip3').disabled=l;$('text-group').hidden=a.kind!=='text';if(document.activeElement!==$('text3'))$('text3').value=a.text||'';$('size-value3').textContent=a.width.toFixed(1)+' in';$('rotation-value3').textContent=a.rotation+'°';$('opacity-value3').textContent=a.opacity+'%';$('up3').disabled=state.layers.indexOf(a)===state.layers.length-1;$('down3').disabled=state.layers.indexOf(a)===0}queue()}
-const picker=$('body3');picker.replaceChildren();for(let [name,items] of [['Generic body styles',specs.filter(s=>!s.make)],['Model-specific references',specs.filter(s=>s.make)]]){let group=document.createElement('optgroup');group.label=name;options(group,items.map(s=>[s.id,s.body==='wagon'?'Wagon / Hatchback':s.name]));picker.append(group);}updateVehicleUI();$('body3').onchange=e=>pickBody(modelById.get(e.target.value));
+const letteringPresets={'simple-names':'NAME','business-name':'YOUR BUSINESS','racing-racing':'7'};
+function addProduct(p,drop){if(countAll()>=60){status('Maximum 60 layers per build.');return}let v=V.includes(p.preferredView)?p.preferredView:'left',a={...initLayer('catalog',v),productId:p.id};if(letteringPresets[p.id]&&!p.price){a.kind='text';a.text=letteringPresets[p.id];a.width=p.id==='racing-racing'?17:34}
+if(p.fixedSizeIn)hood(a);
+else if(drop)Object.assign(a,drop);
+else if(v==='left'&&view==='right'){a.view='right';Object.assign(a,panelCenter('right'))}
+if(asset(a)&&cache.get(asset(a))?.failed)cache.delete(asset(a));
+mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);status(p.name+' added. '+(locked(a)?'Hood placement locked.'+(model.hoodDepth<.762?' Short hood: check projected coverage.':''):'Drag or adjust the layer.'))}
+function addText(){if(countAll()>=60){feedback('Maximum 60 layers per build.',true);return}let a={...initLayer('text',view==='orbit'?'left':view),text:'GREENXAUTO',width:model.trailer&&['left','right','orbit'].includes(view)?144:34};mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);$('text3').focus();$('text3').select();status('Lettering added. Edit it in Layers.')}
+// Keep layer controls alive across click, pointer-up and image decode.
+// Replacing the row between the first and second click breaks double-click.
+const layerRows=new Map();
+let listKey='',lastRowTap=null,editingId=null,canvasTap=null;
+function layerRow(x){
+  let row=layerRows.get(x.id);
+  if(row)return row;
+  const button=node('button'),icon=node('span'),caption=node('span'),title=node('b'),detail=node('small');
+  button.type='button';caption.append(title,detail);button.append(icon,caption);
+  button.dataset.layer=x.id;
+  button.onclick=e=>{
+    const l=state.layers.find(t=>t.id===x.id);if(!l)return;
+    const now=performance.now();
+    if(asset(l)&&cache.get(asset(l))?.failed){cache.delete(asset(l));imgFor(asset(l));feedback('Retrying artwork…')}
+    if(l.kind==='text'&&(e.detail>=2||(lastRowTap?.id===l.id&&now-lastRowTap.time<420))){
+      lastRowTap=null;openLetter(l);return;
+    }
+    lastRowTap={id:l.id,time:now};
+    selected=l.id;
+    if(view!==l.view)setView(l.view);else refresh(false);
+    if(l.kind!=='text')jumpTo('studio')
+  };
+  button.ondblclick=()=>openLetter(state.layers.find(l=>l.id===x.id));
+  button.onkeydown=e=>{if(e.key==='F2'){e.preventDefault();openLetter(state.layers.find(l=>l.id===x.id))}};
+  row={button,icon,title,detail};layerRows.set(x.id,row);return row
+}
+function renderLayers(){
+  const list=$('layers3'),order=state.layers.slice().reverse(),ids=new Set(order.map(a=>a.id));
+  for(const id of layerRows.keys())if(!ids.has(id))layerRows.delete(id);
+  const key=JSON.stringify([...ids]);
+  $('layers-count').textContent=String(order.length);
+  const items=[];
+  for(const x of order){
+    const r=layerRow(x),p=product(x),src=x.kind==='text'?null:p?.thumb||asset(x);
+    r.button.className='gx3-layer'+(x.id===selected?' active':'');
+    r.button.setAttribute('aria-pressed',String(x.id===selected));
+    if(r.src!==src||r.type!==x.kind){
+      r.icon.replaceChildren();r.src=src;r.type=x.kind;
+      if(src){const thumb=node('img');thumb.alt='';thumb.src=src;r.icon.append(thumb)}
+      else r.icon.textContent='T';
+    }
+    r.title.textContent=layerName(x)||'Empty lettering';
+    r.button.title=r.title.textContent+(x.kind==='text'?' · Double-click to edit':'');
+    r.detail.textContent=label(x.view)+' · '+(locked(x)?'Locked · ':'')+Math.round(x.width)+' in'+(p?.price?' · '+money(p.price):x.kind==='text'?' · Edit text':'');
+    r.detail.className=x.kind==='text'?'text-label':'';
+    items.push(r.button);
+  }
+  if(key!==listKey){
+    if(!items.length){const empty=node('p','Select a decal, add lettering or upload artwork.');empty.className='gx3-empty';items.push(empty)}
+    list.replaceChildren(...items);list.scrollTop=0;listKey=key
+  }
+}
+function openLetter(a){
+  if(!a||a.kind!=='text'||exporting||$('letter-modal').open)return;
+  selected=editingId=a.id;lastRowTap=null;canvasTap=null;
+  if(view!==a.view)setView(a.view);else refresh(false);
+  const input=$('letter-input'),racing=a.productId==='racing-racing';
+  input.maxLength=racing?8:80;input.inputMode=racing?'numeric':'text';input.value=a.text;
+  $('letter-title').textContent=racing?'Edit racing number':'Edit text';
+  $('letter-error').textContent='';
+  $('letter-modal').showModal();input.focus();input.select();
+}
+function closeLetter(){editingId=null;$('letter-modal').close()}
+$('cancel-letter').onclick=closeLetter;
+$('letter-modal').onclose=()=>{editingId=null};
+$('apply-letter').onclick=()=>{
+  const a=state.layers.find(l=>l.id===editingId);
+  if(!a)return closeLetter();
+  const val=$('letter-input').value.trim();
+  if(!val||a.productId==='racing-racing'&&!/^\d{1,8}$/.test(val)){
+    $('letter-error').textContent=a.productId==='racing-racing'?'Use up to eight digits.':'Type some text to continue.';return;
+  }
+  closeLetter();mutate(()=>{a.text=val;$('text3').value=val});status('Lettering updated.')
+};
+$('letter-input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('apply-letter').click()}};
+$('edit-text3').onclick=()=>openLetter(active());
+function doubleTap(a,p,now){
+  const before=canvasTap;
+  canvasTap=a?.kind==='text'?{id:a.id,x:p[0],y:p[1],time:now}:null;
+  if(canvasTap&&before&&before.id===a.id&&now-before.time<430&&Math.hypot(p[0]-before.x,p[1]-before.y)<16){
+    canvasTap=null;openLetter(a);return true
+  }
+  return false
+}
+// Drawing is scheduled before any DOM work. An optional panel cannot freeze the canvas.
+function refresh(mark=true){
+  const changed=syncModel();
+  if(mark||changed)dirty=true;
+  queue();
+  if(mark)scheduleDraft();
+  refreshControls(changed)
+}
+function refreshControls(changed=false){
+  const a=active();if(!a)selected=null;
+  renderLayers();
+  if(changed)updateVehicleUI();
+  showRef();syncBasket();
+  updateInspector(a)
+}
+
+$('center3').onclick=()=>{
+  const a=active();if(!a||fixed(a))return;
+  mutate(()=>Object.assign(a,panelCenter(a.view)));setView(a.view);feedback('Centered on the '+label(a.view).toLowerCase()+' panel.')
+};
+function updateInspector(a){$('edit3').hidden=!a;$('paint3').value=state.paint;$('undo3').disabled=!history.length;$('redo3').disabled=!future.length;let sum=state.layers.reduce((n,x)=>n+(product(x)?.price||0),0);$('total3').textContent=money(sum);if(a){let p=product(a),l=locked(a),f=!!fixed(a);$('name3').textContent=layerName(a);$('footprint3').textContent='≈ '+a.width.toFixed(1)+' × '+(a.width/imageAspect(a)).toFixed(1)+' in projected';$('lock3').hidden=!f;$('center3').hidden=f;$('unlock3').textContent=l?'Manual adjustment':'Lock placement';$('layer-view3').value=a.view;$('layer-view3').disabled=f;$('size3').max=Math.max(model.trailer?636:120,a.width);$('size3').value=a.width;$('size3').disabled=f;$('rotation3').value=a.rotation;$('rotation3').disabled=l;$('opacity3').value=a.opacity;$('tint3').value=a.tint;$('tint3').disabled=!(a.kind==='text'||p?.tintable);$('flip3').disabled=l;$('text-group').hidden=a.kind!=='text';if(document.activeElement!==$('text3'))$('text3').value=a.text||'';$('size-value3').textContent=a.width.toFixed(1)+' in';$('rotation-value3').textContent=a.rotation+'°';$('opacity-value3').textContent=a.opacity+'%';$('up3').disabled=state.layers.indexOf(a)===state.layers.length-1;$('down3').disabled=state.layers.indexOf(a)===0}}
 options($('collection3'),[['all','All collections'],...unique(catalog.map(p=>p.collection)).map(c=>[c,c])]);$('collection3').onchange=updateCategories;$('category3').onchange=renderCatalog;$('search3').oninput=renderCatalog;updateCategories();options($('layer-view3'),V.map(v=>[v,label(v)]));$('add-text').onclick=addText;
 for(let h of ['#eceef0','#20262a','#d12b36','#2864c5','#a4d34c','#b9a28b']){let b=document.createElement('button');b.style.background=h;b.title='Paint '+h;b.setAttribute('aria-label',b.title);b.onclick=()=>mutate(()=>state.paint=h);$('swatches').append(b)}
 function slider(id,fn){let el=$(id);el.addEventListener('pointerdown',()=>sliderOld=snapshot());el.addEventListener('focus',()=>{if(sliderOld===null)sliderOld=snapshot()});el.oninput=()=>{if(sliderOld===null)sliderOld=snapshot();fn(el.value);refresh()};function finish(){if(sliderOld!==null){record(sliderOld);sliderOld=null;refresh(false)}}el.onchange=finish;el.onblur=finish}
-slider('paint3',v=>state.paint=v);slider('size3',v=>{let a=active();if(a&&!fixed(a))a.width=+v});slider('rotation3',v=>{let a=active();if(a&&!locked(a))a.rotation=+v});slider('opacity3',v=>{let a=active();if(a)a.opacity=+v});slider('tint3',v=>{let a=active();if(a)a.tint=v});slider('text3',v=>{let a=active();if(a?.kind==='text')a.text=v.slice(0,80)});
+slider('paint3',v=>state.paint=v);slider('size3',v=>{let a=active();if(a&&!fixed(a))a.width=+v});slider('rotation3',v=>{let a=active();if(a&&!locked(a))a.rotation=+v});slider('opacity3',v=>{let a=active();if(a)a.opacity=+v});slider('tint3',v=>{let a=active();if(a)a.tint=v});slider('text3',v=>{let a=active();if(a?.kind==='text'){a.text=a.productId==='racing-racing'?v.replace(/[^0-9]/g,'').slice(0,8):v.slice(0,80);$('text3').value=a.text}});
 $('layer-view3').onchange=e=>{let a=active();if(a&&!fixed(a)){mutate(()=>{a.view=e.target.value;Object.assign(a,panelCenter(a.view))});setView(a.view)}};$('unlock3').onclick=()=>{let a=active();if(fixed(a))mutate(()=>a.manual=!a.manual)};$('hood3').onclick=()=>{let a=active();if(fixed(a)){mutate(()=>hood(a));setView('top')}};$('flip3').onclick=()=>{let a=active();if(a&&!locked(a))mutate(()=>a.flip=!a.flip)};$('duplicate3').onclick=()=>{let a=active();if(a&&countAll()<60)mutate(()=>{let b={...a,id:uid()};if(!locked(b))b.u=clamp(b.u+.04,0,1);state.layers.push(b);selected=b.id})};$('delete3').onclick=()=>mutate(()=>{state.layers=state.layers.filter(a=>a.id!==selected);selected=null});function shift(n){let a=active(),i=state.layers.indexOf(a),j=i+n;if(i>=0&&j>=0&&j<state.layers.length)mutate(()=>{[state.layers[i],state.layers[j]]=[state.layers[j],state.layers[i]]})}$('up3').onclick=()=>shift(1);$('down3').onclick=()=>shift(-1);$('undo3').onclick=()=>{if(history.length){future.push(snapshot());state=JSON.parse(history.pop());refresh()}};$('redo3').onclick=()=>{if(future.length){history.push(snapshot());state=JSON.parse(future.pop());refresh()}};$('clear3').onclick=()=>{if(countAll()&&confirm('Remove every layer, including saved trailer artwork?'))mutate(()=>{state.layers=[];state.parked=[];selected=null})};
-function loadImageFile(file){if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 12 MB.');return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{let f=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/png'))}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Image could not be decoded.'))};im.src=url})}
+function loadImageFile(file){if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP under 12 MB.');return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{let f=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const png=c.toDataURL('image/png'),compressed=c.toDataURL('image/webp',.89);resolve(compressed.length<png.length?compressed:png)}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};im.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Image could not be decoded.'))};im.src=url})}
 $('upload3').onchange=async e=>{try{let f=e.target.files[0];if(!f||countAll()>=60)return;let src=await loadImageFile(f),a={...initLayer('upload',view==='orbit'?'left':view),src,name:f.name.slice(0,100)};mutate(()=>{state.layers.push(a);selected=a.id});setView(a.view);status('Artwork imported.')}catch(e){status(e.message)}finally{$('upload3').value=''}};
-function point(e){let r=C.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}function hit(u,v){let d=domain(view);for(let a of [...state.layers].reverse()){if(a.view!==view)continue;let x=(u-a.u)*d[0],y=(v-a.v)*d[1],t=-rad(a.rotation),rx=x*Math.cos(t)-y*Math.sin(t),ry=x*Math.sin(t)+y*Math.cos(t);if(Math.abs(rx)<=a.width*.0254/2+.025&&Math.abs(ry)<=a.width*.0254/imageAspect(a)/2+.025)return a}return null}
+function point(e){let r=C.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}function hit(u,v,plane=view,textOnly=false){let d=domain(plane);for(let a of [...state.layers].reverse()){if(a.view!==plane||(textOnly&&a.kind!=='text'))continue;let x=(u-a.u)*d[0],y=(v-a.v)*d[1],t=-rad(a.rotation),rx=x*Math.cos(t)-y*Math.sin(t),ry=x*Math.sin(t)+y*Math.cos(t);if(Math.abs(rx)<=a.width*.0254/2+.025&&Math.abs(ry)<=a.width*.0254/imageAspect(a)/2+.025)return a}return null}
 function pan(dx,dy){
   if(view==='orbit'){
     const scale=orbit.entry?.turn===0?orbit.entry.height*orbit.distance/orbit.entry.initial/C.clientHeight:orbit.distance*.0012;
@@ -513,15 +967,18 @@ C.addEventListener('pointerdown',e=>{
   if(exporting||!cam||thumbDrag)return;
   e.preventDefault();C.focus({preventScroll:true});C.setPointerCapture(e.pointerId);
   const p=point(e);pointers.set(e.pointerId,p);
-  if(pointers.size>1){if(drag?.old)record(drag.old);drag=null;return}
+  if(pointers.size>1){if(drag?.old){record(drag.old);scheduleDraft()}drag=null;return}
   if(e.shiftKey||e.button===1||e.button===2){drag={mode:'pan'};return}
-  if(view==='orbit'){drag={mode:'orbit'};return}
-  if(isBackground(p)){
+  if(view==='orbit'){C.style.cursor='grabbing';drag={mode:'orbit',down:p};return}
+  const resize=handleAt(p);
+  if(resize){drag=resize;return}
+  const uv=screenToUV(...p),a=hit(...uv);
+  if(a?.kind==='text'&&doubleTap(a,p,performance.now())){pointers.delete(e.pointerId);drag=null;return}
+  if(!a&&isBackground(p)){
     // A second finger can initiate a pinch without leaving a locked edit.
     if(e.pointerType==='touch'){drag={mode:'pending',start:p};return}
     orbitFromHere();drag={mode:'orbit'};return;
   }
-  const uv=screenToUV(...p),a=hit(...uv);
   if(a){
     selected=a.id;
     if(!locked(a))drag={mode:'layer',id:a.id,du:a.u-uv[0],dv:a.v-uv[1],old:snapshot()};
@@ -544,20 +1001,54 @@ C.addEventListener('pointermove',e=>{
       orbitFromHere();drag={mode:'orbit'};
     }
     const dx=p[0]-old[0],dy=p[1]-old[1];
-    if(drag.mode==='orbit')turn(dx,dy,drag);
+    if(drag.mode==='orbit'){if(drag.down&&Math.hypot(p[0]-drag.down[0],p[1]-drag.down[1])>5)drag.down=null;turn(dx,dy,drag)}
     else if(drag.mode==='pan')pan(dx,dy);
-    else if(drag.mode==='layer'){
+    else if(drag.mode==='scale'){
+      const a=active();
+      if(a&&a.id===drag.id&&!fixed(a)){
+        const ratio=Math.hypot(p[0]-drag.center[0],p[1]-drag.center[1])/drag.dist;
+        a.width=clamp(Math.round(2*drag.width*ratio)/2,2,model.trailer?636:Math.max(120,drag.width));
+        $('size3').value=a.width;$('size-value3').textContent=a.width.toFixed(1)+' in';dirty=true
+      }
+    }else if(drag.mode==='layer'){
       const a=state.layers.find(x=>x.id===drag.id),uv=screenToUV(...p);
       if(a&&!locked(a)){a.u=clamp(uv[0]+drag.du,0,1);a.v=clamp(uv[1]+drag.dv,0,1);dirty=true}
     }
   }
   pointers.set(e.pointerId,p);queue()
 });
+// Test coverage only on release, never on the high-frequency drag path.
+// Permit graphics to span a seam or extend past a panel.
+function onPanel(a){
+  const w=.0254*a.width,h=w/imageAspect(a),r=rad(a.rotation),c=Math.cos(r),s=Math.sin(r);
+  const [width,height]=domain(view);
+  for(const [x,y] of [[0,0],[.33,0],[-.33,0],[0,.33],[0,-.33],[.33,.33],[-.33,.33],[.33,-.33],[-.33,-.33]]){
+    const u=a.u+(x*w*c-y*h*s)/width,v=a.v+(x*w*s+y*h*c)/height;
+    if(u<0||v<0||u>1||v>1)continue;
+    const p=screenPoint(world(view,u,v));
+    const hit=surfaceAt([p[0]*C.clientWidth/O.width,p[1]*C.clientHeight/O.height]);
+    if(validPanel(hit,view))return true
+  }
+  return false
+}
 function end(e){
   if(!pointers.delete(e.pointerId)||pointers.size)return;
-  if(drag?.old)record(drag.old);
+  if(drag?.mode==='layer'&&e.type==='pointerup'){
+    const a=active(),prior=JSON.parse(drag.old).layers.find(x=>x.id===drag.id);
+    if(a&&a.id===drag.id&&prior&&(a.u!==prior.u||a.v!==prior.v)&&!onPanel(a)){
+      a.u=prior.u;a.v=prior.v;dirty=true;
+      feedback('That spot has no paintable surface. The design is back where it started.')
+    }
+  }
+  if(drag?.old){record(drag.old);scheduleDraft()}
   if(drag?.mode==='pending'&&e.type==='pointerup'&&!exporting)orbitFromHere();
-  drag=null;refresh(false);
+  if(drag?.mode==='orbit'&&drag.down&&e.type==='pointerup'&&e.pointerType==='touch'){
+    const p=drag.down,now=performance.now();
+    if(canvasTap?.id==='orbit'&&now-canvasTap.time<430&&Math.hypot(canvasTap.x-p[0],canvasTap.y-p[1])<18){
+      canvasTap=null;editAtPoint(p)
+    }else canvasTap={id:'orbit',x:p[0],y:p[1],time:now}
+  }
+  drag=null;C.style.cursor='grab';refresh(false);
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])C.addEventListener(event,end);
 C.addEventListener('contextmenu',e=>e.preventDefault());
@@ -570,7 +1061,11 @@ C.addEventListener('keydown',e=>{
   else{let a=active();if(a&&a.view===view&&!locked(a))mutate(()=>{a.u=clamp(a.u+dx*.005,0,1);a.v=clamp(a.v+dy*.005,0,1)})}
 });
 for(const b of document.querySelectorAll('[data-camera]')){
-  if(b.dataset.camera!=='orbit')b.onclick=()=>{if(!exporting&&!pointers.size&&!thumbDrag)setView(b.dataset.camera)};
+  if(b.dataset.camera!=='orbit')b.onclick=()=>{
+    if(exporting)return;
+    if(drag?.old){record(drag.old);scheduleDraft()}
+    pointers.clear();drag=null;thumbDrag=null;setView(b.dataset.camera)
+  };
 }
 // The shortcut works as a normal button and as a small orbit handle.
 home.onclick=e=>{
@@ -604,26 +1099,130 @@ function validate(s){
   const base=validateBase(s),ids=new Set(base.layers.map(a=>a.id));
   base.parked=validateBase({...s,layers:list}).layers;
   if(base.parked.some(a=>ids.has(a.id)))throw Error('Duplicate layer ID.');
+  const ref=listed.get(s.vehicleChoice),spec=modelById.get(base.model);
+  if(ref&&ref.body===spec.body&&!spec.make)base.vehicleChoice=ref.id;
+  if(spec.body!=='wagon')base.hatch=false;
   return base
 }
-function validateBase(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,636),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b)){b.width=fixed(b);b.view='top';if(!b.manual)hood(b,GX3DModel.resolveSpec(modelById.get(s.model),{hatch:s.hatch===true,trailer:s.trailer===true}))}}else if(a.kind==='text'){b.text=String(a.text||'TEXT').slice(0,80)}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,hatch:s.hatch===true,trailer:s.trailer===true&&s.model==="generic-semi-v1",paint:s.paint,layers}}
-function restore(s){let n=validate(s);mutate(()=>{state=n;selected=null});setView('orbit');status('3D build restored.')}$('save3').onclick=()=>{try{localStorage.setItem(saveKey,snapshot());status('Saved on this device. Export JSON for a portable backup.')}catch(e){status('Local storage is full or blocked. Export the JSON file instead.')}};$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
+function validateBase(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,636),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b)){b.width=fixed(b);b.view='top';if(!b.manual)hood(b,GX3DModel.resolveSpec(modelById.get(s.model),{hatch:s.hatch===true,trailer:s.trailer===true}))}}else if(a.kind==='text'){b.text=String(a.text??'TEXT').slice(0,80);if(Object.hasOwn(letteringPresets,a.productId)&&byId.get(a.productId)?.price===0)b.productId=a.productId}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,hatch:s.hatch===true,trailer:s.trailer===true&&s.model==="generic-semi-v1",paint:s.paint,layers}}
+function restore(s){let n=validate(s?.format==='gx-build-package'?s.build:s);
+if(GX3DModel.needsMesh?.(n.model))return withMesh(n.model,()=>restore(n));mutate(()=>{state=n;selected=null});setView('top');status('3D build restored.')}$('save3').onclick=()=>{try{localStorage.setItem(saveKey,snapshot());status('Saved on this device. Export JSON for a portable backup.')}catch(e){status('Local storage is full or blocked. Export the JSON file instead.')}};$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
 function download(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}function buildBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}$('json3').onclick=()=>download(buildBlob(),'greenxauto-3d-build.json');
 async function readyImages(){let assets=state.layers.map(a=>imgFor(asset(a))?.promise).filter(Boolean);let ok=await Promise.all(assets);if(ok.some(x=>!x))throw Error('One or more artwork images are missing. Export canceled.');dirty=true;render()}
 function pngBlob(){let canvas=document.createElement('canvas');canvas.width=C.width;canvas.height=C.height;let c=canvas.getContext('2d'),g=c.createRadialGradient(C.width*.48,C.height*.38,0,C.width*.48,C.height*.38,Math.max(C.width,C.height)*.66);g.addColorStop(0,'#35453e');g.addColorStop(.5,'#17231f');g.addColorStop(1,'#0a110e');c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(C,0,0);return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG export failed.')),'image/png'))}
 // Standard uncompressed ZIP, no external library. CRC32 for each file.
 const crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});function crc(b){let c=0xffffffff;for(let x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0}async function zip(files){let blocks=[],central=[],offset=0,enc=new TextEncoder();for(let [name,blob] of files){let n=enc.encode(name),b=new Uint8Array(await blob.arrayBuffer()),sum=crc(b),h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);h.set(n,30);blocks.push(h,b);let d=new Uint8Array(46+n.length),q=new DataView(d.buffer);q.setUint32(0,0x02014b50,true);q.setUint16(4,20,true);q.setUint16(6,20,true);q.setUint32(16,sum,true);q.setUint32(20,b.length,true);q.setUint32(24,b.length,true);q.setUint16(28,n.length,true);q.setUint32(42,offset,true);d.set(n,46);central.push(d);offset+=h.length+b.length}let size=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...blocks,...central,end],{type:'application/zip'})}
 async function exportBuild(all){if(exporting)return;exporting=true;let old={view,snapZoom,snapPan:[...snapPan]},buttons=[...document.querySelectorAll('button,input,select')],disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);try{status('Preparing artwork and export…');await readyImages();if(!all)download(await pngBlob(),'greenxauto-3d-'+view+'.png');else{let files=[['build.json',buildBlob()]];for(let v of V){view=v;snapZoom=1;snapPan=[0,0];render();files.push([v+'.png',await pngBlob()])}download(await zip(files),'greenxauto-3d-build.zip')}status(all?'Exported build JSON and five views.':'PNG downloaded.')}catch(e){status(e.message)}finally{view=old.view;snapZoom=old.snapZoom;snapPan=old.snapPan;buttons.forEach((b,i)=>b.disabled=disabled[i]);exporting=false;refresh(false)}}$('png3').onclick=()=>exportBuild(false);$('bundle3').onclick=()=>exportBuild(true);
-// Existing builds keep their model ID. Shared links can open individual models directly.
-const startVehicle=typeof location!=='undefined'?new URLSearchParams(location.search).get('vehicle'):'';
-const startKey=({'y':'model-y','juniper':'model-y','modely':'model-y','x':'model-x','modelx':'model-x','s':'model-s','models':'model-s'})[startVehicle]||startVehicle;
-const startSpec=specs.find(s=>s.key&&s.key===startKey);
-if(startSpec)state.model=startSpec.id;
-if(startVehicle==='hatch'||startVehicle==='hatchback'){state.model='generic-wagon-v1';state.hatch=true}
-if(startVehicle==='trailer'){state.model='generic-semi-v1';state.trailer=true}
-if(state.model===model.id)freshOrbit();
-if(startVehicle==='cybertruck')state.model='tesla-cybertruck-awd-v1';
-if(startVehicle==='highland')state.model='tesla-model3-2024-highland-v1';
-if(startVehicle==='original')state.model='tesla-model3-2017-2023-v1';
-refresh();setView('orbit');
+function previewJPEG(quality){
+  const c=document.createElement('canvas');c.width=C.width;c.height=C.height;
+  const g=c.getContext('2d'),bg=g.createRadialGradient(c.width*.48,c.height*.4,0,c.width*.48,c.height*.4,c.width*.68);
+  bg.addColorStop(0,'#35453e');bg.addColorStop(.52,'#17231f');bg.addColorStop(1,'#0a110e');
+  g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.drawImage(C,0,0);
+  return c.toDataURL('image/jpeg',quality)
+}
+function buildLine(a){
+  const p=product(a),w=a.width,h=w/imageAspect(a);
+  return {key:'3d:'+a.id,layerId:a.id,productId:p?.id||(a.kind==='text'?'custom-lettering':'custom-upload'),
+    name:p?.name||(a.kind==='text'?'Lettering':a.name),category:p?.category||'Custom preview',
+    text:a.text,view:a.view,tint:a.tint,widthIn:w,heightIn:h,areaSqFt:w*h/144,estimatedValue:p?.estimatedValue??null};
+}
+async function sendBuild(){
+  if(exporting||!state.layers.length)return;
+  const prior=cart.read();
+  if(cart.mode(prior)==='2d'&&!confirm('Replace the 2D build in your cart with this 3D build? Your 2D draft and catalog selections stay saved.'))return;
+  if(state.layers.some(a=>a.kind==='text'&&!a.text.trim())){feedback('Enter some lettering or remove the empty layer.',true);return}
+  if(!persist())return;
+  const old={view,snapZoom,snapPan:[...snapPan]},raw=snapshot();
+  exporting=true;$('send3').disabled=true;$('send3').textContent='Preparing views…';
+  const workspace=document.querySelector('.gx3-workspace');if(workspace)workspace.inert=true;
+  try{
+    feedback('Rendering all five views…');await readyImages();
+    if(gl?.isContextLost()||$('gl-error').hidden===false)throw Error('The 3D view is unavailable. Reload before adding this build.');
+    if(raw!==snapshot())throw Error('The build changed. Please add it again.');
+    const build=validate(state);
+    delete build.parked;
+    if(!model.hatch)build.hatch=false;
+    const lines=build.layers.map(buildLine);
+    const profile={format:'gx-build-package',version:1,vehicleLabel:reference()?reference()+' · '+model.name+' reference':model.name,build,previews:{}};
+    const bytes=()=>new TextEncoder().encode(JSON.stringify({profile,lines})).length;
+    if(bytes()>1300000)throw Error('Artwork is too large for ordering. Save a backup and use smaller images.');
+    captureSize=true;snapZoom=1;snapPan=[0,0];
+    for(const angle of V){
+      view=angle;render();profile.previews[angle]=previewJPEG(.84);
+    }
+    if(bytes()>1390000){
+      captureSize='small';
+      for(const angle of V){view=angle;render();profile.previews[angle]=previewJPEG(.66)}
+    }
+    if(bytes()>1390000)throw Error('This build exceeds the cart limit. Export a backup and reduce the uploaded art size.');
+    if((prior.build||Object.keys(prior.standalone).length)&&prior.requestId!==cart.read().requestId)throw Error('Your cart changed in another tab. Review it and try again.');
+    cart.setBuild(profile,lines);
+    feedback('Build and five views added to your cart.');
+    location.href='cart.html';
+  }catch(e){feedback(e.name==='QuotaExceededError'?'Browser storage is full. Export a backup and reduce uploaded art size.':e.message,true)}
+  finally{
+    captureSize=false;view=old.view;snapZoom=old.snapZoom;snapPan=old.snapPan;exporting=false;
+    if(workspace)workspace.inert=false;
+    render();refresh(false)
+  }
+}
+$('send3').onclick=sendBuild;
+let resumeSource=null;
+$('previous3').onclick=()=>{
+  try{
+    const old=localStorage.getItem('gx3d-previous-draft');
+    if(!old)throw Error('No previous draft backed up.');
+    restore(JSON.parse(old))
+  }catch(e){feedback(e.message,true)}
+};
+function offerDraft(s){
+  resumeSource=s;
+  $('saved3').hidden=!s;
+  if(s){
+    $('saved-name3').textContent=(reference(s)||modelById.get(s.model)?.name||'3D')+' · '+s.layers.length+' saved layer'+(s.layers.length!==1?'s':'');
+    $('draft3').textContent='Previous draft available'
+  }
+}
+function resumeSaved(){
+  if(!resumeSource)return;
+  const saved=resumeSource;
+  if(GX3DModel.needsMesh?.(saved.model))return withMesh(saved.model,resumeSaved);
+  try{
+    const next=validate(saved);
+    if(state.layers.length&&!confirm('Replace the open design with your previous draft?'))return;
+    offerDraft(null);state=next;history=[];future=[];selected=null;
+    syncModel();dirty=true;updateVehicleUI();setView('top');persist();feedback('3D draft restored.')
+  }catch(e){feedback(e.message,true)}
+}
+$('resume3').onclick=resumeSaved;
+async function begin(){
+  const prior=cart.read(),source=cart.draft('3d')||(cart.mode(prior)==='3d'?prior.build.profile.build:null);
+  const v=q.get('vehicle'),p=byId.get(q.get('product')),alias={y:'model-y',juniper:'model-y',modely:'model-y',x:'model-x',modelx:'model-x',s:'model-s',models:'model-s',cybertruck:'tesla-cybertruck-awd-v1',original:'tesla-model3-2017-2023-v1',highland:'tesla-model3-2024-highland-v1',hatchback:'wagon',hatch:'wagon',trailer:'semi'};
+  const key=alias[v]||v,spec=specs.find(s=>s.id===key||s.key&&s.key===key);
+  freshOrbit();updateVehicleUI();setView('top');starting=false;
+  $('stage3').dataset.ready='true';
+  $('boot41').hidden=true;
+  if(source&&modelById.has(source.model)&&Array.isArray(source.layers)){
+    offerDraft(source);
+    if(!spec&&(cartTab||q.get('resume')==='1'||p)){
+      await resumeSaved();
+      if(resumeSource)return;
+    }
+  }
+  if(spec){
+    await pickBody(spec);
+    if(state.model!==spec.id)return;
+    if((['hatch','hatchback'].includes(v)&&!model.hatch)||(v==='trailer'&&!model.trailer))$('config3').click()
+  }
+  const col=p?.collection||q.get('collection'),cat=p?.category||q.get('category');
+  if(catalog.some(a=>a.collection===col)){$('collection3').value=col;updateCategories()}
+  if(catalog.some(a=>a.category===cat&&(!col||a.collection===col)))$('category3').value=cat;
+  renderCatalog();
+  if(p){
+    addProduct(p);persist();
+    try{const next=new URL(location.href);next.searchParams.delete('product');window.history.replaceState(null,'',next.href)}catch{}
+  }
+}
+begin().catch(err=>{console.error(err);feedback('Unable to open this saved vehicle. Please reload or choose another car.',true)});
 })();
+
