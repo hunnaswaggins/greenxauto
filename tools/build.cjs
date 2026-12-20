@@ -62,7 +62,7 @@ const road=require('./road-cars.cjs');
 const gx3=road.sourceModels();
 const offered={};
 for(const spec of gx3.specifications){
-  for(const variant of ['',...(spec.body==='wagon'?['hatch']:spec.body==='semi'?['trailer']:[])]){
+  for(const variant of ['',...(spec.body==='wagon'?['hatch']:spec.body==='semi'?['trailer']:spec.wideKit?['widebody']:[])]){
     const cfg=gx3.resolveSpec(spec,variant?{[variant]:true}:{});
     offered[spec.id+':'+variant]={name:cfg.name,body:spec.body,key:spec.key,make:spec.make,hood:[cfg.hood[0]/cfg.length+.5,cfg.hood[1]/cfg.width+.5]};
   }
@@ -89,8 +89,8 @@ for(const [variable,ref] of [['bakedModel3','model3-original'],['highlandPayload
 // sedan's shape. The other procedural cars receive their profile on demand.
 const profiles=gx3.specifications.filter(s=>!s.batch16&&!['model3-original','model3-highland','cybertruck'].includes(s.oemReference));
 const lite=s=>{
-  if(s.batch16){const {id,key,make,body,name,generation,branding,length,width,height,wheelbase,hood,hoodDepth,studio,batch16,edit}=s;
-    return {id,key,make,body,name,generation,branding,length,width,height,wheelbase,hood,hoodDepth,studio,batch16,edit}}
+  if(s.batch16){const {id,key,make,body,name,generation,branding,length,width,height,wheelbase,hood,hoodDepth,studio,batch16,edit,wideKit}=s;
+    return {id,key,make,body,name,generation,branding,length,width,height,wheelbase,hood,hoodDepth,studio,batch16,edit,wideKit}}
   if(s.key==='sedan')return s;
   const {id,key,name,body,make,branding,length,width,height,wheelbase,hood,hoodDepth,semi,generation,signature,studio}=s;
   return {id,key,name,body,make,branding,length,width,height,wheelbase,hood,hoodDepth,semi,generation,signature,studio};
@@ -98,7 +98,7 @@ const lite=s=>{
 runtime=road.extend(runtime,lite);
 for(const s of [...profiles,...road.definitions]){
   if(s.key==='sedan')continue;
-  const file='js/profile-'+s.key+(s.s650?'.r171.json':s.superDuty?'.r17.json':s.key==='f150'?'.r162.json':s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
+  const file='js/profile-'+s.key+(s.wideKit?'.r18.json':s.s650?'.r171.json':s.superDuty?'.r17.json':s.key==='f150'?'.r162.json':s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
   const record={spec:s};
   if(s.body==='wagon')record.hatch=gx3.resolveSpec(s,{hatch:true});
   fs.writeFileSync(path.join(dist,file),JSON.stringify(record));

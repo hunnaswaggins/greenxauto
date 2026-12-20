@@ -97,7 +97,23 @@ for(const [key,meta] of roadModels){
   assert.equal(sent.at(-1).get('line_items[0][price_data][unit_amount]'),String(product.price*100));
   db.exec('ROLLBACK TO road_vehicle; RELEASE road_vehicle');
 }
-console.log('PASS · R17 nameplates and hood anchors in simulated checkout.');
+const wide=order(),kit=wide.build.profile.build;
+kit.model='dodge-challenger-2023-v1';
+kit.widebody=true;delete kit.vehicleChoice;
+const pkg=fleet.offered[kit.model+':widebody'];
+Object.assign(kit.layers[0],{view:'top',u:pkg.hood[0],v:pkg.hood[1],manual:false});
+await api('stripe/checkout',wide);
+sessions.get('cs_test_local'+(sent.length-1)).status='complete';
+sessions.get('cs_test_local'+(sent.length-1)).payment_status='paid';
+const wideReceipt=await receipt(sent.at(-1).get('success_url'));
+assert.equal(wideReceipt.profile.build.widebody,true);
+assert.equal(wideReceipt.profile.vehicleLabel,pkg.name);
+for(const invalid of [{model:'ford-mustang-2024-v1'},{widebody:'true'},{trailer:true},{hatch:true}]){
+  const bad=structuredClone(wide);bad.requestId=crypto.randomUUID();
+  Object.assign(bad.build.profile.build,invalid);
+  await api('stripe/checkout',bad,400);
+}
+console.log('PASS · R18 nameplates, Widebody and hood anchors in simulated checkout.');
 // Custom engine placements retain catalog price and dimensions on every panel.
 for(const view of views){
   db.exec('SAVEPOINT angle_case');

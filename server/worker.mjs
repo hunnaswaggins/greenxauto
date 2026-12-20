@@ -18,11 +18,13 @@ function normalize3D(input,paid,lines,used){
   if(p.format!=='gx-build-package'||p.version!==1||b.version!==1||!text(b.model,100)||
      !color(b.paint)||!Array.isArray(b.layers)||!b.layers.length||b.layers.length>60||
      (b.parked!==undefined&&(!Array.isArray(b.parked)||b.parked.length))||
-     ![b.trailer,b.hatch].every(v=>v===undefined||typeof v==='boolean')||b.trailer&&b.hatch)
+     ![b.trailer,b.hatch,b.widebody].every(v=>v===undefined||typeof v==='boolean')||
+     [b.trailer,b.hatch,b.widebody].filter(Boolean).length>1)
     throw fail('Invalid 3D build. Open the editor and send it again.');
-  const spec=vehicles.offered[b.model+':'+(b.trailer?'trailer':b.hatch?'hatch':'')];
+  const spec=vehicles.offered[b.model+':'+(b.trailer?'trailer':b.hatch?'hatch':b.widebody?'widebody':'')];
   if(!spec)throw fail('Unknown vehicle configuration.');
   const build={format:'gx3d-build',version:1,model:b.model,paint:b.paint,hatch:!!b.hatch,trailer:!!b.trailer,layers:[]};
+  if(b.widebody)build.widebody=true;
   let vehicleLabel=spec.name;
   if(b.vehicleChoice!==undefined){
     const choice=text(b.vehicleChoice,200);

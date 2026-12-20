@@ -282,12 +282,21 @@ for(let x of ['uVP','uEye','uChassis','uColor','uMode','uDims','uLeft','uRight',
 const textureCap=(gl?Math.min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048):3072);
 for(let i=0;i<V.length;i++){let v=V[i],d=domain(v),c=document.createElement('canvas');c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));let tex=null;if(gl){tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,c.width,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(loc['u'+v[0].toUpperCase()+v.slice(1)],i);}textureMaps[v]={c,ctx:c.getContext('2d',{willReadFrequently:!gl}),tex,i}}
 if(!gl){try{software=GX3DSoftware.createSoftware(C,model);document.querySelector('.live-dot').textContent='● SOFTWARE 3D';}catch(e){console.error(e);$('gl-error').hidden=false;return}}
-function syncModel(){if(state.model===model.id&&!!model.trailer===!!(model.semi&&state.trailer)&&!!model.hatch===!!(model.body==='wagon'&&state.hatch))return false;model=GX3DModel.createVehicle(state.model,state);L=model.length;W=model.width;H=model.height;if(gl){for(let a of meshes){gl.deleteVertexArray(a.vao);for(let b of a.buffers)gl.deleteBuffer(b)}meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));gl.uniform3f(loc.uDims,L,W,H);}else software=GX3DSoftware.createSoftware(C,model);for(let v of V){let d=domain(v),t=textureMaps[v];t.key=null;t.c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));t.c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));}freshOrbit();snapZoom=1;snapPan=[0,0];dirty=true;return true;}
+function syncModel(){
+ const sameBody=state.model===model.id;
+ const retainCamera=sameBody&&model.key==='challenger';
+ if(sameBody&&!!model.widebody===!!(retainCamera&&state.widebody)&&!!model.trailer===!!(model.semi&&state.trailer)&&!!model.hatch===!!(model.body==='wagon'&&state.hatch))return false;model=GX3DModel.createVehicle(state.model,state);L=model.length;W=model.width;H=model.height;if(gl){for(let a of meshes){gl.deleteVertexArray(a.vao);for(let b of a.buffers)gl.deleteBuffer(b)}meshes=Object.entries(model.meshes).map(([m,data])=>({m,...meshBuffer(data)}));gl.uniform3f(loc.uDims,L,W,H);}else software=GX3DSoftware.createSoftware(C,model);for(let v of V){let d=domain(v),t=textureMaps[v];t.key=null;t.c.width=Math.round(d[0]*Math.min(250,textureCap/Math.max(...d)));t.c.height=Math.round(d[1]*Math.min(250,textureCap/Math.max(...d)));}
+ if(!retainCamera){freshOrbit();snapZoom=1;snapPan=[0,0]}
+ dirty=true;return true;
+}
 function updateVehicleUI(){let s=model;
  const button=$('config3'),info=$('option-info3'),cfg=$('build-config3');
- cfg.hidden=!(s.semi||s.body==='wagon');
+ cfg.hidden=!(s.semi||s.body==='wagon'||s.key==='challenger');
  $('body-note3').hidden=!cfg.hidden;
- if(s.semi){
+ if(s.key==='challenger'){
+   button.textContent=s.widebody?'Switch to stock':'Switch to Widebody';
+   info.textContent=s.widebody?'Widebody · Flared arches and 305 mm tires':'Stock R/T · Standard arches and 245 mm tires';
+ }else if(s.semi){
    button.textContent=s.trailer?'Detach trailer':'Attach trailer';
    info.textContent=s.trailer?'53 ft box · Use either side or the rear for trailer artwork.':'Sleeper tractor · Add a 53 ft box trailer.'+((state.parked||[]).length?' Trailer artwork saved.':'');
  }else if(s.body==='wagon'){
@@ -807,7 +816,17 @@ function fitLayers(next){
   }
 }
 $('config3').onclick=()=>{
-  if(exporting||(!model.semi&&model.body!=='wagon'))return;
+  if(exporting)return;
+  if(model.key==='challenger'){
+    mutate(()=>{
+      if(state.widebody)delete state.widebody;else state.widebody=true;
+      fitLayers(resolve(modelById.get(model.id)));
+    });
+    drawNow();
+    status(model.name+' selected.');
+    return;
+  }
+  if(!model.semi&&model.body!=='wagon')return;
   const key=model.semi?'trailer':'hatch';
   mutate(()=>{
     state[key]=!state[key];
@@ -839,7 +858,7 @@ function pickBody(next,choice){
   if(GX3DModel.needsMesh?.(next.id))return withMesh(next.id,()=>pickBody(next,choice));
   mutate(()=>{
     if(model.trailer&&next.id!==state.model){state.trailer=false;remapRig(model,resolve(modelById.get(model.id)))}
-    if(next.id!==state.model)state.hatch=false;
+    if(next.id!==state.model){state.hatch=false;delete state.widebody}
     state.model=next.id;
     if(choice)state.vehicleChoice=choice;else delete state.vehicleChoice;
     fitLayers(resolve(next));
@@ -1162,9 +1181,10 @@ function validate(s){
   const ref=listed.get(s.vehicleChoice),spec=modelById.get(base.model);
   if(ref&&ref.body===spec.body&&!spec.make)base.vehicleChoice=ref.id;
   if(spec.body!=='wagon')base.hatch=false;
+  if(spec.key==='challenger'&&s.widebody===true)base.widebody=true;
   return base
 }
-function validateBase(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,636),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b))b.width=fixed(b);if(isEngine(product(b))){if(b.view!=='top')b.manual=true;if(!b.manual)hood(b,GX3DModel.resolveSpec(modelById.get(s.model),{hatch:s.hatch===true,trailer:s.trailer===true}))}}else if(a.kind==='text'){b.text=String(a.text??'TEXT').slice(0,80);if(Object.hasOwn(letteringPresets,a.productId)&&byId.get(a.productId)?.price===0)b.productId=a.productId}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,hatch:s.hatch===true,trailer:s.trailer===true&&s.model==="generic-semi-v1",paint:s.paint,layers}}
+function validateBase(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,636),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b))b.width=fixed(b);if(isEngine(product(b))){if(b.view!=='top')b.manual=true;if(!b.manual)hood(b,GX3DModel.resolveSpec(modelById.get(s.model),{hatch:s.hatch===true,trailer:s.trailer===true,widebody:s.widebody===true}))}}else if(a.kind==='text'){b.text=String(a.text??'TEXT').slice(0,80);if(Object.hasOwn(letteringPresets,a.productId)&&byId.get(a.productId)?.price===0)b.productId=a.productId}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,hatch:s.hatch===true,trailer:s.trailer===true&&s.model==="generic-semi-v1",paint:s.paint,layers}}
 function restore(s){$('cart-copy3').hidden=true;let n=validate(s?.format==='gx-build-package'?s.build:s);
 if(GX3DModel.needsMesh?.(n.model))return withMesh(n.model,()=>restore(n));mutate(()=>{state=n;selected=null});setView('top');status('3D build restored.')}$('save3').onclick=()=>{try{localStorage.setItem(saveKey,snapshot());status('Saved on this device. Export JSON for a portable backup.')}catch(e){status('Local storage is full or blocked. Export the JSON file instead.')}};$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
 function download(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}function buildBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}$('json3').onclick=()=>download(buildBlob(),'greenxauto-3d-build.json');
@@ -1244,7 +1264,7 @@ function offerDraft(s){
   resumeSource=s;
   $('saved3').hidden=!s;
   if(s){
-    $('saved-name3').textContent=(reference(s)||modelById.get(s.model)?.name||'3D')+' · '+s.layers.length+' saved layer'+(s.layers.length!==1?'s':'');
+    $('saved-name3').textContent=(reference(s)||(modelById.has(s.model)&&GX3DModel.resolveSpec(modelById.get(s.model),s).name)||'3D')+' · '+s.layers.length+' saved layer'+(s.layers.length!==1?'s':'');
     $('draft3').textContent='Previous draft available'
   }
 }

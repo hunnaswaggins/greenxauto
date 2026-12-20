@@ -44,10 +44,16 @@ async function test(){
     assert(!live.needsMesh(s.id));
     await live.loadMesh(s.id);
     assert.equal(calls.length,start+Number(s.id!==sedan.id));
-    for(const options of [{},...(s.semi?[{trailer:true}]:s.body==='wagon'?[{hatch:true}]:[])]){
+    for(const options of [{},...(s.semi?[{trailer:true}]:s.body==='wagon'?[{hatch:true}]:s.key==='challenger'?[{widebody:true}]:[])]){
       const a=source.createVehicle(s.id,options),b=live.createVehicle(s.id,options);
       assert.deepEqual(b.meshes,a.meshes,s.id+' rendered mesh mismatch');
       assert.deepEqual(b.hood,a.hood);
+      if(s.key==='challenger'){
+        assert.equal(!!b.widebody,!!options.widebody);
+        assert.equal(b.width,b.widebody?1.99:1.923);
+        assert.equal(b.tw,b.widebody?.305:.245);
+        assert.equal(b.id,s.id);
+      }
       if(s.batch16){
         const parent=directory.models.find(m=>m.id===b.parent);
         assert(parent&&parent.body===b.body&&directory.variants[b.parent].some(v=>v.id===s.id));
@@ -70,6 +76,6 @@ async function test(){
     }
   }
   assert.equal(calls.length,new Set(calls).size);
-  console.log('PASS · '+names.size+' vehicles, '+generic.length+' body styles, '+calls.length+' on-demand files, '+count+' shapes including hatchback and attached trailer. Initial sedan, retry, deduplication and geometry checked.')
+  console.log('PASS · '+names.size+' vehicles, '+generic.length+' body styles, '+calls.length+' on-demand files, '+count+' shapes including hatchback, attached trailer and Challenger Widebody. Initial sedan, retry, deduplication and geometry checked.')
 }
 test().catch(e=>{console.error(e.message);process.exitCode=1});

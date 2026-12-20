@@ -39,11 +39,11 @@ car('silverado','chevrolet/silverado-1500',2023,'RST Crew Cab 4×4',5.890,2.062,
 car('mustang','ford/mustang',2024,'GT Fastback',4.811,1.915,1.397,2.718,.961,.3433,.255,.2413,.836,[2.276,.552,.415,.745],{
  s650:true,sport:true,doors:2,wheels:5,g:.138,track:[1.5748,1.64338],tire:[.255,.275],rearRadius:.3513
 });
-car('challenger','dodge/challenger',2023,'R/T',5.027,1.923,1.465,2.946,.969,.363,.245,.254,.85,[2.324,.556,.481,.632],{
- sport:true,doors:2,wheels:5,g:.156,arch:.038,bend:.15,roll:.059,tuck:.119,
- deck:[[0,.857],[.32,.889],[1.133,.94],[1.632,.975],[2.419,.986],[3.032,1.001],[3.32,1.056],[3.902,1.066],[4.535,1.053],[5.027,1.039]],
- roofline:[[1.702,.976],[2.04,1.241],[2.274,1.403],[2.473,1.45],[2.884,1.465],[3.252,1.449],[3.514,1.393],[3.904,1.192],[4.206,1.06]],
- rise:2.312,slope:3.481,seat:2.594,aperture:[1.893,3.593],breaks:[3.034],door:3.034
+// 2023 R/T. The Scat Pack Widebody shares the nameplate and saved artwork.
+car('challenger','dodge/challenger',2023,'R/T',5.027,1.923,1.465,2.946,.969,.36425,.245,.254,.85,[2.324,.556,.475,.655],{
+ sport:true,doors:2,wheels:5,g:.156,track:[1.61,1.62],
+ wideKit:{widebody:true,name:'Dodge Challenger · R/T Scat Pack Widebody · 2023',version:'R/T Scat Pack Widebody',
+  length:5.017,width:1.990,ax:[.959,3.905],track:[1.667,1.669],tw:.305,r:.36075,hood:[-1.6685,0],hoodDepth:1.134,edit:[2.314,.556,.475,.655]}
 });
 car('wrangler','jeep/wrangler',2023,'Rubicon 2-door',4.232,1.875,1.87,2.459,.754,.416,.285,.216,.84,[1.98,.814,1.194,.94,0,.514],{
  clad:true,doors:2,wheels:5,g:.359
@@ -75,13 +75,15 @@ function replaceOne(src,marker,next){
 }
 function extend(src,format=s=>s){
  const reg='const specifications=[...fleet.specs,...fleet.signature,';
+ const variant='function variant(spec,opt={}){';
+ src=replaceOne(src,variant,variant+'\n if(spec.wideKit && opt.widebody===true)return {...spec,...spec.wideKit};');
  const draw='if(s.signature)sculpt();else if(semi)tractor();else road();';
  src=replaceOne(src,reg,reg+'...'+JSON.stringify(definitions.map(format))+',');
  // Use the existing top-only decal projection for the slats of the hood vent.
- src=replaceOne(src,'const ordered={};','const ordered={},palette=s.s650?{...colors,tonneau:[.12,.133,.15]}:colors;');
+ src=replaceOne(src,'const ordered={};','const ordered={},palette=s.s650||s.wideKit?{...colors,tonneau:[.12,.133,.15]}:colors;');
  src=replaceOne(src,'Object.keys(colors))if(meshes[k])','Object.keys(palette))if(meshes[k])');
  src=replaceOne(src,'materials:colors,meshes:ordered','materials:palette,meshes:ordered');
- src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'mustang.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.s650)fastbackGT();else if(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
+ src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'challenger.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'mustang.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.wideKit)challengerRT();else if(s.s650)fastbackGT();else if(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
  const rim='if(s.rim){\n  // Stock wheels.';
  return replaceOne(src,rim,fs.readFileSync(path.join(__dirname,'forged.js'),'utf8')+'\n'+rim);
 }
