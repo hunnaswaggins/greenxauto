@@ -37,7 +37,7 @@ for(const file of ['index.html','gallery.html','about.html','garage.html','garag
     html=html.replace('</title>',()=>'</title>'+modeTag);
     html=html.replace(/(src="js\/(?:cart|cart-page|store|garage|vehicle-library)\.js)(?:\?v=[^"]*)?"/g,'$1?v=r161"');
   }
-  html=html.replaceAll('vehicle-library.js?v=r161','vehicle-library.js?v=r17');
+  html=html.replaceAll('vehicle-library.js?v=r161','vehicle-library.js?v=r191');
   html=html.replace(/<link\b[^>]*\brel\s*=\s*["'](?:shortcut icon|icon)["'][^>]*>/gi,'');
   if(!/<\/head>/i.test(html))throw Error('Missing head in '+file);
   html=html.replace(/<\/head>/i,'<link rel="icon" type="image/x-icon" href="/favicon.ico?v=2"><link rel="stylesheet" href="css/nav-polish.css?v=1"></head>');
@@ -98,7 +98,7 @@ const lite=s=>{
 runtime=road.extend(runtime,lite);
 for(const s of [...profiles,...road.definitions]){
   if(s.key==='sedan')continue;
-  const file='js/profile-'+s.key+(s.key==='camry'?'.r19.json':s.wideKit?'.r18.json':s.s650?'.r171.json':s.superDuty?'.r17.json':s.key==='f150'?'.r162.json':s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
+  const file='js/profile-'+s.key+(s.key==='camry'?'.r192.json':s.wideKit?'.r18.json':s.s650?'.r171.json':s.superDuty?'.r17.json':s.key==='f150'?'.r162.json':s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
   const record={spec:s};
   if(s.body==='wagon')record.hatch=gx3.resolveSpec(s,{hatch:true});
   fs.writeFileSync(path.join(dist,file),JSON.stringify(record));
