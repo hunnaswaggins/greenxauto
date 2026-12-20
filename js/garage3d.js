@@ -39,7 +39,7 @@ function setView(v){
   view=v;C.style.cursor='grab';snapZoom=1;snapPan=[0,0];
   document.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.camera===v)));
   $('camera-label').textContent=v==='orbit'?'3D / FREE ORBIT':label(v).toUpperCase()+' / LOCKED EDIT';
-  $('gesture').textContent=v==='orbit'?'Drag to rotate · Wheel to zoom · Shift-drag to pan':'Drag artwork to edit · Drag background to orbit';
+  $('gesture').textContent=v==='orbit'?'Drag to rotate · Wheel to zoom · Shift-drag to pan':'Drag artwork to edit · Drag anywhere else to orbit';
   drawNow();refreshControls();
 }
 function projectCamera(eye,target,up,projection,w,h){
@@ -1051,15 +1051,19 @@ C.addEventListener('pointerdown',e=>{
   if(resize){drag=resize;return}
   const uv=screenToUV(...p),a=hit(...uv);
   if(a?.kind==='text'&&doubleTap(a,p,performance.now())){pointers.delete(e.pointerId);drag=null;return}
-  if(!a&&isBackground(p)){
-    // A second finger can initiate a pinch without leaving a locked edit.
-    if(e.pointerType==='touch'){drag={mode:'pending',start:p};return}
-    orbitFromHere();drag={mode:'orbit'};return;
+  if(!a){
+    // Drag anywhere off artwork to orbit. Only a background click switches
+    // immediately. Wait on touch so a second finger can still pan and pinch.
+    const background=isBackground(p);
+    if(background&&e.pointerType!=='touch'){
+      orbitFromHere();drag={mode:'orbit'};
+    }else{
+      drag={mode:'pending',start:p,background};
+    }
+    return;
   }
-  if(a){
-    selected=a.id;
-    drag={mode:'layer',id:a.id,du:a.u-uv[0],dv:a.v-uv[1],old:snapshot()};
-  }else selected=null;
+  selected=a.id;
+  drag={mode:'layer',id:a.id,du:a.u-uv[0],dv:a.v-uv[1],old:snapshot()};
   refresh(false);
 });
 C.addEventListener('pointermove',e=>{
@@ -1120,7 +1124,10 @@ function end(e){
     }
   }
   if(drag?.old){record(drag.old);scheduleDraft()}
-  if(drag?.mode==='pending'&&e.type==='pointerup'&&!exporting)orbitFromHere();
+  if(drag?.mode==='pending'&&e.type==='pointerup'&&!exporting){
+    if(drag.background)orbitFromHere();
+    else selected=null;
+  }
   if(drag?.mode==='orbit'&&drag.down&&e.type==='pointerup'&&e.pointerType==='touch'){
     const p=drag.down,now=performance.now();
     if(canvasTap?.id==='orbit'&&now-canvasTap.time<430&&Math.hypot(canvasTap.x-p[0],canvasTap.y-p[1])<18){
