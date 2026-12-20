@@ -3,7 +3,7 @@ if(window.GX_EDITOR.mobile){
   document.documentElement.hidden=true;
   location.replace('garage2d.html'+location.search+location.hash);
 }
-</script><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="css/garage.css"><link rel="stylesheet" href="css/garage3d.css?v=r191"></head><body><header class="gx3-header"><a href="index.html" class="brand"><b>X</b> GREEN<span>X</span>AUTO</a><span class="tag">SIMULATED BUILD &nbsp; / &nbsp; 3D</span>
+</script><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="css/garage.css"><link rel="stylesheet" href="css/garage3d.css?v=r1921"></head><body><header class="gx3-header"><a href="index.html" class="brand"><b>X</b> GREEN<span>X</span>AUTO</a><span class="tag">SIMULATED BUILD &nbsp; / &nbsp; 3D</span>
 <nav><a href="index.html#catalog">Catalog</a><a class="classic" href="garage2d.html" title="Switch editors. Each version saves its own draft.">Use 2D</a><a href="cart.html" class="gx-cart-link">Cart <span data-cart-count>0</span></a></nav></header>
 <main class="gx3-main">
 <nav class="mobile-jump" aria-label="Studio sections"><a href="#studio">Vehicle</a><a href="#library">Designs</a><a href="#adjust">Layers <span id="mobile-count">0</span></a><button type="button" id="mobile-send3" class="primary3" disabled>Add to cart</button></nav>
@@ -73,8 +73,8 @@ if(window.GX_EDITOR.mobile){
 // Keep 3D assets out of mobile HTML preload scans, even on a bookmarked URL.
 if(!window.GX_EDITOR.mobile){
   window.addEventListener('load',()=>{if(!document.getElementById('stage3').dataset.ready)document.getElementById('boot41').hidden=false});
-  const scripts=['js/catalog.js?v=r13','js/cart.js?v=r161','js/vehicle-library.js?v=r191',
-    'js/gx3d-model.js?v=r192','js/gx3d-software.js?v=r13','js/garage3d.js?v=r191'];
+  const scripts=['js/catalog.js?v=r13','js/cart.js?v=r161','js/vehicle-library.js?v=r1921',
+    'js/gx3d-model.js?v=r1921','js/gx3d-software.js?v=r13','js/garage3d.js?v=r1921'];
   for(const src of scripts){
     const script=document.createElement('script');
     script.async=false;

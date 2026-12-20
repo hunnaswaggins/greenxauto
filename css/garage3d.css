@@ -167,3 +167,31 @@
 #mobile-send3{padding:7px 10px;font-size:13px;min-height:40px;white-space:nowrap;margin:3px;align-self:center}
 @media(max-width:950px){#layer-checkout3{position:static}.mobile-jump a{padding-inline:2px;min-width:0}.mobile-jump{align-items:center}}
 @media(max-width:440px){.mobile-jump a{font-size:11px}#mobile-send3{padding-inline:7px;font-size:12px}}
+
+/* Keep draft actions within reach even when the previous autosave is absent. */
+.draft-bar3,.draft-buttons3,.draft-item3,#draft-details3{display:flex;align-items:center;gap:7px}
+.draft-bar3,#saved3,.draft-item3{flex-wrap:wrap}
+#body-note3,#saved-name3,.draft-item3>div:first-child{flex:1 1 185px;min-width:0;overflow-wrap:anywhere}
+.draft-buttons3{margin-left:auto;justify-content:flex-end}
+.draft-buttons3 button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;font-size:12px;white-space:nowrap}
+#save-draft3{color:var(--green);background:#222e20;border-color:#516444}
+#save-draft3:hover{border-color:var(--green)}
+.draft-buttons3 .remove-draft3{color:#f3b1a4;background:transparent;border-color:#80544b70}
+.draft-buttons3 .remove-draft3:hover{background:#362521;border-color:#df907e;color:#ffcbc3}
+#draft-modal3{width:530px;max-width:94vw;max-height:84dvh;padding:20px;color:var(--text);border:1px solid #475e4c;background:#161f19;border-radius:14px;overflow:auto}
+#draft-modal3::backdrop{background:#020704c7}
+#draft-modal3 h2{margin:0;font-size:25px;letter-spacing:-.04em}
+#draft-modal3 .result-summary{margin:0 0 4px}
+#close-drafts3{font-size:20px;padding:2px 9px}
+#draft-help3,#draft-details3,.draft-item3 small{color:#b3c1b6;font-size:12px;line-height:1.5}
+#draft-help3{margin:5px 0 18px}
+#draft-form3 label{display:block;margin:0 0 6px}
+#draft-name3{width:100%;padding:10px;font-size:16px}
+#draft-details3{margin:9px 0 23px}
+.draft-item3{gap:12px;padding:14px 0;border-top:1px solid #38463d}
+.draft-item3 small{display:block;margin-top:3px}
+.draft-item3 strong{font-size:15px}
+.draft-dot3{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;border:1px solid #ffffff55;vertical-align:-1px;flex-shrink:0}
+#draft-message3:not(:empty){color:#ffc387;margin-top:12px;font-size:13px}
+#draft-message3[data-ok="1"]{color:var(--green)}
+

@@ -54,11 +54,9 @@ car('civic','honda/civic',2023,'Sport Sedan',4.674,1.801,1.415,2.736,.929,.323,.
  roofline:[[1.408,.917],[1.784,1.174],[2.049,1.335],[2.256,1.392],[2.611,1.415],[2.89,1.408],[3.187,1.366],[3.587,1.216],[4.013,1.02]],
  rise:2.143,slope:3.241,seat:2.127,aperture:[1.574,3.644],breaks:[2.539,3.357],door:3.423
 });
-car('camry','toyota/camry',2025,'SE',4.9149,1.83896,1.44526,2.82448,.985,.33435,.235,.2286,.735,[2.026,.519,.712,.423],{
- modelId:'toyota-camry-2023-v1',doors:4,wheels:5,g:.13716,arch:.035,bend:.225,roll:.059,tuck:.155,
- deck:[[0,.765],[.12,.797],[.42,.856],[.985,.925],[1.46,.954],[1.87,.963],[2.50,.981],[3.39,1.014],[4.06,1.063],[4.65,1.061],[4.9149,1.035]],
- roofline:[[1.46,.954],[1.88,1.237],[2.16,1.377],[2.39,1.431],[2.70,1.44526],[2.99,1.437],[3.29,1.387],[3.73,1.224],[4.12,1.064]],
- rise:2.25,slope:3.36,seat:2.246,aperture:[1.65,3.87],breaks:[2.60,3.49],door:3.60
+// XV80 SE. Keep the original identifier for existing builds and checkout.
+car('camry','toyota/camry',2025,'SE',4.9149,1.83896,1.44526,2.82448,.985,.33435,.235,.2286,.735,[2.026,.519,.588,.451],{
+ modelId:'toyota-camry-2023-v1',doors:4,g:.13716,track:[1.6002,1.61798],wheels:5
 });
 car('corvette','chevrolet/corvette',2023,'Stingray Coupe',4.630,1.933,1.234,2.722,1.037,.346,.305,.254,.644,[1.992,.477,.431,.625],{
  exotic:true,sport:true,doors:2,wheels:5,g:.114,arch:.028,bend:.383,roll:.081,tuck:.207,
@@ -83,7 +81,7 @@ function extend(src,format=s=>s){
  src=replaceOne(src,'const ordered={};','const ordered={},palette=s.s650||s.wideKit?{...colors,tonneau:[.12,.133,.15]}:colors;');
  src=replaceOne(src,'Object.keys(colors))if(meshes[k])','Object.keys(palette))if(meshes[k])');
  src=replaceOne(src,'materials:colors,meshes:ordered','materials:palette,meshes:ordered');
- src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'challenger.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'mustang.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.wideKit)challengerRT();else if(s.s650)fastbackGT();else if(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
+ src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'camry.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'challenger.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'mustang.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.key==="camry")camrySE();else if(s.wideKit)challengerRT();else if(s.s650)fastbackGT();else if(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
  const rim='if(s.rim){\n  // Stock wheels.';
  return replaceOne(src,rim,fs.readFileSync(path.join(__dirname,'forged.js'),'utf8')+'\n'+rim);
 }

@@ -506,13 +506,13 @@ function feedback(t,bad=false){
 function persist(){
   clearTimeout(saveTimer);saveTimer=null;
   if(resumeSource){
-    if(!state.layers.length){$('draft3').textContent='Previous draft available';return true}
+    if(!countAll()){$('draft3').textContent='Previous draft available';return true}
     try{localStorage.setItem('gx3d-previous-draft',JSON.stringify(resumeSource))}
     catch{feedback('Could not back up the previous draft. Export a copy before continuing.',true);return false}
     offerDraft(null)
   }
   const ok=cart.saveDraft(state);
-  $('draft3').textContent=ok?'✓ Saved on this device':'Draft storage unavailable';
+  $('draft3').textContent=ok?'✓ Autosaved in this browser':'Draft storage unavailable';
   if(!ok)feedback('Storage is full or blocked. Export your build to keep a backup.',true);
   return ok;
 }
@@ -1186,7 +1186,10 @@ function validate(s){
 }
 function validateBase(s){if(s?.format!=='gx3d-build'||s.version!==1||!modelById.has(s.model)||!/^#[0-9a-f]{6}$/i.test(s.paint)||!Array.isArray(s.layers)||s.layers.length>60)throw Error('Not a compatible GreenXAuto 3D v1 build.');let ids=new Set();let layers=s.layers.map(a=>{if(!a||!['catalog','upload','text'].includes(a.kind)||!V.includes(a.view)||typeof a.id!=='string'||!a.id||a.id.length>120||ids.has(a.id)||!/^#[0-9a-f]{6}$/i.test(a.tint)||![a.u,a.v,a.width,a.rotation,a.opacity].every(Number.isFinite))throw Error('Invalid layer in build.');ids.add(a.id);let b={id:a.id.slice(0,120),kind:a.kind,view:a.view,u:clamp(a.u,0,1),v:clamp(a.v,0,1),width:clamp(a.width,2,636),rotation:clamp(a.rotation,-180,180),opacity:clamp(a.opacity,10,100),tint:a.tint,flip:a.flip===true,manual:a.manual===true};if(a.kind==='catalog'){if(!byId.has(a.productId))throw Error('A saved catalog design is no longer available.');b.productId=a.productId;if(fixed(b))b.width=fixed(b);if(isEngine(product(b))){if(b.view!=='top')b.manual=true;if(!b.manual)hood(b,GX3DModel.resolveSpec(modelById.get(s.model),{hatch:s.hatch===true,trailer:s.trailer===true,widebody:s.widebody===true}))}}else if(a.kind==='text'){b.text=String(a.text??'TEXT').slice(0,80);if(Object.hasOwn(letteringPresets,a.productId)&&byId.get(a.productId)?.price===0)b.productId=a.productId}else{if(typeof a.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src)||a.src.length>4500000)throw Error('Invalid uploaded artwork.');b.src=a.src;b.name=String(a.name||'Artwork').slice(0,100)}return b});return {format:'gx3d-build',version:1,model:s.model,hatch:s.hatch===true,trailer:s.trailer===true&&s.model==="generic-semi-v1",paint:s.paint,layers}}
 function restore(s){$('cart-copy3').hidden=true;let n=validate(s?.format==='gx-build-package'?s.build:s);
-if(GX3DModel.needsMesh?.(n.model))return withMesh(n.model,()=>restore(n));mutate(()=>{state=n;selected=null});setView('top');status('3D build restored.')}$('save3').onclick=()=>{try{localStorage.setItem(saveKey,snapshot());status('Saved on this device. Export JSON for a portable backup.')}catch(e){status('Local storage is full or blocked. Export the JSON file instead.')}};$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
+if(GX3DModel.needsMesh?.(n.model))return withMesh(n.model,()=>restore(n));mutate(()=>{state=n;selected=null});setView('top');status('3D build restored.')}
+// Older single-slot local saves can still be loaded from Files.
+try{$('load3').hidden=!localStorage.getItem(saveKey)}catch{}
+$('load3').onclick=()=>{try{let s=localStorage.getItem(saveKey);if(!s)throw Error('No local 3D save found.');restore(JSON.parse(s))}catch(e){status(e.message)}};$('import3').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error('Build file exceeds 16 MB.');restore(JSON.parse(await f.text()))}catch(e){status(e.message)}finally{$('import3').value=''}};
 function download(blob,name){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}function buildBlob(){return new Blob([JSON.stringify(state,null,2)],{type:'application/json'})}$('json3').onclick=()=>download(buildBlob(),'greenxauto-3d-build.json');
 async function readyImages(){let assets=state.layers.map(a=>imgFor(asset(a))?.promise).filter(Boolean);let ok=await Promise.all(assets);if(ok.some(x=>!x))throw Error('One or more artwork images are missing. Export canceled.');dirty=true;render()}
 function pngBlob(){let canvas=document.createElement('canvas');canvas.width=C.width;canvas.height=C.height;let c=canvas.getContext('2d'),g=c.createRadialGradient(C.width*.48,C.height*.38,0,C.width*.48,C.height*.38,Math.max(C.width,C.height)*.66);g.addColorStop(0,'#35453e');g.addColorStop(.5,'#17231f');g.addColorStop(1,'#0a110e');c.fillStyle=g;c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(C,0,0);return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG export failed.')),'image/png'))}
@@ -1264,9 +1267,9 @@ function offerDraft(s){
   resumeSource=s;
   $('saved3').hidden=!s;
   if(s){
-    $('saved-name3').textContent=(reference(s)||(modelById.has(s.model)&&GX3DModel.resolveSpec(modelById.get(s.model),s).name)||'3D')+' · '+s.layers.length+' saved layer'+(s.layers.length!==1?'s':'');
+    $('saved-name3').textContent=vehicleTitle(s)+' · Autosaved · '+layerTitle(s);
     $('draft3').textContent='Previous draft available'
-  }
+  }else $('draft3').textContent='Draft on this device';
 }
 function resumeSaved(){
   if(!resumeSource)return;
@@ -1274,12 +1277,162 @@ function resumeSaved(){
   if(GX3DModel.needsMesh?.(saved.model))return withMesh(saved.model,resumeSaved);
   try{
     const next=validate(saved);
-    if(state.layers.length&&!confirm('Replace the open design with your previous draft?'))return;
+    if(countAll()&&!confirm('Replace the open design with your previous draft?'))return;
     $('cart-copy3').hidden=true;offerDraft(null);state=next;history=[];future=[];selected=null;
     syncModel();dirty=true;updateVehicleUI();setView('top');persist();feedback('3D draft restored.')
   }catch(e){feedback(e.message,true)}
 }
 $('resume3').onclick=resumeSaved;
+// Only the recovery copy belongs to the banner. Cart and named snapshots
+// are separate, even when their design happens to be identical.
+$('delete-draft3').onclick=()=>{
+  const saved=resumeSource;
+  if(!saved||!confirm('Delete the autosaved draft for '+vehicleTitle(saved)+'? Your open build, named drafts and cart will stay unchanged.'))return;
+  try{
+    const latest=cart.draft('3d');
+    if(JSON.stringify(saved)!==JSON.stringify(latest)){
+      offerDraft(latest);
+      feedback('The autosave changed in another tab. Review it before deleting.',true);
+      return;
+    }
+    cart.discardDraft('3d');
+    if(cart.draft('3d'))throw Error();
+    clearTimeout(saveTimer);saveTimer=null;
+    offerDraft(null);
+    $('draft3').textContent='Autosave deleted';
+    $('my-drafts3').focus();
+    feedback('Autosave deleted. Changes to your open build will autosave as usual.');
+  }catch{feedback('Could not delete this autosave. Check browser storage permissions.',true)}
+};
+function vehicleTitle(s){
+  return reference(s)||(modelById.has(s.model)&&GX3DModel.resolveSpec(modelById.get(s.model),s).name)||'3D build';
+}
+function layerTitle(s){
+  const n=s.layers.length+(s.parked?.length||0);
+  return n+' layer'+(n===1?'':'s');
+}
+// Keep explicit saves out of localStorage. A list reads only small summaries,
+// never all of the uploaded images. Both stores commit in one transaction.
+function draftAccess(mode,action){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('gx3d-saved-builds',1);
+    req.onupgradeneeded=()=>{
+      req.result.createObjectStore('info',{keyPath:'id'});
+      req.result.createObjectStore('builds');
+    };
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      try{
+        const tx=db.transaction(['info','builds'],mode);
+        tx.onabort=()=>reject(tx.error);
+        const request=action(tx.objectStore('info'),tx.objectStore('builds'));
+        tx.oncomplete=()=>resolve(request.result);
+      }catch(e){reject(e)}
+      finally{db.close()}
+    };
+  });
+}
+const draftDialog=$('draft-modal3'),draftForm=$('draft-form3'),draftList=$('draft-list3'),draftName=$('draft-name3');
+let draftVisit=0;
+function draftMessage(text='',ok=false){
+  $('draft-message3').textContent=text;
+  $('draft-message3').dataset.ok=ok?'1':'0';
+}
+function draftDot(color){
+  const swatch=node('span');
+  swatch.className='draft-dot3';swatch.style.backgroundColor=color;
+  return swatch;
+}
+function showDrafts(save){
+  ++draftVisit;
+  $('draft-title3').textContent=save?'Save Draft':'My Drafts';
+  draftForm.hidden=!save;draftList.hidden=save;draftMessage();
+  if(save){
+    draftName.value=vehicleTitle(state).slice(0,70);
+    $('draft-details3').replaceChildren(draftDot(state.paint),node('span',vehicleTitle(state)+' · '+layerTitle(state)));
+  }else listDrafts();
+  if(!draftDialog.open)draftDialog.showModal();
+  if(save){draftName.focus();draftName.select()}
+}
+function closeDrafts(){draftVisit++;draftDialog.close()}
+$('save-draft3').onclick=()=>showDrafts(true);
+$('my-drafts3').onclick=()=>showDrafts(false);
+$('cancel-save3').onclick=$('close-drafts3').onclick=closeDrafts;
+draftDialog.oncancel=()=>{draftVisit++};
+draftForm.onsubmit=async event=>{
+  event.preventDefault();
+  const name=draftName.value.trim(),button=$('commit-draft3'),visit=draftVisit;
+  if(!name){draftMessage('Give this draft a name.');draftName.focus();return}
+  if(button.disabled)return;
+  button.disabled=true;button.textContent='Saving…';
+  try{
+    const data=JSON.parse(snapshot());
+    const entry={name,id:uid(),saved:Date.now(),title:vehicleTitle(data),count:layerTitle(data),color:data.paint};
+    await draftAccess('readwrite',(info,builds)=>{
+      builds.add(data,entry.id);
+      return info.add(entry);
+    });
+    if(visit===draftVisit){
+      closeDrafts();feedback('Saved “'+name+'” in My Drafts.');
+      $('draft3').textContent='✓ Saved in My Drafts';
+    }
+  }catch{draftMessage('Could not save in this browser. Check available space or export Build JSON under Files.')}
+  finally{button.disabled=false;button.textContent='Save Draft'}
+};
+async function openNamed(entry){
+  const visit=draftVisit;
+  let build;
+  try{build=await draftAccess('readonly',(_,builds)=>builds.get(entry.id))}
+  catch{draftMessage('Could not read saved drafts in this browser.');return}
+  if(visit!==draftVisit)return;
+  if(!build){await listDrafts();draftMessage('This draft is no longer available.');return}
+  try{
+    const next=validate(build);
+    if((countAll()||state.paint!=='#eceef0')&&!confirm('Open “'+entry.name+'” in place of the current build? Save any changes you want to keep first.'))return;
+    closeDrafts();
+    const apply=()=>{
+      restore(next);
+      if(persist())feedback('Opened “'+entry.name+'”. Save Draft creates a new copy.');
+    };
+    if(GX3DModel.needsMesh?.(next.model))await withMesh(next.model,apply);
+    else apply();
+  }catch(e){if(draftDialog.open)draftMessage(e.message);else feedback(e.message,true)}
+}
+async function deleteNamed(entry){
+  if(!confirm('Delete “'+entry.name+'” from My Drafts? Your open build, autosave and cart will stay unchanged.'))return;
+  try{
+    await draftAccess('readwrite',(info,builds)=>{builds.delete(entry.id);return info.delete(entry.id)});
+    await listDrafts();
+    $('close-drafts3').focus();
+  }catch{draftMessage('Could not delete this saved draft.')}
+}
+async function listDrafts(){
+  const visit=++draftVisit;
+  draftMessage();draftList.textContent='Loading drafts…';
+  try{
+    const list=await draftAccess('readonly',info=>info.getAll());
+    if(visit!==draftVisit)return;
+    draftList.replaceChildren();
+    if(!list.length){draftList.textContent='No named drafts yet. Choose Save Draft to keep a build here.';return}
+    for(const entry of list.sort((a,b)=>b.saved-a.saved)){
+      const row=node('div'),info=node('div'),actions=node('div'),remove=node('button','Delete Draft'),open=node('button','Open');
+      row.className='draft-item3';actions.className='draft-buttons3';
+      remove.className='remove-draft3';open.className='primary3';
+      remove.setAttribute('aria-label','Delete draft '+entry.name);
+      open.setAttribute('aria-label','Open draft '+entry.name);
+      remove.onclick=()=>deleteNamed(entry);open.onclick=()=>openNamed(entry);
+      const when=new Date(entry.saved).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+      info.append(draftDot(entry.color),node('strong',entry.name),node('small',entry.title+' · '+entry.count),node('small',when));
+      actions.append(remove,open);row.append(info,actions);draftList.append(row);
+    }
+  }catch{
+    draftList.replaceChildren();
+    draftMessage('Saved drafts are unavailable. Allow browser storage or use Files to import and export builds.');
+  }
+}
+
+
 // The print preview uses a 1000 × 600 frame per view. classicFrames stores
 // [left, top, width, height, inchesPerPixel] for the visible silhouette.
 // No Classic images or extra meshes are requested by the 3D cart.
@@ -1370,7 +1523,7 @@ async function openCartDesign(c,params){
 
 
 async function begin(){
-  const prior=cart.read(),source=cart.draft('3d')||(cart.mode(prior)==='3d'?prior.build.profile.build:null);
+  const prior=cart.read(),source=cart.draft('3d');
   const v=q.get('vehicle'),p=byId.get(q.get('product')),alias={y:'model-y',juniper:'model-y',modely:'model-y',x:'model-x',modelx:'model-x',s:'model-s',models:'model-s',cybertruck:'tesla-cybertruck-awd-v1',original:'tesla-model3-2017-2023-v1',highland:'tesla-model3-2024-highland-v1',hatchback:'wagon',hatch:'wagon',trailer:'semi'};
   const key=alias[v]||v,spec=specs.find(s=>s.id===key||s.key&&s.key===key);
   freshOrbit();updateVehicleUI();setView('top');starting=false;
@@ -1392,9 +1545,13 @@ async function begin(){
     }
   }
   if(spec){
-    await pickBody(spec);
-    if(state.model!==spec.id)return;
-    if((['hatch','hatchback'].includes(v)&&!model.hatch)||(v==='trailer'&&!model.trailer))$('config3').click()
+    // Following a vehicle link alone must not recreate a deleted autosave.
+    starting=true;
+    try{
+      await pickBody(spec);
+      if(state.model!==spec.id)return;
+      if((['hatch','hatchback'].includes(v)&&!model.hatch)||(v==='trailer'&&!model.trailer))$('config3').click()
+    }finally{starting=false}
   }
   const col=p?.collection||q.get('collection'),cat=p?.category||q.get('category');
   if(catalog.some(a=>a.collection===col)){$('collection3').value=col;updateCategories()}
