@@ -12,11 +12,8 @@ function car(key,parent,year,version,L,W,H,wb,front,rad,tire,rim,hood,edit,style
   body,studio:true,branding:'badge-free',batch16:true,length:L,width:W,height:H,wheelbase:wb,ax:[front,front+wb],
   r:rad,tw:tire,rim,hood:[+(hood-L/2).toFixed(6),0],hoodDepth:hood*1.35,edit,...style});
 }
-car('f150','ford/f-150',2023,'Lariat SuperCrew 4×4',5.885,2.029,1.961,3.693,.956,.409,.275,.254,.841,[2.085,.803,1.247,.875],{
- pickup:true,bed:3.945,doors:4,wheels:6,g:.344,arch:.098,bend:.127,roll:.049,tuck:.077,
- deck:[[0,1.279],[.29,1.328],[1.22,1.354],[1.59,1.347],[1.99,1.33],[2.32,1.377],[3.8,1.397],[3.95,1.4],[5.885,1.405]],
- roofline:[[1.61,1.347],[1.926,1.706],[2.107,1.898],[2.22,1.945],[2.56,1.961],[3.46,1.96],[3.671,1.946],[3.759,1.893],[3.844,1.42],[3.85,1.397]],
- rise:2.13,slope:3.76,seat:2.386,aperture:[1.717,3.621],breaks:[2.659],door:3.808
+car('f150','ford/f-150',2023,'Lariat SuperCrew 4×4',5.885,2.029,1.961,3.693,.956,.409,.275,.254,.841,[2.121,.928,.671,1.082],{
+ pickup:true,bed:3.945,doors:4,wheels:6
 });
 car('silverado','chevrolet/silverado-1500',2023,'RST Crew Cab 4×4',5.890,2.062,1.918,3.744,.946,.411,.275,.254,.815,[2.07,.83,1.25,.935],{
  pickup:true,bed:3.895,doors:4,wheels:6,g:.342,arch:.098,bend:.17,roll:.077,tuck:.1,
@@ -68,7 +65,7 @@ function extend(src,format=s=>s){
  const reg='const specifications=[...fleet.specs,...fleet.signature,';
  const draw='if(s.signature)sculpt();else if(semi)tractor();else road();';
  src=replaceOne(src,reg,reg+'...'+JSON.stringify(definitions.map(format))+',');
- src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.batch16)coachwork();else '+draw);
+ src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
  const rim='if(s.rim){\n  // Stock wheels.';
  return replaceOne(src,rim,fs.readFileSync(path.join(__dirname,'forged.js'),'utf8')+'\n'+rim);
 }

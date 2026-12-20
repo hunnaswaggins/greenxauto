@@ -4,8 +4,8 @@ if(s.batch16){
  const jeep=key==='wrangler',dodge=key==='challenger',ford=key==='f150',civic=key==='civic';
  const count=s.wheels,bolts=pickup?6:5;
  const cap=jeep?.334:pickup?.296:.251;
- const finish=ford||exotic?'satin':dodge?'alloy':'anodized';
- const faceColor=ford||jeep||key==='camry'||key==='silverado'?'cut':civic?'vane':finish;
+ const finish=ford?'vane':exotic?'satin':dodge?'alloy':'anodized';
+ const faceColor=ford?'anodized':jeep||key==='camry'||key==='silverado'?'cut':civic?'vane':finish;
  const ring=(k,a,h,b,j,steps=48)=>lathe(k,rr*a,f*h,rr*b,f*j,steps);
  const p=(a,b,c)=>pt(a,rr*b,f*c);
  ring('vane',1.027,.958,1.01,1.003);
@@ -23,6 +23,12 @@ if(s.batch16){
    for(let k=1;k<sections.length;k++){
     for(let j=1;j<4;j++)face(j===2?faceColor:j===1?'vane':finish,[sections[k-1][j-1],sections[k][j-1],sections[k][j],sections[k-1][j]],Z(sign));
    }
+   if(ford){
+     // Raised cut edges on the satin graphite spokes.
+     const edge=sections.map(v=>plus(v[1],[0,0,sign*.001]));
+     const inner=sections.map(v=>plus(blend(v[1],v[2],.26),[0,0,sign*.001]));
+     strip('satin',edge,inner,Z(sign));
+   }
    for(let j of [0,3]){
     const edge=sections.map(v=>v[j]);strip('vane',edge,edge.map(v=>plus(v,[0,0,-sign*.028])),null)
    }
@@ -34,6 +40,7 @@ if(s.batch16){
   tube('liner',[p(a,cap*.7,1.001),p(a,cap*.7,1.019)],.013,8);
   tube('satin',[p(a,cap*.7,1.019),p(a,cap*.7,1.065)],.0085,6)
  }
+ if(ford)ring('satin',.164,1.037,.124,1.06,28);
  ring('vane',.126,1.01,.115,1.052,22);ring('trim',.115,1.052,0,1.06,22);
  if(jeep){
   for(let i=0;i<48;i++){
