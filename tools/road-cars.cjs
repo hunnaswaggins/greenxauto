@@ -34,11 +34,10 @@ car('silverado','chevrolet/silverado-1500',2023,'RST Crew Cab 4×4',5.890,2.062,
  roofline:[[1.542,1.373],[1.871,1.696],[2.056,1.866],[2.164,1.9],[2.73,1.918],[3.41,1.914],[3.61,1.896],[3.686,1.853],[3.823,1.391]],
  rise:2.082,slope:3.676,seat:2.336,aperture:[1.683,3.597],breaks:[2.597],door:3.772
 });
-car('mustang','ford/mustang',2024,'GT Fastback',4.811,1.915,1.397,2.718,.961,.349,.255,.2413,.836,[2.291,.532,.393,.656],{
- sport:true,doors:2,wheels:5,g:.143,arch:.034,bend:.218,roll:.077,tuck:.172,
- deck:[[0,.803],[.234,.852],[.942,.913],[1.574,.935],[1.754,.929],[2.448,.923],[3.149,.96],[3.541,1.01],[4.267,1.019],[4.67,1.013],[4.811,1.005]],
- roofline:[[1.713,.93],[1.993,1.107],[2.327,1.304],[2.501,1.367],[2.813,1.397],[3.02,1.392],[3.358,1.335],[3.832,1.169],[4.277,1.019]],
- rise:2.412,slope:3.278,seat:2.515,aperture:[1.923,3.665],breaks:[2.961],door:2.961
+// S650. Keep R16 saved builds and automatic hood coordinates valid.
+// Front and rear tire widths, track and ride radii are independent.
+car('mustang','ford/mustang',2024,'GT Fastback',4.811,1.915,1.397,2.718,.961,.3433,.255,.2413,.836,[2.276,.552,.415,.745],{
+ s650:true,sport:true,doors:2,wheels:5,g:.138,track:[1.5748,1.64338],tire:[.255,.275],rearRadius:.3513
 });
 car('challenger','dodge/challenger',2023,'R/T',5.027,1.923,1.465,2.946,.969,.363,.245,.254,.85,[2.324,.556,.481,.632],{
  sport:true,doors:2,wheels:5,g:.156,arch:.038,bend:.15,roll:.059,tuck:.119,
@@ -78,7 +77,11 @@ function extend(src,format=s=>s){
  const reg='const specifications=[...fleet.specs,...fleet.signature,';
  const draw='if(s.signature)sculpt();else if(semi)tractor();else road();';
  src=replaceOne(src,reg,reg+'...'+JSON.stringify(definitions.map(format))+',');
- src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
+ // Use the existing top-only decal projection for the slats of the hood vent.
+ src=replaceOne(src,'const ordered={};','const ordered={},palette=s.s650?{...colors,tonneau:[.12,.133,.15]}:colors;');
+ src=replaceOne(src,'Object.keys(colors))if(meshes[k])','Object.keys(palette))if(meshes[k])');
+ src=replaceOne(src,'materials:colors,meshes:ordered','materials:palette,meshes:ordered');
+ src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'mustang.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.s650)fastbackGT();else if(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
  const rim='if(s.rim){\n  // Stock wheels.';
  return replaceOne(src,rim,fs.readFileSync(path.join(__dirname,'forged.js'),'utf8')+'\n'+rim);
 }
