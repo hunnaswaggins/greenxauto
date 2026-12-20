@@ -111,140 +111,275 @@ function supercrew(){
    return [x,brow(x,u),u*waist(x,deck(x))];
  }
  grid('paint',seq(26,start,cowl),seq(66,-1,1),lid,Y);
- const roll=.835, corner=1.133;
- function lead(u,y,d=0){
-   const z=min(roll,abs(u)),t=u<0?-1:1,theta=clip((abs(u)-roll)/(corner-roll))*PI/2;
-   const a=.082+.043*(z/roll)**2+.019*((y-1.052)/.415)**2;
-   return [start-(start-a+d)*cos(theta),y,t*(z+(waist(start,y)-roll+d)*sin(theta))];
+ // The only replacement in R16.3 is the forward clip. Its end station
+ // uses the existing hood and fender coordinates at x = 358 mm.
+ const shoulder=.816, corner=1.147,radial=(u)=>clip((abs(u)-shoulder)/(corner-shoulder))*PI/2;
+ function front(u,y,d=0){
+   const a=radial(u),v=min(abs(u),shoulder),t=u<0?-1:1;
+   const back=.091+.035*(v/shoulder)**2+.009*((y-.996)/.32)**2;
+   return [start-(start-back+d)*cos(a),y,t*(v+(waist(start,y)-shoulder+d)*sin(a))];
  }
- function noseTop(u){
-   const v=min(1,(min(roll,abs(u))+.139*sin(clip((abs(u)-roll)/(corner-roll))*PI/2))/waist(start,deck(start)));
-   return mix(brow(start,v)-.053-.007*v,deck(start),smooth((abs(u)-.841)/.292));
- }
- const step=u=>smooth((.658-abs(u))/.194),join=u=>.682+.077*step(u);
- const us=unique([...seq(64,-corner,corner),-roll,0,roll]);
- grid('paint',us,[0,.024,.079,.17,.35,.55,.78,.88,.951,.989,1],(u,v)=>{
-   const y=mix(join(u),noseTop(u),v);
-   return lead(u,y,-.017*smooth((v-.938)/.062)*smooth((corner-abs(u))/.16));
- },u=>[-1,0,Math.sign(u)*smooth((abs(u)-.81)/.175)]);
- function hoodArc(u,v){
-   const p=lead(u,noseTop(u),-.017*smooth((corner-abs(u))/.16)),q=lid(start,p[2]/waist(start,deck(start)));
-   return [mix(p[0],q[0],v),mix(p[1],q[1],1-(1-v)**3),mix(p[2],q[2],v)];
- }
- grid('paint',us,[0,.037,.105,.213,.38,.575,.804,1],hoodArc,Y);
- // Cowl and hood cut-lines, extending around the nose and over each fender.
- for(const t of sides){
-   const edge=seq(19).map(v=>hoodArc(t*(.807-.006*v),v))
-     .concat(seq(24,start,cowl).slice(1).map(x=>lid(x,t*(.801/waist(start,deck(start))+.05*(x-start)))));
-   tube('seam',edge,.0035);
- }
- tube('seam',seq(43,-.807,.807).map(u=>hoodArc(u,0)),.004);
- // Inset black grille. Folded side bands run directly into the optical stacks.
- const half=spline([[.793,.472],[.807,.529],[.853,.607],[.887,.636],[1.175,.636],[1.228,.56],[1.238,.512]]);
- const GU=seq(36,-1,1),GV=seq(21,.793,1.238);
- grid('liner',GU,GV,(u,y)=>lead(u*half(y),y,.006),F);
- const rimPts=(extra,h)=>{
-   const side=GV.map(y=>lead(half(y)+extra,y,h));
-   return [...seq(16,-half(.793)-extra,half(.793)+extra).map(z=>lead(z,.793-extra,h)),
-      ...side,...seq(16,half(1.238)+extra,-half(1.238)-extra).map(z=>lead(z,1.238+extra,h)),...side.reverse().map(([x,y,z])=>[x,y,-z])];
+ const outward=u=>[-cos(radial(u)),0,Math.sign(u)*sin(radial(u))];
+ const lip=u=>1.307-.011*(min(1,abs(u)/shoulder))**2+.007*smooth((abs(u)-shoulder)/(corner-shoulder));
+ const joint=u=>.692+.071*smooth((.661-abs(u))/.188);
+ const stations=unique([...seq(44,-shoulder,shoulder),...sides.flatMap(t=>seq(22,shoulder,corner).map(v=>v*t))]);
+ const browInset=u=>-.008*smooth((corner-abs(u))/.18);
+ // Keep the original rail exactly. The seam tubing transports its local
+ // axes along this curve all the way to the windshield.
+ const edgeStart=z=>{
+   const a=z/waist(start,deck(start)),y=brow(start,a)-.053-.007*a;
+   const x=.082+.043*(z/.835)**2+.019*((y-1.052)/.415)**2;
+   return [start-(start-x-.017),y,z];
  };
- strip('trim',rimPts(0,.007),rimPts(.012,.034),F,true);
- strip('anodized',rimPts(.012,.034),rimPts(.024,.031),F,true);
- strip('paint',rimPts(.024,.031),rimPts(.035,.0),F,true);
- for(let j=-9;j<=9;j++){
-   const u=.061*j;
-   const a=.795+.055*smooth((abs(u)-.439)/.112),b=1.231-.049*smooth((abs(u)-.43)/.121);
-   grid('trim',[u-.004,u,u+.004],seq(5,a,b),(w,y)=>lead(w,y,w===u?.02:.008),F);
+ const weight=u=>smooth(1-abs(abs(u)-.804)/.077);
+ const nose=(u,v)=>{
+   const point=front(u,mix(joint(u),lip(u),v),browInset(u)*smooth((v-.945)/.055));
+   if(abs(u)>.725&&abs(u)<.882){
+     const a=edgeStart(abs(u));
+     const w=weight(u)*smooth((v-.94)/.06);
+     point[0]=mix(point[0],a[0],w);
+     point[1]=mix(point[1],a[1],w);
+   }
+   return point;
+ };
+ grid('paint',stations,[0,.025,.06,.103,.135,.192,.26,.45,.633,.867,.95,.986,1],nose,outward);
+ // Rolled steel front edge. The diagonal crease on each side fades
+ // into the existing twin stampings, leaving a straight shut line.
+ function rollOver(u,v){
+   const p=nose(u,1),q=lid(start,p[2]/waist(start,deck(start)));
+   const s=1-(1-v)**2.5;
+   const w=weight(u);
+   return [mix(p[0],q[0],mix(v**1.52,v,w)),mix(p[1],q[1],mix(s,1-(1-v)**3,w)),p[2]];
  }
- for(const y of [.814,.852,.893,.957,.998,1.044,1.127,1.169,1.215]){
-   const w=min(half(y-.016),half(y+.016))-.006;
-   grid('trim',seq(27,-w,w),[0,.5,1],(u,v)=>lead(u,y+.013*v,.011+.01*sin(v*PI)),F);
- }
- for(const y of [.921,1.082]){
-   const depths=[-.036,-.029,-.023,.021,.031,.037],ds=[.014,.038,.046,.046,.035,.012];
-   grid('anodized',seq(34,-.66,.66),[0,1,2,3,4,5],(u,j)=>lead(u,y+depths[j],ds[j]),F);
-   grid('alloy',seq(32,-.656,.656),[.017,.021],(u,v)=>lead(u,y+v,.047),F);
- }
- // Projector sockets and C-shaped light guides. The outside return
- // follows the leading corner of the fender, including the amber marker.
+ grid('paint',stations,[0,.027,.071,.117,.192,.301,.436,.689,.848,1],rollOver,Y);
+ tube('seam',seq(52,-.807,.807).map(u=>rollOver(u,.043*(1-weight(u)))),.0035);
  for(const t of sides){
-   const n=[-1,0,.26*t],f=d=>(u,y)=>lead(t*u,y,d);
-   const lamp=[[.53,1.229],[.577,1.253],[.862,1.251],[.939,1.21],[.947,1.068],[.903,.857],[.854,.786],[.594,.784],[.56,.819],[.634,.91],[.634,1.139]];
-   panel('matrix',lamp,f(.018),n,'seam',.008,.23);
-   const bezel=[[.526,1.231],[.843,1.231],[.883,1.21],[.9,1.174],[.899,1.084],[.866,.898],[.833,.836],[.807,.816],[.605,.816]];
-   rail('satin',bezel,f(.022),.02,5);
-   rail('led',bezel,f(.036),.009,6);
-   panel('amber',[[.911,1.168],[.94,1.151],[.933,1.04],[.896,.904],[.879,.923],[.907,1.081]],f(.028),n,null,0,.13);
-   for(const [y,lo,hi] of [[.924,.66,.807],[1.093,.66,.834]]){
-     const socket=rect(lo-.012,hi+.009,y-.068,y+.069,.012);
-     plaque('liner',socket,f(.031),n,'vane',.004,.31);
-     const lens=rect(lo+.009,hi-.01,y-.042,y+.048,.014);
-     plaque('optic',lens,f(.039),n,'vane',.007);
-     const lens2=rect(lo+.018,hi-.019,y-.032,y+.038,.012);
-     plaque('matrix',lens2,f(.042),n);
-     rail('alloy',[[lo+.005,y+.012],[lo+.02,y+.033],[hi-.021,y+.033],[hi-.007,y+.019]],f(.046),.004);
-     rail('alloy',[[lo+.026,y-.039],[hi-.027,y-.039]],f(.045),.004);
-     for(const w of [lo+.049,hi-.042]){
-       plaque('optic',rect(w-.022,w+.022,y-.027,y+.026,.011),f(.044),n);
-       rail('satin',[[w-.015,y-.022],[w+.003,y-.018],[w+.016,y-.01]],f(.045),.003);
+   const edge=seq(19).map(v=>{
+     const z=t*(.807-.006*v),p=edgeStart(abs(z)),q=lid(start,z/waist(start,deck(start)));
+     return [mix(p[0],q[0],v),mix(p[1],q[1],1-(1-v)**3),mix(z,q[2],v)];
+   }).concat(seq(24,start,cowl).slice(1).map(x=>lid(x,t*(.801/waist(start,deck(start))+.05*(x-start)))));
+   tube('seam',edge,.0035);
+   // Backing for the return where the lamp meets the fender.
+   const seam=seq(25).map(v=>S(t)(start,mix(joint(corner),deck(start),v)));
+   for(const delta of [-.022,.022])strip('paint',seam,seam.map(([x,y,z])=>[x+delta,y,z-t*.012]),Z(t));
+ }
+ // Model each stepped section with separate riser and face materials.
+ // Sweeping across the curved plane keeps the grille and lamp depths
+ // aligned all the way into the corners, including oblique views.
+ const sections=(k,us,profile,fn,n=F)=>{
+   for(let i=1;i<profile.length;i++){
+     const [a,b]=profile[i-1],[c,d,m]=profile[i];
+     grid(m||k,us,1,(u,v)=>fn(u,mix(a,c,v),mix(b,d,v)),n);
+   }
+ };
+ function ribbon(k,map,row,offset,n=F){
+   const a=row.map(([u,y,d])=>map(u,y,d));
+   const b=row.map(([u,y,d])=>map(u+offset[0],y+offset[1],d+(offset[2]||0)));
+   strip(k,a,b,n);
+ }
+ // Grille throat, with chamfered corners and a broad satin return.
+ const rimCorners=[
+   [0,.827],[.472,.827],[.516,.836],[.58,.897],[.591,.922],
+   [.591,1.144],[.58,1.169],[.521,1.221],[.476,1.229],[0,1.229]
+ ];
+ const opening=rimCorners.concat(rimCorners.slice(1,-1).reverse().map(([u,y])=>[-u,y]));
+ const centerY=1.028;
+ function hoop(w,h,d){
+   const line=fillet(opening.map(([u,y])=>[u*(1+w/.591),y+(y-centerY)*h/.201]),.338,3);
+   return line.flatMap((p,i)=>{
+     const q=line[(i+1)%line.length];
+     const n=i%4===3?(abs(p[0]-q[0])>.18?14:4):1;
+     return seq(n).slice(0,-1).map(t=>front(mix(p[0],q[0],t),mix(p[1],q[1],t),d));
+   });
+ }
+ const widthAt=spline([[.827,.479],[.836,.516],[.897,.58],[.922,.591],[1.144,.591],[1.169,.58],[1.221,.521],[1.229,.476]]);
+ grid('liner',seq(32,-1,1),seq(22,.822,1.233),(u,y)=>front(u*(widthAt(y)+.008),y,.004),F);
+ let ring0=hoop(-.005,-.005,.004);
+ for(const [k,w,h,d] of [
+   ['vane',-.004,-.004,.028],['anodized',.004,.003,.039],['satin',.009,.008,.043],
+   ['cut',.014,.012,.044],['rim',.039,.034,.042],['chrome',.047,.041,.034],
+   ['anodized',.05,.044,.021],['seam',.056,.048,.003]
+ ]){
+   const ring1=hoop(w,h,d);strip(k,ring0,ring1,F,true);ring0=ring1;
+ }
+ // Deep vertical vanes in three tiers. The narrower secondary blades
+ // are set behind the main uprights and the two horizontal cross members.
+ for(let j=-13;j<=13;j++){
+   const u=j*.043,w=abs(j)%4===2?.015:.003;
+   const a=.831+.073*smooth((abs(u)-.463)/.115),b=1.225-.064*smooth((abs(u)-.458)/.119);
+   const z=abs(j)%4===2?.036:.014;
+   sections('trim',seq(5,a,b),[[-w,.005],[-w*.84,z,'vane'],[-w*.31,z+.002,abs(j)%4===2?'satin':'trim'],[w*.74,z],[w,.005]],(y,v,d)=>front(u+v,y,d));
+ }
+ for(const y of [.873,1.027,1.181]){
+   const w=widthAt(y)-.016;
+   sections('vane',seq(24,-w,w),[[y-.005,.009],[y-.003,.022],[y+.002,.022],[y+.005,.012]],front);
+ }
+ const crossMember=(u,y,d)=>front(u,y,d+.003*smooth((abs(u)-.459)/.124));
+ for(const y of [.954,1.101]){
+   const ends=seq(40,-.595,.595);
+   sections('anodized',ends,[[y-.03,.008],[y-.026,.04,'vane'],[y-.018,.045,'chrome'],
+     [y-.009,.048,'anodized'],[y+.004,.049,'satin'],[y+.008,.049,'cut'],[y+.015,.047,'rim'],
+     [y+.024,.043,'chrome'],[y+.03,.021,'vane']],crossMember);
+ }
+ // Flat, unlettered front camera mount behind the rails.
+ plaque('vane',rect(-.099,.099,.968,1.087,.027),(u,y)=>front(u,y,.039),F,'trim',.004);
+ plaque('liner',rect(-.068,.068,.988,1.066,.021),(u,y)=>front(u,y,.044),F,'anodized',.003);
+ tube('trim',[[.048,1.027,0],[.033,1.027,0]],.028,15);
+ tube('optic',[[.034,1.027,0],[.031,1.027,0]],.017,15);
+ // Square headlight buckets with a full-height return at the outer
+ // edge, chrome shoulder extensions and a horizontal amber signal.
+ for(const t of sides){
+   const map=(u,y,d)=>front(t*u,y,d),n=[-1,0,.286*t];
+   const form=(k,poly,d,q=.24,edge=null,r=.003)=>panel(k,poly,(u,y)=>map(u,y,d),n,edge,r,q,3);
+   const path=(k,line,d,r)=>rail(k,line,(u,y)=>map(u,y,d),r,5);
+   // The perimeter and face are drawn as constant-height strips so the
+   // curved outer lens stays tight to the metal over its whole height.
+   const left=spline([[.769,.545],[.813,.58],[.87,.641],[1.174,.641],[1.226,.596],[1.27,.53]]);
+   const right=spline([[.769,.82],[.791,.861],[.872,.91],[1.113,.956],[1.217,.957],[1.26,.926],[1.27,.827]]);
+   const Hs=unique([.769,.776,.788,.804,...seq(16,.814,1.219),1.238,1.25,1.26,1.267,1.27]);
+   grid('matrix',Hs,seq(14),(y,a)=>map(mix(left(y),right(y),a),y,.013),n);
+   for(const curve of [left,right])strip('trim',Hs.map(y=>map(curve(y),y,.013)),Hs.map(y=>map(curve(y),y,-.002)),n);
+   for(const y of [.769,1.27])strip('trim',seq(12,left(y),right(y)).map(u=>map(u,y,.013)),seq(12,left(y),right(y)).map(u=>map(u,y,0)),n);
+   const limits=[...Hs.map(y=>map(left(y),y,.014)),...seq(9,left(1.27),right(1.27)).slice(1,-1).map(u=>map(u,1.27,.014)),
+      ...Hs.slice().reverse().map(y=>map(right(y),y,.014)),...seq(10,right(.769),left(.769)).slice(1,-1).map(u=>map(u,.769,.014))];
+   tube('seam',limits,.005,5,true);
+   // Wide brushed inner cheek. This bridges the two rails with the lamp,
+   // so the lamp is a separate box and the bars terminate in the grille.
+   form('vane',[[.573,1.25],[.687,1.25],[.685,.789],[.568,.789],[.638,.871],[.644,1.16]],.023,.04);
+   for(const [a,b] of [[.879,1.006],[1.018,1.172]]){
+     sections('rim',seq(5,.64,.695),[[a,.024],[a+.008,.035,'chrome'],[a+.027,.039,'anodized'],[a+.058,.04,'rim'],[b-.019,.038,'satin'],[b-.006,.04,'rim'],[b,.024,'anodized']],map,n);
+   }
+   form('rim',[[.566,1.25],[.687,1.25],[.687,1.17],[.642,1.17]],.034,.09);
+   form('chrome',[[.554,.791],[.643,.887],[.687,.887],[.687,.791]],.032,.08);
+   // Faceted reflector cups with corneal highlights and cutoff shields.
+   function reflector(lo,hi,bottom,top){
+     const mid=(lo+hi)/2,h=(bottom+top)/2,upper=h>1;
+     const section=(wx,hy,d)=>fillet(rect(mid-(hi-lo)*wx,mid+(hi-lo)*wx,h-(top-bottom)*hy,h+(top-bottom)*hy,.008),.31,3)
+       .map(([u,y])=>map(u+(upper?.005:.024)*((y-h)/(top-bottom))*smooth((u-lo)/.1),y,d));
+     let prev=section(.504,.504,.018);
+     for(const [k,x,y,d] of [['chrome',.476,.46,.037],['rim',.457,.432,.038],['satin',.37,.336,.029],['optic',.289,.273,.022]]){
+       const cur=section(x,y,d);strip(k,prev,cur,n,true);prev=cur;
      }
+     face('matrix',prev,n);
+     // Mirror facets cut into the two reflector cups. The outer ends
+     // share a common edge to keep the highlights inside the lens.
+     for(const a of sides){
+       const y0=h+a*.028,y1=a>0?top-.013:bottom+.013;
+       const blade=(f,y,d,w)=>map(mid+w*f+(upper?0:.019)*(y-h)/(top-bottom)*smooth((f+1)*.6),y,d);
+       const r=(hi-lo)*.442;
+       for(let i=0;i<12;i++){
+         const f=i/6-1,b=(i+1)/6-1;
+         const faceRow=(x,y,d)=>[blade(f,y,d,x),blade((f+b)/2,y,d+.0027,x),blade(b,y,d,x)];
+         const low=faceRow(.038,y0,.03),high=faceRow(r,y1,.039);
+         strip(a>0?(i%3===0?'satin':'anodized'):(i%3===0?'optic':'satin'),low,high,n);
+       }
+     }
+     const lens=rect(mid-.054,mid+.054,h-.032,h+.037,.022);
+     form('optic',lens,.034,.33,'anodized',.003);
+     path('rim',[[mid-.033,h+.015],[mid-.021,h+.026],[mid+.023,h+.023]],.037,.003);
+     path('cut',[[mid-.022,h+.021],[mid-.011,h+.023]],.038,.004);
+     path('anodized',[[mid-.025,h-.015],[mid+.023,h-.011]],.036,.004);
+     ribbon('anodized',map,[[lo+.009,h-.027,.038],[mid,h-.021,.034],[hi-.008,h-.026,.038]],[0,.011,0],n);
+     path('satin',[[lo+.009,h-.024],[hi-.009,h-.024]],.038,.0027);
    }
-   plaque('anodized',[[.641,1.011],[.834,1.009],[.827,.991],[.641,.986]],f(.036),n);
-   rail('cut',[[.682,1.176],[.832,1.176],[.85,1.15]],f(.039),.007);
- }
- // Deep wraparound bumper. The black joint sweeps upward over the
- // middle section. Each end returns to the wheelhouse below the lamp.
- function bumper(u,y,d=0){
-   const t=Math.sign(u)||1,w=abs(u),a=min(1,max(0,(w-.804)/.312))*PI/2;
-   const x=.033+.037*(min(w,.804)/.804)**2+.027*smooth((.523-y)/.097);
-   return [.358-(.358-x+d)*cos(a)+max(0,w-1.116),y,t*(min(w,.804)+(.194+d)*sin(a)-.012*smooth((.507-y)/.087))];
- }
- const BU=unique([...seq(76,-1.219,1.219),0,-1.116,1.116]);
- const bottom=u=>.392+.063*smooth((abs(u)-.697)/.515);
- const rel=[-.035,-.016,-.002,0,-.004,-.009,-.016,-.043];
- grid('paint',BU,[0,1,2,3,4,5,6,7],(u,j)=>bumper(u,mix(bottom(u),join(u)-.022,[0,.045,.132,.32,.72,.87,.962,1][j]),rel[j]),u=>[-1,0,Math.sign(u)*smooth((abs(u)-.751)/.267)]);
- const cap=u=>bumper(u,join(u)-.022,-.043);
- strip('liner',BU.map(cap),BU.map(u=>bumper(u,join(u)-.011,-.038)),F);
- strip('seam',BU.map(u=>bumper(u,join(u)-.011,-.038)),BU.map(u=>abs(u)<=corner?lead(u,join(u)):[start+abs(u)-corner,join(u),Math.sign(u)*waist(start,join(u))]),Y);
- strip('trim',BU.map(u=>bumper(u,bottom(u),-.035)),BU.map(u=>[.47,.387,bumper(u,bottom(u))[2]*.962]),D);
- for(const t of sides){
-   const seam=seq(23).map(v=>S(t)(start,mix(join(corner),deck(start),v)));
-   strip('paint',seam,seam.map(([x,y,z])=>[x-.023,y,z-t*.012]),Z(t));
-   strip('paint',seam,seam.map(([x,y,z])=>[x+.025,y,z-t*.015]),Z(t));
-   const path=seq(11,start,.515).map(x=>[x,.678,t*max(waist(x,.678)+.001,.994)]);
-   tube('seam',path,.005,5);
-   const f=d=>(u,y)=>bumper(u*t,y,d),n=[-1,0,.26*t];
-   const housing=[[.503,.689],[.614,.643],[.939,.642],[.928,.571],[.875,.534],[.622,.534],[.553,.588]];
-   panel('trim',housing,f(.008),n,'paint',.013,.202);
-   panel('matrix',[[.599,.622],[.904,.622],[.851,.557],[.659,.561]],f(.016),n,'anodized',.007,.24);
-   for(let i=0;i<5;i++){
-     let x=.656+i*.039;
-     plaque('cut',[[x,.603],[x+.033,.603],[x+.026,.573],[x+.008,.571]],f(.021),n);
-   }
-   rail('led',[[.66,.568],[.848,.568],[.869,.591]],f(.023),.006);
-   face('paint',[[.461,.679,.978*t],[.465,.455,t*.971],[.42,.423,.804*t],[.327,.653,.891*t]],R);
- }
- // Pressed centre valance with black lower intake and two tow eyes.
- const air=y=>.408+.196*smooth((.599-y)/.161);
- grid('liner',seq(24,-1,1),seq(12,.409,.595),(u,y)=>bumper(u*air(y),y,.006),F);
- const frame=[[0,.61],[.415,.61],[.456,.596],[.556,.476],[.601,.433],[.646,.428]];
- for(const t of sides){
-   const f=(u,y)=>bumper(u*t,y,.017);
-   rail('paint',frame,f,.016,5);
+   reflector(.682,.871,1.049,1.235);
+   reflector(.682,.848,.817,.986);
+   // Prismatic outer flutes, stepped reflector and clear perimeter.
    for(let j=0;j<4;j++){
-     let y=.467+.033*j;
-     rail('vane',[[0,y],[min(.38,air(y)-.042),y]],f,.008,10);
+     const u=.878+j*.004;
+     path(j%2?'satin':'optic',[[u,1.198],[u,1.063]],.023,.0025);
    }
-   gasket('anodized',rect(.397,.521,.418,.461,.017),f,.009,.36);
-   const z=.452*t;
-   tube('trim',[[.124,.424,z],[.083,.405,z],[.055,.419,z],[.046,.441,z],[.102,.463,z]],.017,8);
+   const amber=[[.68,.989],[.86,.989],[.88,1.045],[.68,1.045]];
+   form('amber',amber,.036,.15,'chrome',.0036);
+   for(let j=0;j<14;j++){
+     const u=.688+.013*j;
+     path(j%4?'turn':'amber',[[u,.998],[u+.004,1.038]],.04,.0025);
+   }
+   form('amber',[[.938,1.179],[.953,1.177],[.943,1.081],[.909,.914],[.894,.91],[.926,1.079]],.021,.08);
+   const upper=[[.547,1.25],[.843,1.25],[.89,1.246],[.915,1.223],[.915,1.155],[.906,1.074],[.865,.873],[.839,.813],[.816,.797],[.575,.797]];
+   path('satin',upper,.026,.016);
+   path('led',upper,.035,.009);
+   path('cut',[[.896,1.221],[.899,1.162],[.88,1.053],[.847,.877],[.82,.822]],.029,.005);
+   path('trim',[[.678,.812],[.678,1.237]],.042,.004);
+   path('rim',[[.648,1.004],[.675,1.004]],.042,.004);
  }
- grid('trim',seq(54,-1.206,1.206),[0,.067,.193,.61,.94,1],(u,v)=>{
-   const y=.274+.074*smooth((abs(u)-.701)/.452);
-   return bumper(u,mix(y,bottom(u)+.01,v),-.092+.043*v-.026*(1-v)**5);
- },u=>[-1,0,Math.sign(u)]);
- grid('vane',seq(28,-.522,.522),[.387,.397,.405,.418],(u,y)=>bumper(u,y,-.005),F);
- grid('anodized',seq(24,-.36,.36),[.395,.402],(u,y)=>bumper(u,y,.006),F);
+
+ // A continuous bumper stamping returns into the existing arch at
+ // x = 461 mm. The centre opening is cut into its lower boundary.
+ function bumper(u,y,d=0){
+   const t=u<0?-1:1,v=abs(u),z=min(.798,v),a=clip((v-.798)/.318)*PI/2;
+   const set=.008+.051*(z/.798)**2+.004*smooth((.509-y)/.105);
+   return [start-(start-set+d)*cos(a)+max(0,v-1.116),y,t*(z+(.198+d-.016*smooth((.512-y)/.062))*sin(a))];
+ }
+ const shoulderEnd=1.219;
+ const lower=spline([[0,.612],[.425,.612],[.47,.604],[.495,.583],[.585,.455],[.609,.428],[.645,.416],[.79,.416],[1.046,.442],[shoulderEnd,.455]]);
+ const faceOffset=u=>.008-.011*smooth((abs(u)-.45)/.204);
+ const BU=unique([...seq(16,0,.425),...seq(23,.425,.645),...seq(13,.645,.798),...seq(25,.798,1.116),...seq(4,1.116,shoulderEnd)]);
+ for(const t of sides){
+   const map=(u,y,d)=>bumper(u*t,y,d),n=u=>[-1,0,t*smooth((u-.803)/.223)];
+   const low=u=>lower(u),high=u=>joint(u)-.014;
+   const skin=(u,v,d=0)=>map(u,mix(low(u),high(u),v),faceOffset(u)+d);
+   // Generous bevels on top and a near-vertical face on the painted section.
+   const stamped=[[0,-.018],[.033,-.006],[.084,0],[.19,0],[.564,0],[.854,-.002],[.948,-.009],[.99,-.022],[1,-.036]];
+   grid('paint',BU,stamped.map((_,i)=>i),(u,i)=>skin(u,...stamped[i]),n);
+   const cap=BU.map(u=>skin(u,1,-.036));
+   const ledge=BU.map(u=>map(u,joint(u)-.008,-.042));
+   const line=BU.map(u=>u<=corner?front(t*u,joint(u)):[start+u-corner,joint(u),t*waist(start+u-corner,joint(u))]);
+   strip('vane',cap,ledge,F);strip('liner',ledge,line,Y);
+   const seam=seq(11,start,.515).map(x=>[x,joint(corner)-.006,t*max(waist(x,.687)+.001,.993)]);
+   tube('seam',seam,.0047,5);
+   const us=BU.filter(u=>u<=.645001);
+   const endY=u=>.386+.009*smooth((u-.442)/.178);
+   // The satin accent follows the actual throat and turns down toward the skid.
+   const channels=[[0,-.018],[-.009,-.009,'chrome'],[-.019,-.004,'cut'],[-.034,-.004,'satin'],
+     [-.045,-.011,'anodized'],[-.059,-.043,'trim']];
+   const wall=(u,h,d)=>map(u,low(u)+h*min(1,(low(u)-endY(u))/.107),faceOffset(u)+d);
+   sections('trim',us,channels,wall,n);
+   grid('liner',us,[0,.15,.88,1],(u,v)=>blend(map(u,endY(u),-.052),wall(u,-.059,-.043),v),n);
+   const skirts=BU.filter(u=>u>=.644999);
+   strip('paint',skirts.map(u=>skin(u,0,-.018)),skirts.map(u=>map(u,low(u)-.019,-.054)),D);
+   strip('trim',skirts.map(u=>map(u,low(u)-.019,-.054)),skirts.map(u=>[.46,.397,map(u,.48)[2]*.91]),D);
+   // Lower heat exchanger opening, shallow side pockets and recessed tow loops.
+   for(let i=0;i<4;i++){
+     const y=.421+.035*i;
+     const w=i===3?.442:.392;
+     sections('vane',seq(15,0,w),[[y-.011,-.042],[y-.005,-.025,'trim'],[y+.004,-.021,'vane'],[y+.009,-.034,'anodized']],map,n);
+   }
+   for(const u of [.11,.271,.378])grid('trim',[u-.008,u+.008],[.398,.546],(v,y)=>map(v,y,-.034),n);
+   const pocket=rect(.405,.543,.398,.478,.024);
+   plaque('liner',pocket,(u,y)=>map(u,y,-.02),F,'vane',.006,.39);
+   const eye=[[.425,.449],[.437,.457],[.507,.457],[.518,.443],[.507,.424],[.494,.417],[.447,.417],[.427,.43]];
+   tube('anodized',loop(eye,(u,y)=>map(u,y,-.004),.43),.012,6,true);
+   // Inset fog lamps are shaped by the diagonal at the bumper shoulder.
+   // Taper the outer moulding into the return, with no floating painted trim.
+   const profile=[[.546,.68],[.645,.656],[.951,.656],[.935,.61],[.891,.543],[.655,.543],[.618,.552],[.572,.602]];
+   const lobe=fillet(profile,.312,4);
+   const ring=(scale,d)=>lobe.map(([u,y])=>{
+     let a=mix(.752,u,scale),b=mix(.598,y,scale);
+     return map(a,b,d+faceOffset(a)-.003*smooth((b-.635)/.042));
+   });
+   let prev=ring(1.065,-.008);
+   for(const [k,scale,d] of [['paint',1,.005],['chrome',.952,.008],['vane',.904,.01],['liner',.779,.006]]){
+     let edge=ring(scale,d);strip(k,prev,edge,[-1,0,.32*t],true);prev=edge;
+   }
+   panel('matrix',profile,(u,y)=>map(mix(.752,u,.8),mix(.598,y,.81),.002),[-1,0,.32*t],null,0,.31,3);
+   const lens=[[.632,.629],[.897,.629],[.86,.566],[.683,.566]];
+   panel('optic',lens,(u,y)=>map(u,y,.006),[-1,0,.24*t],'satin',.004,.19,3);
+   for(let j=0;j<3;j++){
+     const a=.688+j*.056;
+     plaque('optic',rect(a,a+.049,.579,.612,.008),(u,y)=>map(u,y,.013),F,'chrome',.0025);
+     rail('cut',[[a+.005,.606],[a+.042,.606]],(u,y)=>map(u,y,.016),.004);
+   }
+   rail('led',[[.635,.634],[.672,.598],[.692,.575],[.852,.575],[.875,.605]],(u,y)=>map(u,y,.015),.0065,6);
+   // Valance and tucked air dam, with the lower edge curving up to the tire.
+   const dam=(u,v,d)=>map(u,mix(.246+.087*smooth((u-.555)/.58),u<.645?endY(u)+.009:low(u)-.004,v),d);
+   const apron=[[0,-.116],[.045,-.099],[.117,-.096],[.68,-.078],[.785,-.065],[.815,-.033],[.93,-.026],[1,-.037]];
+   grid('trim',BU,apron.map((_,i)=>i),(u,i)=>dam(u,...apron[i]),n);
+   sections('vane',seq(23,0,.644),[[.361,-.054],[.37,-.028,'vane'],[.381,-.019,'anodized'],[.391,-.024,'vane'],[.397,-.059,'trim']],map,n);
+   const fold=[map(1.216,.677,-.017),map(1.216,.454,-.006),map(1.21,.342,-.108),[.432,.447,t*.769],[.369,.647,t*.848]];
+   face('trim',fold,R);
+ }
+
 
  // Crew cab. A single set of perimeter stations defines the roof rails,
  // windshield edge, shoulder below the side glass and cab back.
