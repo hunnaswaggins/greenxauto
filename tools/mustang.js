@@ -90,7 +90,8 @@ function fastbackGT(){
    const crease=.016*bell(q-band-.068,.05)-.009*bell(q-band+.013,.052);
    const bump=.021*bell(q-.864,.102)+.018*smooth((band+.022-q)/.085);
    const ridge=(crease+bump)*smooth((c-x)/.29)*smooth((1-q)/.11);
-   return [bow(x,v),crown(x)+(1-q**3)*center+ridge,z];
+   const noseDrop=.034*(1-smooth((x-a)/.582))*(1-q**3);
+   return [bow(x,v),crown(x)+(1-q**3)*center+ridge-noseDrop,z];
  }
  const hoodXs=seq(45,a,c);
  grid('paint',hoodXs,seq(74,-1,1),hood,Y);
@@ -198,31 +199,42 @@ function fastbackGT(){
  cap('trim',rect(-.112,.112,1.124,1.178,.018),(z,y)=>[2.214,y,z],F,'vane',.003);
  tube('trim',[[2.18,1.205,0],[2.208,1.161,0]],.012);
 
- // Developed bumper surface. The lamp and brake inlet follow the swept corners.
- const zF=.74,UF=1.19;
+ // Section lines on the center bumper, flowing continuously around the
+ // swept lamps to the leading fender. The center seam forms a shallow V.
+ const UF=1.19;
+ const plan=spline([[0,0],[.057,.002],[.249,.021],[.438,.057],[.547,.089],[.68,.142],[.815,.206],[.947,.26],[1.079,.307],[UF,a-.071]]);
+ const rollZ=spline([[0,0],[.371,.371],[.54,.539],[.648,.641],[.712,.696],[.828,.782],[.958,.838],[1.086,.868],[UF,.88]]);
+ const centerF=spline([[.134,.046],[.18,.044],[.212,.052],[.277,.075],[.34,.059],[.376,.038],[.407,.028],[.451,.05],[.534,.074],[.672,.077],[.739,.067],[.782,.056],[.808,.068],[.876,.082]]);
  function front(u,y,d=0){
-   const q=min(zF,abs(u)),ang=clip((abs(u)-zF)/(UF-zF))*PI*.5;
-   const k=.072+.114*(q/zF)**2.37+.021*bell(y-.866,.1)-.018*bell(y-.433,.129)
-     -.027*bell(y-.19,.042)+.004*bell(y-.63,.129)*smooth((q-.427)/.225);
-   return [a-(a-k+d)*cos(ang),y,Math.sign(u)*(q+(skin(a,y)-q+d)*sin(ang))];
+   const h=abs(u),q=smooth((h-.332)/.707),end=smooth((h-.883)/.307);
+   const phi=smooth((h-.521)/.665)*PI*.5;
+   const z=rollZ(h)+(skin(a,y)-.88)*smooth((h-.674)/.516)
+      -.008*smooth((.599-y)/.289)*bell(h-.924,.2)*(1-end);
+   const sweep=.003*bell(y-.659,.133)-.018*bell(y-.553,.121)+.008*bell(y-.296,.123);
+   const x=plan(h)+mix(mix(centerF(y),.061,.75*q)+q*sweep,.071,end);
+   return [x-d*cos(phi),y,Math.sign(u)*(z+d*sin(phi))];
  }
- const fn=u=>[-1,0,Math.sign(u)*smooth((abs(u)-.741)/.375)];
- const source=unique([...seq(80,-UF,UF),-zF,0,zF]);
- const noseTop=u=>.856+.016*(1-min(1,(u/.759)**2))+.012*bell(abs(u)-.629,.117);
- const bumperFloor=u=>.181+.004*smooth((abs(u)-.447)/.23);
+ const fn=u=>[-1,0,Math.sign(u)*smooth((abs(u)-.527)/.512)];
+ const source=unique([...seq(90,-UF,UF),-.514,0,.514]);
+ const noseTop=u=>.809+.008*smooth(abs(u)/.52)+.039*smooth((abs(u)-.51)/.68);
+ const bumperFloor=u=>.176+.009*smooth((abs(u)-.555)/.531);
  const sculpt=(u,v)=>{
    const y=mix(bumperFloor(u),noseTop(u),v);
-   const rib=.032*bell(y-.418,.032)*smooth((.494-abs(u))/.117);
-   return front(u,y,rib-.009*smooth((v-.958)/.042)*smooth((UF-abs(u))/.216));
+   const cheek=.007*bell(y-(.493+.228*(abs(u)-.489)),.048)*smooth((abs(u)-.544)/.211)*(1-smooth((abs(u)-.908)/.282));
+   return front(u,y,cheek-.006*smooth((v-.976)/.024)*smooth((UF-abs(u))/.204));
  };
- grid('paint',source,unique([...seq(30),.009,.014,.309,.322,.346,.356,.362,.381,.962,.985,.997]),sculpt,fn);
- const noseHood=(u,v)=>{
-   const p=sculpt(u,1),q=hood(a,p[2]/lip(a));
-   return [mix(p[0],q[0],v),mix(p[1],q[1],1-(1-v)**1.83),mix(p[2],q[2],v)];
- };
- grid('paint',source,[0,.021,.053,.11,.23,.398,.576,.77,.918,1],noseHood,Y);
- tube('seam',seq(54,-.562,.562).map(u=>plus(noseHood(u,.04),[0,.001,0])),.0033,5);
- for(const t of sides)tube('seam',seq(16,.04,1).map(v=>plus(noseHood(t*(.562+ .009*v),v),[0,.001,0])),.0032,6);
+ grid('paint',source,unique([...seq(37),.008,.019,.32,.366,.371,.38,.416,.45,.973,.987,.995]),sculpt,fn);
+ function noseHood(u,v){
+   const p=sculpt(u,1),q=hood(a,p[2]/lip(a)),h=q[1]-p[1];
+   // Carry the crown tangent into the leading edge of the hood.
+   const dy=(bonnet(a+.006,p[2])[1]-q[1])/.006;
+   const slope=clip(1.31*(q[0]-p[0])*dy,-.012,2*h+.002);
+   const y=mix(p[1],q[1],v)+v*(1-v)*((.41*h+.003)*(1-v)+(h-slope)*v)-.002*bell(v-.09,.042)*(1-v)*v*8;
+   return [mix(p[0],q[0],v*v*.31+.69*v),y,p[2]];
+ }
+ grid('paint',source,[0,.021,.053,.11,.18,.27,.39,.51,.63,.78,.896,.94,.976,1],noseHood,Y);
+ tube('seam',seq(56,-.51,.51).map(u=>plus(noseHood(u,.122-.055*abs(u)),[0,.001,0])),.003,5);
+ for(const t of sides)tube('seam',seq(18).map(v=>plus(noseHood(t*(.51+.061*v),.094+.906*v),[0,.001,0])),.003,6);
  // Recesses have a section through the lip, return, cavity and grille core.
  function contour(p,q=.234,h=.051){
    const out=fillet(p,q,3);
@@ -247,190 +259,243 @@ function fastbackGT(){
      for(let z=cell*((row%2)*.75+1.5*Math.ceil((a/cell+.39-(row%2)*.75)/1.5));z<b-cell*.42;z+=cell*1.5){
        const ring=seq(6,0,TAU).map(u=>[cos(u),sin(u)]);
        const line=(q,d)=>ring.map(([x,v])=>frame(z+q*x,y+q*v,d));
-       strip(k,line(cell*.495,depth),line(cell*.393,depth+.001),null);
-
+       strip(k,line(cell*.495,depth),line(cell*.382,depth+.001),null);
      }
    }
  }
- // GT grille with the upturned lower corners and two inset induction channels.
- const grille=[[-.445,.814],[.445,.814],[.574,.564],[.481,.475],[-.481,.475],[-.574,.564]];
- const at=[0,.639],gr=(u,y,d)=>front(u,y,d);
- panel('liner',grille,(u,y)=>front(u,y,.006),F,null,.004,.125,3);
- recess(grille,gr,F,[[1.078,1.161,-.003],[1.045,1.085,.03,'paint'],[1.026,1.051,.038,'paint'],[1,1,.043,'vane'],[.974,.928,.047,'trim'],[.932,.83,.018,'anodized'],[.924,.808,.009,'trim']],at,.125);
- meshHex(gr,.516,.768,y=>{const h=.465-.083*smooth((y-.578)/.194);return [-h,h]},.032,.014,'anodized');
+ // Tapered GT grille. Mesh, leading lip and intake partitions follow
+ // the same three-dimensional face at separate depths.
+ const grille=[[-.442,.78],[-.316,.788],[0,.791],[.316,.788],[.442,.78],[.568,.536],[.48,.46],[.275,.45],[0,.446],[-.275,.45],[-.48,.46],[-.568,.536]];
+ const at=[0,.62],gr=(u,y,d)=>front(u,y,d);
+ panel('liner',grille,(u,y)=>front(u,y,.005),F,null,.004,.163,3);
+ recess(grille,gr,F,[[1.067,1.149,-.006],[1.034,1.076,.017,'paint'],[1.01,1.03,.021,'paint'],[1,1,.026,'vane'],[.967,.925,.025,'trim'],[.935,.868,.011,'anodized'],[.927,.842,.006,'trim']],at,.154);
+ meshHex(gr,.489,.758,y=>{const h=.491-.097*smooth((y-.506)/.244);return [-h,h]},.032,.012,'anodized');
  for(const t of sides){
    const f=(u,y,d)=>front(t*u,y,d),rf=d=>(u,y)=>f(u,y,d);
-   // Upright partitions taper toward the upper edge.
-   const partition=[[.299,.79],[.344,.79],[.427,.505],[.384,.499]];
-   panel('trim',partition,rf(.032),F,null,.002,.12,2);
-   line('anodized',[[.304,.784],[.391,.503]],rf(.041),.0067,7);
-   line('vane',[[.341,.785],[.421,.507]],rf(.032),.005,7);
-   // Three optical pockets with a slender diagonal tri-bar signature.
-   const lamp=[[.481,.817],[.749,.827],[.964,.835],[1.119,.842],[1.014,.804],[.881,.757],[.793,.724],[.567,.703]];
-   const n=[-1,0,.52*t];
-   panel('matrix',lamp,rf(.011),n,null,.003,.109,3);
-   recess(lamp,f,n,[[1.024,1.141,-.002],[1.009,1.073,.012,'paint'],[1,1,.018,'seam'],[.954,.833,.023,'trim'],[.951,.816,.013,'optic']],[.719,.777],.109);
-   line('vane',[[.508,.809],[.759,.818],[.935,.826],[1.06,.833]],rf(.021),.005,6);
+   const partition=[[.304,.763],[.341,.763],[.442,.486],[.403,.48]];
+   panel('trim',partition,rf(.023),F,null,.002,.1,2);
+   line('anodized',[[.31,.76],[.406,.49]],rf(.031),.0054,9);
+   line('vane',[[.34,.76],[.439,.492]],rf(.026),.0047,7);
+   // Slim black eyebrow and three short LED light guides sweep out and upward.
+   const lamp=[[.475,.783],[.657,.795],[.824,.801],[1.06,.819],[1.126,.823],[1.012,.787],[.897,.751],[.799,.714],[.681,.695],[.535,.688]];
+   const n=[-1,0,.6*t];
+   panel('matrix',lamp,rf(.011),n,null,.003,.127,3);
+   recess(lamp,f,n,[[1.044,1.179,-.002],[1.017,1.081,.009,'paint'],[1,1,.013,'seam'],[.954,.86,.016,'trim'],[.947,.807,.012,'optic']],[.725,.746],.116);
+   line('liner',[[.492,.777],[.691,.788],[.865,.794],[1.069,.814]],rf(.016),.006,8);
    for(let i=0;i<3;i++){
-     const u=.556+i*.094,y=.757+.006*i;
+     const u=.551+i*.101,y=.736+.008*i;
      const at=(z,v)=>[u+z,y+v];
-     const lens=[at(-.038,.037),at(.047,.038),at(.031,-.031),at(-.007,-.033)];
-     cap('optic',lens,rf(.019),n,'vane',.003,.095);
-     cap('liner',[at(-.023,.021),at(.035,.022),at(.023,-.019),at(-.003,-.021)],rf(.022),n);
-     cap('satin',[at(-.012,.011),at(.018,.011),at(.024,-.012),at(-.006,-.016)],rf(.025),n);
-     const drl=[at(-.028,.031),at(.046,.034),at(.033,-.019),at(.025,-.03),at(.004,-.031)];
-     line('cut',drl,rf(.026),.0055,2);
-     line('led',drl,rf(.03),.0035,2);
+     const lens=[at(-.043,.029),at(.05,.033),at(.023,-.023),at(.014,-.029),at(-.015,-.03)];
+     cap('optic',lens,rf(.019),n,'vane',.002,.128);
+     cap('liner',[at(-.021,.02),at(.034,.021),at(.021,-.014),at(-.006,-.017)],rf(.022),n);
+     cap('alloy',[at(-.01,.01),at(.02,.01),at(.014,-.01),at(-.009,-.012)],rf(.024),n);
+     const drl=[at(-.026,.027),at(.044,.03),at(.026,-.015),at(.016,-.023),at(-.008,-.024)];
+     line('cut',drl,rf(.025),.0044,3);
+     line('led',drl,rf(.028),.003,3);
    }
-   line('optic',[[.829,.78],[.886,.793],[1.043,.824]],rf(.019),.0067,6);
-   line('trim',[[.561,.699],[.796,.719],[.893,.749]],rf(.002),.002,8);
-   // Deep, five-sided corner brake ducts.
-   const scoop=[[.49,.408],[.659,.55],[.849,.556],[.889,.352],[.823,.248],[.59,.248]];
-   panel('liner',scoop,rf(.004),n,null,.004,.148,3);
-   recess(scoop,f,n,[[1.243,1.189,-.006],[1.095,1.077,.016,'paint'],[1.018,1.024,.019,'paint'],[1,1,.017,'vane'],[.88,.848,.015,'trim'],[.757,.706,.005,'anodized']],[.71,.393],.148);
-   meshHex(f,.293,.451,y=>[.641-.061*smooth((y-.289)/.115),.793],.031,.009,'vane');
-   panel('trim',[[.548,.41],[.657,.533],[.818,.537],[.804,.454],[.611,.43]],rf(.014),n,null,.003,.1,2);
-   line('vane',[[.587,.422],[.78,.443],[.817,.494]],rf(.017),.005,4);
-   line('seam',[[1.081,.831],[1.14,.769],[1.187,.73]],rf(.002),.0028,5);
+   line('optic',[[.837,.758],[.91,.771],[1.058,.807]],rf(.017),.005,6);
+   line('trim',[[.542,.69],[.695,.694],[.812,.715],[.938,.759]],rf(.004),.0024,6);
+   // Hooded outboard air intakes, with a descending crease into the splitter.
+   const scoop=[[.511,.382],[.644,.501],[.701,.537],[.824,.546],[.87,.506],[.909,.305],[.839,.239],[.599,.242]];
+   panel('liner',scoop,rf(.009),n,null,.004,.231,3);
+   recess(scoop,f,n,[[1.235,1.233,-.005],[1.11,1.086,.012,'paint'],[1.022,1.023,.018,'paint'],[1,1,.017,'trim'],[.905,.875,.016,'vane'],[.82,.778,.012,'trim']],[.732,.39],.197);
+   meshHex(f,.288,.412,y=>[.628-.035*smooth((y-.3)/.101)+.14*smooth((y-.365)/.052),.832-.009*smooth((y-.33)/.14)],.026,.017,'vane');
+   panel('trim',[[.55,.388],[.705,.519],[.823,.529],[.845,.46],[.754,.445],[.642,.384]],rf(.028),n,null,.003,.165,2);
+   line('vane',[[.56,.387],[.636,.38],[.751,.443],[.845,.46]],rf(.03),.005,6);
+   line('seam',[[1.09,.813],[1.146,.762],[1.19,.73]],rf(.002),.0025,5);
  }
- // Lower inlet and continuous black splitter. The narrow painted bridge
- // separating the two intakes is the default front editing position.
- const lowerMouth=[[-.382,.367],[.382,.367],[.503,.224],[-.503,.224]];
- panel('liner',lowerMouth,(u,y)=>front(u,y,.008),F,null,.004,.108,3);
- recess(lowerMouth,gr,F,[[1.095,1.35,-.002],[1.046,1.18,.028,'paint'],[1,1,.032,'paint'],[.941,.881,.022,'trim'],[.925,.82,.011,'vane']],[0,.289],.108);
- meshHex(gr,.244,.333,y=>[-.445+.67*(y-.24),.445-.67*(y-.24)],.029,.014);
- for(const u of [-.122,.122])panel('trim',rect(u-.013,u+.013,.237,.353,.004),(v,y)=>front(v,y,.025),F);
+ // Low center opening following the plan curve of the bumper.
+ const lowerMouth=[[-.398,.341],[0,.352],[.398,.341],[.489,.216],[0,.207],[-.489,.216]];
+ panel('liner',lowerMouth,(u,y)=>front(u,y,.008),F,null,.004,.122,3);
+ recess(lowerMouth,gr,F,[[1.106,1.37,-.004],[1.036,1.146,.013,'paint'],[1,1,.017,'paint'],[.961,.88,.014,'trim'],[.947,.817,.011,'vane']],[0,.281],.132);
+ meshHex(gr,.24,.317,y=>[-.418+.574*(y-.235),.418-.574*(y-.235)],.027,.015);
+ for(const u of [-.119,.119])panel('trim',rect(u-.013,u+.013,.221,.335,.004),(v,y)=>front(v,y,.019),F);
  function blade(u,y,m){
-   const z=min(.741,abs(u)),a1=clip((abs(u)-.741)/.449)*PI*.5;
-   const x=.134*(z/.741)**2.4+.005*smooth((z-.438)/.142);
-   return [a-(a-x-m)*cos(a1),y+.004*a1,Math.sign(u)*(z+(.153-m*.405)*sin(a1))];
+   const h=abs(u),z=rollZ(h)+.014*smooth((h-.645)/.507),phi=smooth((h-.537)/.653)*PI*.5;
+   const x=plan(h)+.071*smooth((h-.808)/.382)-.006*bell(h-.72,.111)*smooth(h/.34);
+   return [x+m*cos(phi),y+.004*smooth(h/.99),Math.sign(u)*(z-.405*m*sin(phi))];
  }
- const lipSect=[[.202,.072],[.187,.026],[.177,.005],[.167,0],[.144,.001],[.138,.021],[.145,.13]];
+ const lipSect=[[.19,.091],[.181,.042],[.171,.014],[.164,0],[.145,.002],[.138,.017],[.145,.13]];
  grid('trim',source,[0,1,2,3,4,5,6],(u,i)=>blade(u,...lipSect[i]),fn,true);
  strip('vane',source.map(u=>blade(u,.164,0)),source.map(u=>blade(u,.157,0)),F);
  strip('liner',source.map(u=>blade(u,.145,.13)),source.map(u=>[.522,.169,.77*u/UF]),D);
- strip('paint',source.map(u=>blade(u,.187,.026)),source.map(u=>sculpt(u,0)),Y);
+ strip('paint',source.map(u=>blade(u,.181,.042)),source.map(u=>sculpt(u,0)),Y);
  for(const t of sides){
     const xs=seq(10,a,ax[0]-rad(0));
     grid('trim',xs,[0,1,2,3],(x,j)=>[x,[.154,.147,.187,lower(x)][j],t*mix([.76,.894,.887,skin(a,lower(a))][j],[.751,.926,.911,skin(ax[0]-rad(0),lower(ax[0]-rad(0)))][j],(x-a)/.182)],Z(t),true);
  }
 
- // Short rear deck, peaked trunk lid and deeply folded lamp panel.
- const UR=1.248,zR=.704,rs=unique([...seq(66,-UR,UR),-zR,0,zR,-.447,.447,-.237,.237]);
- const backA=y=>clip((abs(y)-zR)/(UR-zR))*PI/2;
- const rtop=u=>1.038+(.037-.009*min(1,(u/.721)**2))*(1-smooth((abs(u)-.69)/.543));
- const rbase=u=>.386-.065*smooth((abs(u)-.24)/.216)+.113*bell(abs(u)-.686,.237)-.086*smooth((abs(u)-.923)/.294);
- const peak=spline([[.215,.099],[.29,.065],[.366,.037],[.461,.008],[.517,0],[.547,.005],[.572,.012],[.611,.022],[.645,.034],[.694,.044],[.731,.073],[.81,.099],[.839,.108],[.879,.096],[.988,.049],[1.04,.033],[1.087,.035]]);
+ // The fastback tail folds into the center of the lamp line. Its corners
+ // return to the quarter panels, and the underside steps up over the wheels.
+ const UR=1.188,zR=.675;
+ const outerStations=unique([...seq(80,-UR,UR),...sides.flatMap(t=>[.475,.676,.743,.785,.806,.84,.888,.931,1.002,1.067].map(u=>t*u))]);
+ const rtop=u=>1.038+.025*(1-smooth((abs(u)-.614)/.574))-.006*bell(abs(u)-.88,.108);
+ const foot=spline([[0,.385],[.301,.385],[.345,.394],[.437,.451],[.475,.461],[.813,.461],[.902,.446],[.971,.397],[1.087,.276],[UR,lower(b)]]);
+ const peak=spline([[.352,.048],[.41,.034],[.472,.012],[.526,.002],[.594,.006],[.644,.018],[.673,.029],[.695,.052],[.737,.067],[.86,.113],[.91,.097],[.986,.052],[1.021,.036],[1.046,.025],[1.07,.022]]);
+ // Raised shoulders meet around the angled sides of the number plate recess.
+ const aperture=spline([[.379,.297],[.411,.357],[.449,.413],[.47,.414],[.505,.379],[.55,.32],[.578,.269],[.603,.233]]);
+ function recessDepth(u,y){
+   const h=aperture(y)-abs(u);
+   return .065*smooth((h+.027)/.061)*smooth((y-.373)/.048)*smooth((.608-y)/.038);
+ }
+ const rn=u=>[1,0,Math.sign(u)*smooth((abs(u)-.64)/.404)];
  function rear(u,y,d=0){
-   const q=min(zR,abs(u)),a1=backA(u);
-   const inlay=.048*smooth((.291-q)/.083)*smooth((.615-y)/.052)*smooth((y-.302)/.088);
-   const fold=peak(y)+.069*(q/zR)**2.714-.00711+.031*smooth((y-.648)/.071)*(q/zR)**1.32+inlay;
-   return [b+(L-b-fold+d)*cos(a1),y,Math.sign(u)*(q+(skin(b,y)-q+d)*sin(a1))];
+   const v=abs(u),q=min(v,zR),p=q/zR;
+   const f=peak(y)+.051*p**3+.007*p*p+recessDepth(u,y)
+      -.005588+.046*p**2*smooth((y-.677)/.205)+.015*smooth((v-.48)/.22)*bell(y-.67,.044);
+   const phi=clip((v-zR)/(UR-zR)),t=phi*PI*.5;
+   const dx=(L-b-f)*cos(t)-.103*phi*(1-phi)**2;
+   const x=b+dx+d*cos(t);
+   const z=q+(skin(b,y)-q+d)*sin(t)-.048*bell(y-.892,.201)*sin(PI*phi);
+   return [x,y,Math.sign(u)*z];
  }
- const rn=u=>[1,0,Math.sign(u)*smooth((abs(u)-zR)/.4)];
-
- function rearSlice(u,v){
-   const y=mix(rbase(u),rtop(u),v);
-   return rear(u,y);
+ // At the number plate, a row follows each angled edge of the pressing.
+ // Use surface derivatives for consistent shading around the return.
+ const pocketRows=[.463,.47,.478,.486,.496,.505,.515,.524,.533,.542,.55,.557,.564,.569,.574,.579,.585,.59,.595,.601,.606,.611,.622];
+ function tailStation(u,v){
+   const h=foot(abs(u)),top=rtop(u);
+   if(v<.463)return mix(h,.463,(v-.385)/.078);
+   if(v>.622)return mix(.622,top,(v-.622)/.441);
+   return v;
  }
- grid('paint',rs,unique([...seq(66),.008,.994]),rearSlice,rn);
- // Pull the upper bumper forward beneath the rear lamp ridge.
+ function pocketOffset(u,y){
+   const h=aperture(y),side=abs(u);
+   const z=side<=.268?side*(h-.032)/.268:side<.332?h+(side-.3):side<.475?mix(h+.032,.475,(side-.332)/.143):side;
+   return Math.sign(u)*z;
+ }
+ const cut=[0,.061,.112,.167,.207,.235,.252,.268,.275,.283,.291,.3,.308,.317,.324,.332,.345,.367,.396,.432,.475];
+ const rows=unique([.385,.388,.393,.401,.411,.419,.425,.431,.44,.447,.454,...pocketRows,.637,.653,.667,.679,.689,.696,.71,.72,.739,.752,.779,.8,.823,.841,.855,.86,.868,.88,.892,.909,.932,.949,.97,.986,1.002,1.023,1.039,1.051,1.06,1.063]);
+ const rs=unique([...outerStations.filter(u=>abs(u)>=.475),...cut,...cut.map(x=>-x)]);
+ const surfaceRows=rows.map(v=>rs.map(u=>{
+   const y=tailStation(u,v),h=clip((v-.385)/.078),k=smooth((v-.622)/.115);
+   const p=pocketOffset(u,clip(v,.463,.622));
+   const q=mix(u,p,h*(1-k));
+   const pt=rear(q,y);
+   const normal=unit(cross(minus(rear(q,y+.0005),rear(q,y-.0005)),minus(rear(q+.0005,y),rear(q-.0005,y))));
+   return [pt,normal];
+ }));
+ for(let j=1;j<rows.length;j++)for(let i=1;i<rs.length;i++){
+   const p=surfaceRows[j-1],q=surfaceRows[j],a=p[i-1],c=q[i],b=p[i],d=q[i-1],n=rn(rs[i]);
+   tri('paint',a[0],b[0],c[0],n,a[1],b[1],c[1]);tri('paint',a[0],c[0],d[0],n,a[1],c[1],d[1]);
+ }
  const topDeck=(u,v)=>{
-   const q=rear(u,rtop(u)),p=tailH(b,q[2]/lip(b));
-   return [mix(p[0],q[0],v),mix(p[1],q[1],smooth(v))-.012*sin(v*PI),mix(p[2],q[2],v)];
+   const p=rear(u,rtop(u)),q=tailH(b,p[2]/lip(b));
+   return [mix(q[0],p[0],v),mix(q[1],p[1],v)-.011*sin(PI*v),mix(q[2],p[2],v)];
  };
- grid('paint',rs,seq(12),topDeck,Y);
+ grid('paint',rs,seq(15),topDeck,Y);
  for(const t of sides){
-   tube('seam',seq(15).map(v=>topDeck(t*(.808*lip(b)-.086*v),v)),.0032,6);
-   line('seam',[[.559,1.075],[.486,.998],[.439,.878],[.402,.723],[.363,.659],[.332,.643],[.313,.641],[0,.641]],(u,y)=>rear(u*t,y,.0028),.0034,9);
-   line('seam',[[.395,.708],[.697,.718],[.887,.721],[1.009,.687],[1.15,.608],[1.24,.577]],(u,y)=>rear(u*t,y,.002),.0029,7);
-   line('seam',[[b,.577],[4.311,.554],[4.223,.556],[4.061,.598]],mapSide(t,.002),.0028,6);
+   const surface=(u,y)=>rear(u*t,y,.0028);
+   tube('seam',seq(16).map(v=>topDeck(t*mix(.808*lip(b),.578,v),v)),.0031,6);
+   line('seam',[[.578,rtop(.578)],[.535,.989],[.494,.942]],surface,.0027,5);
+   line('seam',[[.532,.764],[.456,.756],[.397,.731],[.324,.697],[.276,.694],[0,.694]],surface,.0033,7);
+   line('seam',[[.445,.744],[.725,.74],[.917,.743],[.99,.73],[1.114,.637],[UR,.598]],surface,.0028,9);
+   line('seam',[[b,.598],[4.294,.563],[4.166,.562],[4.061,.598]],mapSide(t,.002),.0028,7);
  }
- // Low profile blade, integrated to the trunk rather than floating on posts.
- const sx=seq(42,-.816,.816);
- const wing=(u,k)=>{
-   const cut=smooth((abs(u)-.665)/.159);
-   const [x,y,z]=topDeck(u,.888-.206*cut);
-   const lip=[[-.082,-.012],[-.071,.006],[.002,.045],[.026,.043],[.023,.031],[.002,-.009]];
-   return [x+lip[k][0]*(1-.53*cut),y+lip[k][1]*(1-.895*cut),z];
- };
- grid('trim',sx,[0,1,2,3,4,5],wing,Y,true);
- tube('vane',sx.map(u=>wing(u,3)),.0036,6);
- for(const t of sides)face('trim',[0,1,2,3,4,5].map(i=>wing(t*.816,i)),Z(t));
- // High-mounted stop light set into the base of the backlight.
- tube('tail',seq(27,-.315,.315).map(v=>plus(roof(r1-.02,v),[.002,.007,0])),.007,6);
- // Three folded lenses per quarter, with sculpted gunmetal bezels and red light guides.
+ // Raised performance blade. Two outer pedestals and two slim inner stays.
+ const sx=unique([...seq(60,-.79,.79),-.789,.789,-.783,.783]);
+ function wing(u,k){
+   const v=abs(u)/.79,edge=smooth((v-.865)/.135);
+   const section=[[-.152,-.006],[-.145,.003],[-.109,.013],[-.031,.022],[.004,.023],[.005,.01],[-.019,.005],[-.115,-.014],[-.15,-.012]];
+   const [x,y]=section[k];
+   return [L-.043-.092*v*v+x*(1-.193*edge),1.139-.018*v*v-.013*edge+y*(1-.45*edge),u];
+ }
+ grid('vane',sx,[0,1,2,3,4,5,6,7,8,0],wing,Y,true);
+ strip('trim',sx.map(u=>wing(u,4)),sx.map(u=>wing(u,5)),R);
  for(const t of sides){
-   const f=(u,y,h)=>rear(u*t,y,h),ff=h=>(u,y)=>f(u,y,h),n=[1,0,t*.392];
-   const lens=[[.384,.727],[.465,.946],[.639,.969],[.956,.981],[1.007,.96],[.948,.87],[.895,.787],[.819,.738],[.751,.726]];
-   panel('liner',lens,ff(.011),n,null,.002,.172,3);
-   recess(lens,f,n,[[1.073,1.138,-.003],[1.028,1.062,.012,'paint'],[1,1,.025,'seam'],[.948,.881,.025,'trim'],[.924,.873,.016,'matrix']],[.709,.846],.174);
-   for(let j=0;j<3;j++){
-     const x=.437+j*.13+.005*j*j;
-     const lensP=(q,v,d)=>{
-       const spread=.084+.007*j;
-       const center=x+v*.058+.041*(1-abs(2*v-1));
-       return f(center+spread*q,.75+v*(.17+.008*j)+.002*j,d);
-     };
-     const lvs=[0,.067,.185,.424,.48,.514,.565,.78,.936,1];
-     grid('tail',[0,.09,.26,.712,.904,1],lvs,(u,v)=>lensP(u,v,.019+.014*sin(PI*u)),n);
-     for(const u of [.114,.836]){
-       const path=lvs.map(v=>lensP(u,v,.031));
-       tube('reflector',path,.0089,6);tube('brightRed',path.map(([x,y,z])=>[x+.004,y,z+.002*t ]),.006,7);
-     }
-     for(const v of [.041,.957]){
-       const path=seq(6,.12,.836).map(u=>lensP(u,v,.034));
-       tube('brightRed',path,.0059,6);
-     }
-     grid('reflector',[.34,.64],lvs.slice(1,-1),(u,v)=>lensP(u,v,.0335),n);
+   face('trim',seq(8,0,8).map(k=>wing(.79*t,k)),Z(t));
+   for(const j of [0,1]){
+     const z=t*(j?.682:.218),p=wing(z,6),q=topDeck(z,.737);
+     const d=j?.034:.014;
+     const base=[[q[0]-.089,q[1]-.018,z-d],[q[0]+.063,q[1]-.018,z-d],[p[0]-.026,p[1]-.007,z-d],[p[0]-.011,p[1]+.003,z-d],[p[0]-.103,p[1]-.016,z-d]];
+     prism('trim',base,[0,0,d*2],'vane');
    }
-   line('reflector',[[.901,.948],[.946,.95],[.98,.947]],ff(.014),.004,4);
  }
- // Pressed licence pocket and backup camera.
- const plate=(u,y,d=0)=>[L-.044+d,y,u];
- shell('vane',rect(-.172,.172,.37,.542,.014),plate,R,.011,'trim');
- cap('liner',rect(-.154,.154,.379,.531,.008),(u,y)=>plate(u,y,.014),R,'anodized',.0025);
- for(const t of sides)for(const y of [.394,.517])ell('satin',plate(.129*t,y,.015),[.002,.004,.004],8,4);
- box('trim',L-.115,L-.039,.567,.586,-.183,.183);
- ell('matrix',[L-.027,.624,0],[.012,.012,.015],12,5);
- // Lower valance sweeps back at the wheels, with a chamfer at the plate.
- function dam(u,v,d=0){
-   const low=.162+.074*smooth((abs(u)-.671)/.46);
-   const pt=rear(u,rbase(u));
-   const q=backA(u),tailY=mix(low,rbase(u),v);
-   return [pt[0]+cos(q)*(d-.118*(1-v)**2.07),tailY,pt[2]+Math.sign(u)*sin(q)*(d-.067*(1-v))];
- }
- grid('trim',rs,[0,.04,.18,.32,.52,.726,.828,.982,1],dam,rn);
- strip('liner',rs.map(u=>dam(u,0)),rs.map(u=>[b,.18,.756*u/UR]),D);
- strip('vane',rs.map(u=>dam(u,.965,.002)),rs.map(u=>dam(u,.902,.008)),rn);
+ tube('tail',seq(27,-.315,.315).map(v=>plus(roof(r1-.02,v),[.002,.007,0])),.007,6);
+ // Six red optics carried by the concave rear panel. The direction of
+ // each bar changes in depth at the crease, with a shallow outward kink.
  for(const t of sides){
-   const d=h=>(u,y)=>rear(t*u,y,h);
-   const vent=[[.423,.389],[.526,.458],[.799,.455],[.915,.424],[.911,.318],[.793,.298],[.502,.291]];
-   panel('trim',vent,d(.008),[1,0,t*.36],null,.003,.19,3);
-   recess(vent,(u,y,h)=>rear(u*t,y,h),[1,0,t*.4],[[1.12,1.15,-.002],[1,1,.022,'trim'],[.91,.8,.018,'anodized'],[.88,.742,.011,'liner']],[.678,.355],.16);
-   panel('reflector',[[.518,.392],[.804,.408],[.834,.383],[.815,.365],[.556,.365]],d(.026),R,'liner',.006,.218,2);
-   line('brightRed',[[.548,.377],[.812,.39]],d(.034),.0049,6);
-   for(const i of [0,1]){
-     const z=t*(.537+.122*i),x=L-.053-.029*i,y=.231;
-     function loop(r,d){return seq(22,0,TAU).slice(0,-1).map(u=>[x+d+.008*sin(u),y+sin(u)*r,z+cos(u)*r])}
-     const rim=loop(.052,0),inner=loop(.043,-.007);
-     strip('anodized',loop(.054,-.28),loop(.054,-.071),null,true);
-     strip('chrome',loop(.054,-.071),rim,null,true);
-     strip('cut',rim,inner,R,true);strip('trim',inner,loop(.04,-.038),null,true);
-     face('liner',loop(.04,-.038),R);
+   const frame=(u,y,h)=>rear(u*t,y,h),ff=h=>(u,y)=>frame(u,y,h),n=[1,0,t*.34];
+   const hood=[[.46,.751],[.494,.938],[.681,.945],[.873,.941],[.985,.903],[1.024,.86],[.952,.801],[.839,.753],[.63,.747]];
+   panel('liner',hood,ff(.009),n,null,.002,.139,3);
+   recess(hood,frame,n,[[1.064,1.126,-.003],[1.019,1.049,.009,'paint'],[1,1,.016,'seam'],[.965,.918,.017,'trim'],[.956,.897,.01,'matrix']],[.691,.849],.139);
+   for(let j=0;j<3;j++){
+     const z=[.484,.594,.713][j],dy=[.153,.154,.146][j];
+     function optic(u,v,d){
+       const span=[.084,.088,.119][j];
+       const kink=(1-abs(2*v-1))**.94;
+       const q=z+u*span+.023*v+(.018+.006*j)*kink;
+       return frame(q,.769+.002*j+dy*v,d);
+     }
+     const rows=[0,.022,.056,.161,.32,.397,.455,.498,.526,.562,.657,.828,.946,.976,1];
+     const ys=[0,.055,.118,.175,.407,.63,.837,.909,.965,1];
+     const depth=(u,v)=>.014+.018*smooth(min(u,1-u,v,1-v)/.119)+.003*sin(v*PI);
+     grid('reflector',ys,rows,(u,v)=>optic(u,v,depth(u,v)),n);
+     grid('brightRed',ys,rows,(u,v)=>optic(.124+.752*u,.068+.864*v,.035+.0035*sin(v*PI)+.00085*sin(u*PI)),n);
+     for(const h of [.111,.897])tube('tail',rows.map(v=>optic(h,v,.032+.003*sin(v*PI))),.0029,5);
+     const lower=seq(8,.174,.826).map(u=>optic(u,.089,.036));
+     tube('lightbar',lower,.0027,6);
+   }
+ }
+ // Plate sits inside a six-sided pressed recess with an overhead camera.
+ const plate=(u,y,d=0)=>[L-.061+d+(y-.495)*.05,y,u];
+ shell('trim',rect(-.163,.163,.411,.574,.01),plate,R,.009,'liner');
+ cap('vane',rect(-.155,.155,.416,.567,.009),(u,y)=>plate(u,y,.01),R,'seam',.0029);
+ for(const t of sides)for(const y of [.429,.557])ell('satin',plate(.125*t,y,.013),[.0025,.004,.004],8,4);
+ box('trim',L-.072,L-.031,.575,.59,-.156,.156);
+ ell('matrix',rear(0,.646,.004),[.009,.011,.011],12,6);
+ // Continuous charcoal rear valance, stepped outboard reflectors, two
+ // pairs of recessed polished exhausts and a low center reversing light.
+ const floorRear=u=>.136+.024*smooth((abs(u)-.386)/.183)+.074*smooth((abs(u)-.789)/.364);
+ function valance(u,y,d=0){
+   const v=abs(u),phi=backA(u),h=foot(v),t=clip((h-y)/max(.002,h-floorRear(u)));
+   const pt=rear(u,h),sweep=smooth((v-.35)/.151),rim=.022*smooth((h-y)/.014);
+   const inset=sweep*(.034*bell(y-.36,.034)+.061*bell(y-.222,.07))+.027*bell(y-.258,.049)*(1-sweep);
+   const setback=.004+rim+.106*t**2.6+inset-d;
+   return [pt[0]-cos(phi)*setback,y,pt[2]-Math.sign(u)*sin(phi)*(.037*t+.67*setback)*smooth((UR-v)/.229)];
+ }
+ function backA(u){return clip((abs(u)-zR)/(UR-zR))*PI*.5}
+ grid('vane',rs,[0,.038,.083,.134,.199,.248,.332,.412,.514,.59,.632,.686,.742,.781,.823,.874,.92,.948,.997,1],(u,v)=>valance(u,mix(floorRear(u),foot(abs(u)),v)),rn);
+ strip('seam',rs.map(u=>valance(u,foot(abs(u)))),rs.map(u=>rear(u,foot(abs(u)))),rn);
+ strip('liner',rs.map(u=>valance(u,floorRear(u))),rs.map(u=>[b,.193,.793*u/UR]),D);
+ for(const t of sides){
+   const n=[1,0,t*.31];
+   const v=(u,y,d=0)=>valance(u*t,y,d);
+   // Horizontal dark recess under the upper bumper shelf.
+   const guide=[[.435,.355],[.506,.399],[.802,.4],[.863,.381],[.89,.342],[.519,.333]];
+   const panelV=(d)=>(u,y)=>v(u,y,d);
+   panel('liner',guide,panelV(.012),n,null,.003,.168,3);
+   recess(guide,v,n,[[1.081,1.29,-.01],[1,1,.019,'trim'],[.958,.74,.019,'anodized'],[.932,.601,.014,'trim']],[.674,.365],.158);
+   panel('reflector',[[.499,.364],[.535,.38],[.803,.383],[.833,.363],[.819,.353],[.537,.35]],panelV(.023),n,'seam',.002,.19,2);
+   line('brightRed',[[.532,.365],[.804,.37]],panelV(.025),.0056,6);
+   // Swept surround with a rolled upper lip for the exhaust cut-out.
+   const opening=[[.446,.171],[.471,.265],[.514,.303],[.735,.304],[.784,.272],[.795,.194],[.764,.169],[.637,.164]];
+   const hole=(u,y,d)=>[L-.152-.071*smooth((u-.611)/.209)+d,y,t*u];
+   panel('liner',opening,(u,y)=>hole(u,y,.006),n,null,.002,.27,3);
+   recess(opening,hole,n,[[1.041,1.105,.001],[1,1,.026,'trim'],[.953,.947,.029,'anodized'],[.911,.868,.003,'liner']],[.619,.234],.26);
+   for(const j of [0,1]){
+     const z=t*(.549+.125*j),x=L-.101-.022*j,y=.231;
+     const loop=(r,d)=>seq(28,0,TAU).slice(0,-1).map(u=>[x+d+.007*sin(u),y+sin(u)*r,z+cos(u)*r]);
+     const outer=loop(.052,0),inner=loop(.045,-.006);
+     strip('trim',loop(.053,-.315),loop(.053,-.021),null,true);
+     strip('alloy',loop(.053,-.021),outer,null,true);
+     strip('chrome',outer,inner,R,true);strip('trim',inner,loop(.044,-.023),null,true);
+     face('liner',loop(.044,-.023),R);
    }
    const extra=seq(18,ax[1]+rad(1),b);
    grid('vane',extra,[0,1,2],(x,j)=>[x,lower(x)-[.027,.026,.001][j],t*(skin(x,lower(x))-[.124,.014,.006][j])],Z(t),true);
  }
- for(const u of [-.425,-.326,-.167,.167,.326,.425]){
-   const p=dam(u,.01),q=dam(u,.614);
-   prism('vane',[[p[0]-.16,.197,p[2]],[p[0]-.172,.146,p[2]],[p[0]-.073,.139,p[2]],[p[0]+.019,.145,p[2]],q],[0,0,.011]);
+ const ramp=[[.456,.186],[.332,.306],[-.332,.306],[-.456,.186],[-.349,.153],[.349,.153]];
+ const center=(u,y,d=0)=>[L-.094+.469*(y-.279)-.006*abs(u)+d,y,u];
+ panel('trim',ramp,(u,y)=>center(u,y,.006),R,null,.004,.174,3);
+ recess(ramp,center,R,[[1.04,1.07,-.004],[1,1,.019,'vane'],[.961,.9,.018,'anodized'],[.933,.847,.006,'trim']],[0,.236]);
+ cap('liner',rect(-.184,.184,.226,.276,.017),(u,y)=>center(u,y,.015),R,'vane',.004);
+ cap('optic',rect(-.159,.159,.236,.269,.011),(u,y)=>center(u,y,.018),R);
+ for(let i=-7;i<=7;i++)line('satin',[[i*.02,.24],[i*.02,.264]],(u,y)=>center(u,y,.019),.0034,1);
+ box('liner',b-.108,L-.178,.146,.244,-.469,.469);
+ for(const u of [-.398,-.278,-.132,.132,.278,.398]){
+    const p=valance(u,.174),q=valance(u,.225);
+    prism('vane',[[p[0]-.124,.171,u],[p[0]-.139,.14,u],[p[0]-.03,.136,u],[p[0]+.019,.141,u],q],[0,0,.012]);
  }
- box('liner',b-.165,L-.165,.156,.244,-.469,.469);
- const center=(u,y)=>[L-.074,y,u];
- cap('liner',rect(-.123,.123,.214,.271,.012),center,R,'trim',.005);
- cap('optic',rect(-.102,.102,.224,.262,.006),(u,y)=>[L-.071,y,u],R);
- for(let i=-4;i<=4;i++)line('satin',[[i*.021,.229],[i*.021,.254]],(u,y)=>[L-.069,y,u],.0034,1);
 
  // Graphite 19-inch split rims, stepped barrels and staggered 255/275 tires.
  for(const t of sides)for(let i=0;i<2;i++){
