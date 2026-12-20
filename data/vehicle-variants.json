@@ -92,5 +92,31 @@
       "name": "Stingray Coupe",
       "years": "2023"
     }
+  ],
+  "ford/f-250": [
+    {
+      "id": "ford-f-250-2024-v1",
+      "name": "Lariat Sport · 6¾ ft bed",
+      "years": "2024"
+    }
+  ],
+  "ford/f-350": [
+    {
+      "id": "ford-f-350-2024-v1",
+      "name": "Lariat · Single rear wheels",
+      "years": "2024 · Crew Cab 4×4 · 8 ft bed"
+    },
+    {
+      "id": "ford-f-350-drw-2024-v1",
+      "name": "XLT · Dual rear wheels",
+      "years": "2024 · Crew Cab 4×4 · 8 ft bed"
+    }
+  ],
+  "ford/f-450": [
+    {
+      "id": "ford-f-450-2024-v1",
+      "name": "Platinum · Dually · 8 ft bed",
+      "years": "2024"
+    }
   ]
 }

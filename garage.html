@@ -51,8 +51,8 @@ if(window.GX_EDITOR.mobile){
 // Keep 3D assets out of mobile HTML preload scans, even on a bookmarked URL.
 if(!window.GX_EDITOR.mobile){
   window.addEventListener('load',()=>{if(!document.getElementById('stage3').dataset.ready)document.getElementById('boot41').hidden=false});
-  const scripts=['js/catalog.js?v=r13','js/cart.js?v=r161','js/vehicle-library.js?v=r161',
-    'js/gx3d-model.js?v=r163','js/gx3d-software.js?v=r13','js/garage3d.js?v=r16'];
+  const scripts=['js/catalog.js?v=r13','js/cart.js?v=r161','js/vehicle-library.js?v=r17',
+    'js/gx3d-model.js?v=r17','js/gx3d-software.js?v=r13','js/garage3d.js?v=r16'];
   for(const src of scripts){
     const script=document.createElement('script');
     script.async=false;

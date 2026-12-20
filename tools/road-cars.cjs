@@ -1,5 +1,5 @@
 'use strict';
-// R16. Distances in metres measured from the front bumper. Axles, tires,
+// R17. Distances in metres measured from the front bumper. Axles, tires,
 // roof stations, belt line and side openings are specified for each body.
 // edit = door centre x/y, front height, rear height, front/rear offsets.
 const fs=require('node:fs'), path=require('node:path');
@@ -7,7 +7,7 @@ const definitions=[];
 function car(key,parent,year,version,L,W,H,wb,front,rad,tire,rim,hood,edit,style) {
  const vehicle=require('../data/vehicle-library.json').find(m=>m.id===parent);
  const {make,model,body}=vehicle;
- const id=parent.replace('/','-')+'-'+year+'-v1';
+ const id=style.modelId||parent.replace('/','-')+'-'+year+'-v1';
  definitions.push({id,parent,key,make,name:make+' '+model+' · '+version+' · '+year,generation:String(year),version,
   body,studio:true,branding:'badge-free',batch16:true,length:L,width:W,height:H,wheelbase:wb,ax:[front,front+wb],
   r:rad,tw:tire,rim,hood:[+(hood-L/2).toFixed(6),0],hoodDepth:hood*1.35,edit,...style});
@@ -15,6 +15,19 @@ function car(key,parent,year,version,L,W,H,wb,front,rad,tire,rim,hood,edit,style
 car('f150','ford/f-150',2023,'Lariat SuperCrew 4×4',5.885,2.029,1.961,3.693,.956,.409,.275,.254,.841,[2.121,.928,.671,1.082],{
  pickup:true,bed:3.945,doors:4,wheels:6
 });
+// Super Duty pickup dimensions, Crew Cab 4x4. The DRW rear track runs
+// between the centres of the pairs, not the outer wheels.
+function duty(key,parent,version,height,radius,tire,rim,dual,frontTrack){
+ const short=key==='f250',modelId='ford-f-'+key.slice(1)+'-2024-v1';
+ car(key,'ford/'+parent,2024,version,short?6.350:6.76148,dual?2.4384:2.032,height,
+    short?4.05892:4.4704,.97028,radius,tire,rim,.894,[2.247,1.006,.647,1.096],{
+   modelId,pickup:true,superDuty:true,dual,doors:4,bed:4.067,frontTrack,rearTrack:dual?1.89738:1.70688
+ });
+}
+duty('f250','f-250','Lariat Sport · Crew Cab 4×4 · 6¾ ft',2.0701,.43275,.275,.254,false,1.73482);
+duty('f350','f-350','Lariat · Crew Cab 4×4 · 8 ft · SRW',2.05994,.4211,.275,.2286,false,1.73482);
+duty('f350-drw','f-350','XLT · Crew Cab 4×4 · 8 ft · DRW',2.0701,.39965,.245,.2159,true,1.75514);
+duty('f450','f-450','Platinum · Crew Cab 4×4 · 8 ft · DRW',2.08534,.40515,.225,.24765,true,1.89992);
 car('silverado','chevrolet/silverado-1500',2023,'RST Crew Cab 4×4',5.890,2.062,1.918,3.744,.946,.411,.275,.254,.815,[2.07,.83,1.25,.935],{
  pickup:true,bed:3.895,doors:4,wheels:6,g:.342,arch:.098,bend:.17,roll:.077,tuck:.1,
  deck:[[0,1.301],[.324,1.368],[1.175,1.399],[1.612,1.369],[2.074,1.348],[3.56,1.391],[4.485,1.426],[5.89,1.411]],
@@ -58,20 +71,20 @@ car('corvette','chevrolet/corvette',2023,'Stingray Coupe',4.630,1.933,1.234,2.72
 // with no eval, templates or remote model dependencies.
 function replaceOne(src,marker,next){
  const i=src.indexOf(marker);
- if(i<0||i!==src.lastIndexOf(marker))throw Error('R16 geometry kernel mismatch at '+marker);
+ if(i<0||i!==src.lastIndexOf(marker))throw Error('R17 geometry kernel mismatch at '+marker);
  return src.slice(0,i)+next+src.slice(i+marker.length);
 }
 function extend(src,format=s=>s){
  const reg='const specifications=[...fleet.specs,...fleet.signature,';
  const draw='if(s.signature)sculpt();else if(semi)tractor();else road();';
  src=replaceOne(src,reg,reg+'...'+JSON.stringify(definitions.map(format))+',');
- src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
+ src=replaceOne(src,draw,fs.readFileSync(path.join(__dirname,'super-duty.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'f150.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'coachwork.js'),'utf8')+'\nif(s.superDuty)superDuty();else if(s.key==="f150")supercrew();else if(s.batch16)coachwork();else '+draw);
  const rim='if(s.rim){\n  // Stock wheels.';
  return replaceOne(src,rim,fs.readFileSync(path.join(__dirname,'forged.js'),'utf8')+'\n'+rim);
 }
 function sourceModels(){
  const source=extend(fs.readFileSync(path.join(__dirname,'../js/gx3d-model.js'),'utf8'));
- return require('node:vm').runInThisContext('(function(module){'+source+'\nreturn module.exports})',{filename:'R16-geometry.js'})({exports:{}});
+ return require('node:vm').runInThisContext('(function(module){'+source+'\nreturn module.exports})',{filename:'R17-geometry.js'})({exports:{}});
 }
 module.exports={definitions,extend,sourceModels};
 

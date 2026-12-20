@@ -82,9 +82,10 @@ const legacy=order();legacy.standalone={};legacy.build.profile.build={version:2,
 legacy.build.profile.build.layouts.left.push({id:'legacy',productId:stripe.id,x:450,y:275,size:130,angle:0,opacity:100,tint:'#ff0044',flip:false});
 const old=await api('orders',legacy,201);assert.equal((await receipt(old.receiptUrl)).profile.build.version,2);
 assert.equal((await api('orders',{...order(),build:null,standalone:{[stripe.id]:2}},201)).totalCents,0);
-// Require the eight dedicated nameplates to round-trip through the Worker.
+// Require the dedicated truck variants and previous nameplates to round-trip through the Worker.
 const roadModels=Object.entries(fleet.offered).filter(([key])=>/^(ford|chevrolet|dodge|honda|toyota|jeep)-.*-202[34]-v1:$/.test(key));
-assert.equal(roadModels.length,8);
+assert.equal(roadModels.length,12);
+for(const key of ['250','350','350-drw','450'])assert(roadModels.some(([id])=>id==='ford-f-'+key+'-2024-v1:'));
 for(const [key,meta] of roadModels){
   db.exec('SAVEPOINT road_vehicle');
   const trial=order();
@@ -96,7 +97,7 @@ for(const [key,meta] of roadModels){
   assert.equal(sent.at(-1).get('line_items[0][price_data][unit_amount]'),String(product.price*100));
   db.exec('ROLLBACK TO road_vehicle; RELEASE road_vehicle');
 }
-console.log('PASS · R16 nameplates and hood anchors in simulated checkout.');
+console.log('PASS · R17 nameplates and hood anchors in simulated checkout.');
 // Custom engine placements retain catalog price and dimensions on every panel.
 for(const view of views){
   db.exec('SAVEPOINT angle_case');
