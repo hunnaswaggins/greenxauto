@@ -98,7 +98,7 @@ const lite=s=>{
 runtime=road.extend(runtime,lite);
 for(const s of [...profiles,...road.definitions]){
   if(s.key==='sedan')continue;
-  const file='js/profile-'+s.key+(s.key==='camry'?'.r1921.json':s.wideKit?'.r18.json':s.s650?'.r171.json':s.superDuty?'.r17.json':s.key==='f150'?'.r162.json':s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
+  const file='js/profile-'+s.key+(s.key==='civic'?'.r193.json':s.key==='camry'?'.r1921.json':s.wideKit?'.r18.json':s.s650?'.r171.json':s.superDuty?'.r17.json':s.key==='f150'?'.r162.json':s.batch16?'.r16.json':'.r13.json'),id=JSON.stringify(s.id);
   const record={spec:s};
   if(s.body==='wagon')record.hatch=gx3.resolveSpec(s,{hatch:true});
   fs.writeFileSync(path.join(dist,file),JSON.stringify(record));
